@@ -1,0 +1,157 @@
+"""Offline experiment with fixed prompt splits and transparent CART classifier."""
+import argparse
+from collections import Counter
+import json
+import random
+import re
+from statistics import mean
+import time
+from pathlib import Path
+import core as c
+
+def quality(answer, reference, task):
+    tokens = lambda text: re.findall(r"\w+",text.casefold())
+    a, b = tokens(answer), tokens(reference)
+    if task == "summary":
+        return 2*sum((Counter(a)&Counter(b)).values())/(len(a)+len(b))
+    return float(a == b)
+
+def score(q, seconds, mb):
+    return q - .2*min(seconds/30,1) - .1*min(mb/2048,1)
+
+def fit(samples, indices=None, depth=4):
+    """Split on minimum weighted Gini impurity."""
+    if indices is None:
+        indices = range(len(samples[0][0]))
+    counts = Counter(y for x,y in samples)
+    leaf = counts.most_common(1)[0][0]
+    if len(counts)==1 or depth==0:
+        return leaf
+    def loss(group):
+        return len(group)-sum(v*v for v in Counter(y for x,y in group).values())/len(group)
+    best, split = loss(samples), None
+    for i in indices:
+        values = sorted(set(x[i] for x,y in samples))
+        for lo,hi in zip(values,values[1:]):
+            mid = (lo+hi)/2
+            left = [s for s in samples if s[0][i]<=mid]
+            right = [s for s in samples if s[0][i]>mid]
+            value = loss(left)+loss(right)
+            if value < best:
+                best, split = value, (i,mid,left,right)
+    if not split:
+        return leaf
+    i,mid,left,right = split
+    return [i,mid,fit(left,indices,depth-1),fit(right,indices,depth-1)]
+
+def predict(tree,x):
+    while isinstance(tree,list):
+        i,mid,left,right = tree
+        tree = left if x[i]<=mid else right
+    return tree
+
+def choose(rows,x):
+    path = c.LOCAL/"active.json"
+    if path.exists():
+        model = json.loads(path.read_text())
+        if model["bank"] == c.signature(rows):
+            return predict(model["tree"],x)
+
+def collect(rows, cases, repeats, path, run=c.execute, probe=c.hardware):
+    rng = random.Random(42)
+    cap = min(r["ram_mb"] for r in rows)
+    for case in cases:
+        a = c.analyze(**{k:case[k] for k in ("prompt","context","limit","difficulty")})
+        for ceiling in (None,cap):
+            for repeat in range(repeats):
+                hw = probe()
+                options = c.rank(rows,a,hw,ceiling)
+                group = dict(id=case["id"],split=case["split"],task=a["task"],
+                             repeat=repeat, cap=ceiling, hardware=hw, x=c.features(a,hw,ceiling),
+                             heuristic=[r["id"] for r in options],trials={})
+                rng.shuffle(options)
+                for row in options:
+                    try:
+                        if not c.feasible(row,a,probe(),ceiling):
+                            raise RuntimeError("Resource change")
+                        result = run(row,a)
+                        q = quality(result.pop("answer"),case["reference"],a["task"])
+                        trial = dict(result,quality=q,score=score(q,result["elapsed_s"],result["peak_mb"]))
+                    except (ValueError,RuntimeError,OSError) as exc:
+                        trial = dict(error=str(exc),score=-1,quality=0)
+                    group["trials"][row["id"]] = trial
+                c.log(path,group)
+
+def evaluate(groups,rows):
+    train, test = [], []
+    labels = {}
+    for g in groups:
+        if g["split"] == "test":
+            test.append(g)
+            continue
+        key = (g["id"],g["cap"])
+        labels.setdefault(key,[]).append(g)
+    for samples in labels.values():
+        totals = {r["id"]:mean(g["trials"].get(r["id"],{"score":-1})["score"]
+                                for g in samples) for r in rows}
+        winner = max(totals,key=totals.get)
+        if totals[winner]>-1:
+            train.extend((g["x"],winner) for g in samples if winner in g["trials"])
+    if not train or not test or not any(any("error" not in t for t in g["trials"].values()) for g in test):
+        raise ValueError("Insufficient successful trials. Inspect trials.jsonl and bank readiness.")
+    n = len(train[0][0])
+    trees = {"learned":fit(train), "no_hardware":fit(train,range(n-2)),
+             "no_difficulty":fit(train,[i for i in range(n) if i!=n-3])}
+    report = {}
+    for policy in [r["id"] for r in rows]+["heuristic",*trees]:
+        results = []
+        for g in test:
+            order = g["heuristic"]
+            if policy in trees:
+                choice = predict(trees[policy],g["x"])
+                if choice not in order:
+                    choice = next(iter(order),None)
+            elif policy == "heuristic":
+                choice = next(iter(order),None)
+            else:
+                choice = policy
+            results.append(g["trials"].get(choice,dict(error="infeasible",score=-1,quality=0)))
+        metrics = {}
+        for key in ("quality","score","elapsed_s","peak_mb","tokens_s","load_s","first_s"):
+            values = [r[key] for r in results if r.get(key) is not None]
+            metrics[key] = mean(values) if values else None
+        report[policy] = dict(metrics, failure_rate=mean("error" in r for r in results))
+    return trees["learned"],report
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--repeats",type=int,default=3)
+    parser.add_argument("--promote",action="store_true")
+    args = parser.parse_args()
+    rows = c.bank()
+    if not all(r["ready"] for r in rows) or len(rows)<2 or args.repeats<2:
+        parser.error("Provide at least two ready GGUF files and two repeats")
+    cases = json.loads(Path("workload.json").read_text())
+    folder = c.LOCAL/str(time.time_ns())
+    folder.mkdir(parents=True)
+    path = folder/"trials.jsonl"
+    (folder/"inputs.json").write_text(json.dumps(dict(rows=rows,cases=cases),indent=2))
+    print(folder,flush=True)
+    collect(rows,cases,args.repeats,path)
+    groups = [json.loads(line) for line in path.read_text().splitlines()]
+    tree, report = evaluate(groups,rows)
+    candidate = dict(bank=c.signature(rows),tree=tree,run=folder.name)
+    for name,data in [("candidate",candidate),("report",report)]:
+        (folder/(name+".json")).write_text(json.dumps(data,indent=2))
+    print(json.dumps(report,indent=2))
+    best = max([report[r["id"]]["score"] for r in rows]+[report["heuristic"]["score"]])
+    learned = report["learned"]
+    if args.promote:
+        if learned["score"]<=best or learned["failure_rate"] or learned["quality"]<report["heuristic"]["quality"]:
+            raise SystemExit("Validation failed. Existing selector unchanged.")
+        tmp = folder/"promote.tmp"
+        tmp.write_text(json.dumps(candidate))
+        tmp.replace(c.LOCAL/"active.json")
+
+if __name__=="__main__":
+    main()

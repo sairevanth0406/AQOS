@@ -1,0 +1,164 @@
+[
+  {
+    "id": "0-0",
+    "split": "train",
+    "prompt": "What is the capital of France? Return only the answer.",
+    "reference": "Paris",
+    "limit": 12,
+    "difficulty": 1,
+    "context": ""
+  },
+  {
+    "id": "0-1",
+    "split": "train",
+    "prompt": "What is the capital of India? Return only the answer.",
+    "reference": "New Delhi",
+    "limit": 24,
+    "difficulty": 1,
+    "context": ""
+  },
+  {
+    "id": "0-2",
+    "split": "test",
+    "prompt": "What is the capital of Japan? Return only the answer.",
+    "reference": "Tokyo",
+    "limit": 16,
+    "difficulty": 1,
+    "context": ""
+  },
+  {
+    "id": "1-0",
+    "split": "train",
+    "prompt": "Translate hello into Spanish. Return only the answer.",
+    "reference": "Hola",
+    "limit": 12,
+    "difficulty": 1,
+    "context": ""
+  },
+  {
+    "id": "1-1",
+    "split": "train",
+    "prompt": "Translate thank you into French. Return only the answer.",
+    "reference": "Merci",
+    "limit": 24,
+    "difficulty": 1,
+    "context": ""
+  },
+  {
+    "id": "1-2",
+    "split": "test",
+    "prompt": "Translate cat into Spanish. Return only the answer.",
+    "reference": "gato",
+    "limit": 16,
+    "difficulty": 1,
+    "context": ""
+  },
+  {
+    "id": "2-0",
+    "split": "train",
+    "prompt": "Summarize in two words: The city experienced heavy rain. Return only the answer.",
+    "reference": "heavy rain",
+    "limit": 12,
+    "difficulty": 2,
+    "context": ""
+  },
+  {
+    "id": "2-1",
+    "split": "train",
+    "prompt": "Summarize in two words: The train was delayed. Return only the answer.",
+    "reference": "train delayed",
+    "limit": 24,
+    "difficulty": 2,
+    "context": ""
+  },
+  {
+    "id": "2-2",
+    "split": "test",
+    "prompt": "Summarize in two words: Snow fell overnight. Return only the answer.",
+    "reference": "overnight snow",
+    "limit": 16,
+    "difficulty": 2,
+    "context": ""
+  },
+  {
+    "id": "3-0",
+    "split": "train",
+    "prompt": "Python output of len([3,4])? Return only the answer.",
+    "reference": "2",
+    "limit": 12,
+    "difficulty": 3,
+    "context": ""
+  },
+  {
+    "id": "3-1",
+    "split": "train",
+    "prompt": "Python output of 2**4? Return only the answer.",
+    "reference": "16",
+    "limit": 24,
+    "difficulty": 3,
+    "context": ""
+  },
+  {
+    "id": "3-2",
+    "split": "test",
+    "prompt": "Python output of 'hi'.upper()? Return only the answer.",
+    "reference": "HI",
+    "limit": 16,
+    "difficulty": 3,
+    "context": ""
+  },
+  {
+    "id": "4-0",
+    "split": "train",
+    "prompt": "Calculate 17+29. Return only the answer.",
+    "reference": "46",
+    "limit": 12,
+    "difficulty": 3,
+    "context": ""
+  },
+  {
+    "id": "4-1",
+    "split": "train",
+    "prompt": "Calculate 19*7. Return only the answer.",
+    "reference": "133",
+    "limit": 24,
+    "difficulty": 3,
+    "context": ""
+  },
+  {
+    "id": "4-2",
+    "split": "test",
+    "prompt": "Calculate 135/5. Return only the answer.",
+    "reference": "27",
+    "limit": 16,
+    "difficulty": 3,
+    "context": ""
+  },
+  {
+    "id": "5-0",
+    "split": "train",
+    "prompt": "According to the passage, who won? Return only the answer.",
+    "reference": "Mira",
+    "limit": 12,
+    "difficulty": 2,
+    "context": "The winner was Mira. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. "
+  },
+  {
+    "id": "5-1",
+    "split": "train",
+    "prompt": "According to the passage, who won? Return only the answer.",
+    "reference": "Dev",
+    "limit": 24,
+    "difficulty": 2,
+    "context": "The winner was Dev. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. "
+  },
+  {
+    "id": "5-2",
+    "split": "test",
+    "prompt": "According to the passage, who won? Return only the answer.",
+    "reference": "Uma",
+    "limit": 16,
+    "difficulty": 2,
+    "context": "The winner was Uma. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. The audience applauded. "
+  }
+]
