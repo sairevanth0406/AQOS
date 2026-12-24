@@ -1,0 +1,52 @@
+# AQOS · Adaptive configuration selection for LLM inference
+
+[Track progress in SPEC.md](SPEC.md) · [Inspect the configuration bank](bank.json) · [Review benchmark prompts](workload.json)
+
+AQOS chooses a local model precision for each request. The CPU prototype uses one GGUF family, a 512 MiB system reserve and one generation at a time. It leaves all KV cache behavior to the inference runtime.
+
+## Run from the repository root
+
+Use Python 3.11–3.13 and PowerShell. The UI and tests work without weights. Generation requires llama-cpp-python and local GGUF files.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m unittest -v
+python -m uvicorn app:app --host 127.0.0.1 --port 8000
+```
+
+Open http://127.0.0.1:8000 or /docs. GET /status lists file availability and current hardware. POST /generate accepts JSON such as `{"prompt":"Calculate 17+29","context":"","difficulty":0,"limit":32}`. Difficulty 0 means automatic, 1–3 mean easy through hard. A missing configuration returns 503 with the decision trace. Concurrent requests receive 429. Keep the unauthenticated server on loopback.
+
+## Prepare weights offline
+
+1. Install the CPU runtime with `python -m pip install llama-cpp-python`. A source build on Windows can require CMake and MSVC C++ build tools.
+2. Use a trusted F16 GGUF conversion of Qwen2.5-0.5B-Instruct with its chat template. Place it at `models/qwen-f16.gguf`. For a different family, update every entry in bank.json together. Use matching Q8_0 and Q4_K_M artifacts from the same revision or generate them once using llama.cpp's quantizer on PATH.
+
+```powershell
+llama-quantize models/qwen-f16.gguf models/qwen-q8.gguf Q8_0
+llama-quantize models/qwen-f16.gguf models/qwen-q4.gguf Q4_K_M
+python prepare.py
+```
+
+3. Check local/validation.jsonl for all three loads, generation, peak RAM and errors. The ready flag only checks the header and size. Verify model provenance, revision and precision separately. Raise each ram_mb estimate above observed peaks with headroom and adjust context for the model. The example values are provisional. No quantization occurs during a request.
+
+## What happens during inference
+
+The analyzer uses keyword rules, a token estimate and a conservative UTF-8 byte bound with 96 tokens reserved for template overhead. This may reject inputs a tokenizer could fit. The selector filters by context, file availability and RAM. The heuristic targets Q4, Q8 or F16 by difficulty. A promoted tree can override that preference within the feasible set. Model file or registry changes invalidate the learned preference.
+
+Each attempt rechecks available memory and launches a fresh worker. The worker exits after one response. Cold-start timing includes load and process overhead. The parent samples worker RSS about every 25 ms, so brief peaks can be missed. First response time measures the first nonempty content chunk from worker model initialization. Throughput uses retokenized output and includes prompt evaluation. Worker CPU percentage can exceed 100 across cores. GPU data is informational only. Logs under local/requests.jsonl omit raw user text and answers.
+
+## Benchmark and retrain
+
+Stop other inference workloads. Run `python experiment.py --repeats 3`. Results go in a timestamped local directory with inputs.json, trials.jsonl, candidate.json and report.json. Review failures before trying `python experiment.py --repeats 3 --promote`, which runs a new experiment and gates that run. Repeat offline after changing calibration or workload. Remove local/active.json to revert to heuristic routing.
+
+The starter set has 12 training cases and six held-out cases across six task types. Each runs with normal resources and a simulated budget equal to the smallest registered footprint. The budget filters eligible variants, without creating actual memory pressure. Trials randomize feasible execution order. Summary quality uses token overlap F1. Other answers use case-insensitive word sequence match, including code-output questions. Review punctuation-sensitive answers manually.
+
+Score = quality − 0.2 × min(seconds / 30, 1) − 0.1 × min(peak MiB / 2048, 1). Failures and infeasible static choices score −1. These are initial research weights. Training labels maximize mean score per training case and budget. The depth-four Gini tree is stored as JSON. Replay compares first choices with static policies, the heuristic and two trees excluding hardware or user difficulty. Feasibility checks remain active. Timing averages cover successful trials only. Replay excludes router overhead and retries, which are recorded separately for live requests.
+
+Promotion requires a higher score than every static policy and the heuristic, no failures and quality at least equal to the heuristic. Held-out cases used for promotion are validation data. Reserve a larger untouched test set before making research claims. The small starter set and synthetic test fixtures cannot establish a performance gain.
+
+## Verification
+
+Run `python -m unittest -v` for offline checks. For the optional HTTP integration test, set `$env:AQOS_HTTP_TEST='1'` first on a host supporting local socket pairs. Tests use fixture responses and never download weights. The tracking document distinguishes implementation checks from actual model results.

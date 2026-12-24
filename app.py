@@ -1,0 +1,38 @@
+from threading import Lock
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, Field
+import core
+import experiment
+
+app = FastAPI(title="AQOS")
+lock = Lock()
+
+class Query(BaseModel):
+    prompt: str = Field(min_length=1,max_length=16384)
+    context: str = Field(default="",max_length=16384)
+    difficulty: int = Field(default=0,ge=0,le=3)
+    limit: int = Field(default=64,ge=1,le=1024)
+
+@app.get("/")
+def home():
+    return FileResponse("index.html")
+
+@app.get("/status")
+def status():
+    hw = core.hardware()
+    rows = core.bank()
+    core.log(core.LOCAL/"hardware.jsonl",hw)
+    return dict(hardware=hw,bank=rows,budget_mb=core.budget(hw))
+
+@app.post("/generate")
+def generate(query: Query):
+    if not query.prompt.strip():
+        raise HTTPException(422,"Enter a prompt")
+    if not lock.acquire(blocking=False):
+        raise HTTPException(429,"Inference busy")
+    try:
+        result = core.route(query.model_dump(),experiment.choose)
+        return JSONResponse(result,status_code=503 if "error" in result else 200)
+    finally:
+        lock.release()

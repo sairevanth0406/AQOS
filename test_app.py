@@ -1,0 +1,43 @@
+import unittest
+from unittest.mock import patch
+from fastapi.testclient import TestClient
+from app import app, Query, generate, status, home
+from fastapi import HTTPException
+import os
+import json
+import core
+from test_core import HW
+
+class API(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get("AQOS_HTTP_TEST")=="1","requires local socket pairs")
+    def test_requests(self):
+        with TestClient(app) as client, patch("core.log"):
+            self.assertEqual(client.get("/").status_code,200)
+            self.assertEqual(client.get("/status").status_code,200)
+            self.assertEqual(client.post("/generate",json={"prompt":" "}).status_code,422)
+            route = core.route
+            rows = [dict(r,ready=True) for r in core.bank()]
+            def dispatch(data, choose):
+                return route(data,choose,lambda r,a:dict(answer="Paris"),lambda:HW,lambda:rows)
+            with patch("core.route",side_effect=dispatch):
+                req = {"prompt":"Capital of France?"}
+                self.assertEqual(client.post("/generate",json=req).json()["answer"],"Paris")
+                rows.clear()
+                self.assertEqual(client.post("/generate",json=req).status_code,503)
+
+    def test_handlers(self):
+        with patch("core.log"):
+            self.assertEqual(home().path,"index.html")
+            self.assertIn("bank",status())
+            with self.assertRaises(HTTPException):
+                generate(Query(prompt=" "))
+            rows = [dict(r,ready=True) for r in core.bank()]
+            route = core.route
+            def dispatch(data, choose):
+                return route(data,choose,lambda r,a:dict(answer="Paris"),lambda:HW,lambda:rows)
+            with patch("core.route",side_effect=dispatch):
+                req = Query(prompt="Capital of France?")
+                response = generate(req)
+                self.assertEqual(json.loads(response.body)["answer"],"Paris")
+                rows.clear()
+                self.assertEqual(generate(req).status_code,503)

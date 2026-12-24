@@ -17,13 +17,20 @@ Scope follows AQOS Project Concept & System Design, sections 5–13. Choose a pr
 - [x] Fit a decision tree on offline labels, compare held-out prompt groups with static and heuristic policies and ablations, gate model promotion.
 
 ## C4 · Application and verification
-- [ ] Expose local UI and HTTP endpoints. Record request outcomes without storing raw prompts.
-- [ ] Run automated tests including failure and fallback paths. Document reproduction and retraining.
-- [ ] Exercise the full pipeline locally and record the evidence and limitations.
+- [x] Expose local UI and HTTP endpoints. Record request outcomes without storing raw prompts.
+- [x] Run automated tests including failure and fallback paths. Document reproduction and retraining.
+- [x] Exercise the routing and evaluation pipeline with fixtures. Seven checks passed including 144 simulated trials, API handlers, worker IPC, memory changes and fallback. No measured LLM results yet.
+- [ ] Run the optional HTTP integration test and verify the UI with a live server. Windows socket-pair creation stalled in the restricted environment.
 
 ## Remaining validation and delivery
 - [ ] Validate production-size variants on target hardware and run repeated full benchmarks with reviewed references.
 - [ ] Review held-out results before deploying a learned selector.
-- [ ] Push C1, C2, C3 and C4 in order and verify GitHub branch. Destination sairevanth0406/AQOS. Direct Git DNS failed and connector write returned HTTP 403.
+- [x] Publish C1, C2 and C3 to sairevanth0406/AQOS on main and verify the commits.
+- [ ] Install llama-cpp-python and provision matching model weights. The local preflight found all three files absent. Model downloads were blocked by DNS.
+- [ ] Reconcile local Git history with GitHub when direct Git access is available. Browser uploads create separate commit IDs.
+
+## Delivery
+
+C4 includes the application, tests, preflight and README. Check the [main branch history](https://github.com/sairevanth0406/AQOS/commits/main/) for published checkpoint versions.
 
 Update this file when each task passes. Preserve failed runs in the local experiment logs. Pruning, distillation and distributed serving are optional extensions outside this MVP.
