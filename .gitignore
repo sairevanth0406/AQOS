@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+*.gguf
+*.safetensors
+*.pt
+local/
+models/
+*.log
+.pytest_cache/
