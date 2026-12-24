@@ -1,0 +1,5 @@
+[
+  {"id":"f16","family":"Qwen2.5-0.5B-Instruct","file":"models/qwen-f16.gguf","bits":16,"format":"F16","ram_mb":1900,"context":4096},
+  {"id":"q8","family":"Qwen2.5-0.5B-Instruct","file":"models/qwen-q8.gguf","bits":8,"format":"Q8_0","ram_mb":1300,"context":4096},
+  {"id":"q4","family":"Qwen2.5-0.5B-Instruct","file":"models/qwen-q4.gguf","bits":4,"format":"Q4_K_M","ram_mb":1000,"context":4096}
+]

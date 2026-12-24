@@ -1,0 +1,150 @@
+"""Local, cold-start CPU routing. All sizes in MiB."""
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import psutil
+
+LOCAL = Path("local")
+TASKS = ["general", "translation", "summary", "code", "math", "context"]
+RULES = [r"translate|translation", r"summar|abstract", r"python|function|code|sql",
+         r"solve|calculate|equation|\d\s*[-+*/]", r"passage|document|context"]
+
+def hardware():
+    mem = psutil.virtual_memory()
+    data = dict(cpu_count=psutil.cpu_count(), cpu_pct=psutil.cpu_percent(.05),
+                total_mb=mem.total//2**20, free_mb=mem.available//2**20, gpu=None)
+    if shutil.which("nvidia-smi"):
+        try:
+            result = subprocess.check_output([
+                "nvidia-smi", "--query-gpu=name,memory.total,memory.free,utilization.gpu",
+                "--format=csv,noheader,nounits"], timeout=3, text=True)
+            data["gpu"] = result.strip().splitlines()
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return data
+
+def bank(path="bank.json"):
+    rows = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not rows or len({r["id"] for r in rows}) != len(rows):
+        raise ValueError("Expected unique configuration IDs")
+    for r in rows:
+        p = Path(r["file"])
+        if r["bits"] not in (4, 8, 16) or r["context"] < 128 or r["ram_mb"] <= 0:
+            raise ValueError("Invalid bank metadata")
+        r["ready"] = False
+        if p.is_file():
+            with p.open("rb") as f:
+                r["ready"] = f.read(4) == b"GGUF" and p.stat().st_size > 1024
+            r["ram_mb"] = max(r["ram_mb"], p.stat().st_size//2**20 + 256)
+            r["mtime"] = p.stat().st_mtime_ns
+    return rows
+
+def signature(rows):
+    return hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
+
+def analyze(prompt, context="", limit=64, difficulty=0):
+    if not prompt.strip() or not 1 <= limit <= 1024 or difficulty not in range(4):
+        raise ValueError("Check prompt, output budget or difficulty")
+    text = (context + "\n\n" if context else "") + prompt
+    task = next((i for i, rule in enumerate(RULES, 1) if re.search(rule, prompt, re.I)),
+                5 if context else 0)
+    # Conservative byte bound reserves space for the chat template.
+    size = len(text.encode())
+    level = difficulty or (3 if task in (3,4) or size > 1000 else 2 if task else 1)
+    return dict(text=text, task=TASKS[task], approx_tokens=(size+2)//3,
+                context_bytes=len(context.encode()), required=size+limit+96,
+                limit=limit, difficulty=difficulty, level=level)
+
+def budget(hw, cap=None):
+    return min(hw["free_mb"] - 512, cap if cap is not None else hw["total_mb"])
+
+def feasible(row, a, hw, cap=None):
+    return row["ready"] and row["context"] >= a["required"] and row["ram_mb"] <= budget(hw, cap)
+
+def features(a, hw, cap=None):
+    return [int(a["task"] == t) for t in TASKS] + [
+        a["approx_tokens"], a["context_bytes"], a["limit"], a["difficulty"],
+        budget(hw, cap), hw["cpu_pct"]]
+
+def rank(rows, a, hw, cap=None, preferred=None):
+    target = [0,4,8,16][a["level"]]
+    return sorted([r for r in rows if feasible(r,a,hw,cap)],
+                  key=lambda r: (r["id"] != preferred, abs(r["bits"]-target), r["ram_mb"]))
+
+def execute(row, a, worker="worker.py", timeout=180):
+    start = time.perf_counter()
+    peak = 0
+    cpu = 0
+    payload = json.dumps(dict(config=row, text=a["text"], limit=a["limit"])).encode()
+    # Files avoid deadlock if native runtime logs or output fill pipe buffers.
+    import tempfile
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        with subprocess.Popen([sys.executable, worker], stdin=subprocess.PIPE,
+                              stdout=out, stderr=err) as child:
+            try:
+                child.stdin.write(payload)
+                child.stdin.close()
+                proc = psutil.Process(child.pid)
+                while child.poll() is None:
+                    if time.perf_counter()-start > timeout or psutil.virtual_memory().available < 256*2**20:
+                        raise RuntimeError("Timeout or low system memory")
+                    try:
+                        peak = max(peak, proc.memory_info().rss)
+                        times = proc.cpu_times()
+                        cpu = times.user + times.system
+                    except psutil.NoSuchProcess:
+                        break
+                    time.sleep(.025)
+            finally:
+                if child.poll() is None:
+                    child.kill()
+                child.wait()
+            if child.returncode:
+                err.seek(0)
+                reason = "Install llama-cpp-python" if b"No module named 'llama_cpp'" in err.read() else "Check GGUF and runtime"
+                raise RuntimeError(reason)
+            out.seek(0)
+            result = json.load(out)
+    if not result["answer"].strip():
+        raise RuntimeError("Empty generation")
+    elapsed = time.perf_counter()-start
+    return dict(result, elapsed_s=elapsed, peak_mb=peak/2**20, cpu_pct=100*cpu/elapsed)
+
+def log(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(data, ensure_ascii=True)+"\n")
+
+def route(request, choose=lambda *_: None, run=execute, probe=hardware, registry=bank):
+    start = time.perf_counter()
+    a = analyze(**request)
+    rows, hw = registry(), probe()
+    preferred = choose(rows, features(a,hw))
+    candidates = rank(rows,a,hw,preferred=preferred)
+    event = dict(timestamp=time.time(), hardware=hw, analysis={k:v for k,v in a.items() if k!="text"},
+                 preferred=preferred, attempts=[], router_s=time.perf_counter()-start)
+    for row in candidates:
+        attempt = {"id":row["id"]}
+        event["attempts"].append(attempt)
+        if not feasible(row,a,probe()):
+            attempt["error"] = "Memory changed"
+            continue
+        try:
+            result = run(row,a)
+        except (OSError, RuntimeError, ValueError) as exc:
+            attempt["error"] = str(exc)
+            continue
+        answer = result.pop("answer")
+        event.update(selected=row["id"], metrics=result, total_s=time.perf_counter()-start)
+        log(LOCAL/"requests.jsonl",event)
+        return dict(event, answer=answer)
+    event.update(error="No usable variant. Check models, memory and context length.",
+                 total_s=time.perf_counter()-start)
+    log(LOCAL/"requests.jsonl",event)
+    return event

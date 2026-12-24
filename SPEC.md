@@ -7,9 +7,9 @@ Scope follows AQOS Project Concept & System Design, sections 5–13. Choose a pr
 - [x] Keep local weights, prompts, results and generated models out of version control.
 
 ## C2 · Local inference
-- [ ] Record CPU, RAM and available NVIDIA telemetry.
-- [ ] Validate a local configuration bank and implement inference with performance measurements.
-- [ ] Analyze prompt, context, output budget and difficulty. Filter by resources and retry feasible alternatives.
+- [x] Record CPU, RAM and available NVIDIA telemetry.
+- [x] Validate a local configuration bank and implement inference with performance measurements.
+- [x] Analyze prompt, context, output budget and difficulty. Filter by resources and retry feasible alternatives.
 
 ## C3 · Learning and experiments
 - [ ] Supply six task families with references, repeated trials and constrained memory tests.
