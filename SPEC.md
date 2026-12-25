@@ -15,6 +15,9 @@
 
 ## Implementation and evidence
 
+- [x] Separate model verification from native import and display download progress. Confirm the Windows pilot installed the CPU package but stopped at native import before downloading.
+- [ ] Resolve Windows Application Control error 4551 with an approved runtime. Recheck import, artifacts and API execution separately. No model inference has passed on this machine yet.
+
 - [x] C5 — Capture reproducible hardware and runtime diagnostics with diagnostics.py. CPU is the initial execution target. The first probe found 16,068 MiB installed RAM and no usable NVIDIA telemetry.
 - [ ] Confirm optional GPU hardware, drivers and supported offload before enabling GPU scheduling.
 - [x] C6 — Implement the offline verifier and optional pinned installer. Test digest mismatch, missing files and existing-file protection.

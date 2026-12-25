@@ -82,8 +82,8 @@ def run_pilot(args, folder, run=subprocess.run):
             step("CPU wheel",[python,"-m","pip","install","--only-binary=llama-cpp-python",
                               "--extra-index-url",INDEX,RUNTIME],900)
         step("diagnostics",[python,"diagnostics.py"])
-        step("runtime import",[python,"-c","from llama_cpp import Llama"])
         step("artifacts",[python,"artifacts.py"]+(["--download"] if args.download else []),5400)
+        step("runtime import",[python,"pilot.py","--check-runtime"])
         step("smoke profiles",[python,"prepare.py"],900)
         step("API identity checks",[python,"pilot.py","--probe",folder.name],900)
         if args.benchmark:
@@ -109,10 +109,24 @@ def main():
     parser.add_argument("--download",action="store_true",help="Fetch missing pinned GGUFs, up to 2.44 GB")
     parser.add_argument("--benchmark",action="store_true",help="After smoke checks, collect trials and evaluate predictors")
     parser.add_argument("--probe",help=argparse.SUPPRESS)
+    parser.add_argument("--check-runtime",action="store_true",help="Test the native runtime without loading a model")
     args = parser.parse_args()
     os.chdir(ROOT)
     # Child tools may print local paths or model output on legacy Windows consoles.
     os.environ["PYTHONIOENCODING"] = "utf-8"
+    if args.check_runtime:
+        try:
+            from llama_cpp import Llama
+        except (ImportError, OSError, RuntimeError) as exc:
+            if "WinError 4551" in str(exc):
+                print("Windows Application Control blocked a native library (WinError 4551). "
+                      "Keep protections enabled. Use an approved runtime or ask the device "
+                      "administrator to review the Code Integrity log. Verified weights are reusable.",
+                      file=sys.stderr)
+                return 1
+            raise
+        print("llama_cpp runtime imported successfully.")
+        return 0
     if args.probe:
         if not args.probe.isdecimal():
             parser.error("Invalid pilot ID")

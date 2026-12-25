@@ -32,7 +32,7 @@ def checksum(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def install(row, download=False, opener=urllib.request.urlopen):
+def install(row, download=False, opener=urllib.request.urlopen, progress=None):
     path = Path(row["file"])
     url, digest, mb = source(row["id"])
     if row.get("sha256") != digest:
@@ -48,11 +48,23 @@ def install(row, download=False, opener=urllib.request.urlopen):
         raise OSError("Insufficient free disk space")
     with tempfile.TemporaryDirectory(dir=path.parent) as stage:
         temp = Path(stage)/"download"
+        if progress:
+            progress(f"Connecting for {row['id']} (about {mb} MB)")
         with opener(url,timeout=60) as response, temp.open("xb") as target:
+            length = getattr(response, "headers", {}).get("Content-Length", "")
+            total = int(length) if length.isdigit() else 0
+            next_update = 0
             while block := response.read(1024*1024):
                 if target.tell()+len(block) > (mb+50)*10**6:
                     raise ValueError("Download larger than expected")
                 target.write(block)
+                size = target.tell()
+                if progress and (size >= next_update or size == total):
+                    percent = f" ({min(100,100*size/total):.1f}%)" if total else ""
+                    progress(f"{row['id']} downloaded {size/1e6:.1f} MB{percent}")
+                    next_update = size + 25*10**6
+        if progress:
+            progress(f"{row['id']} checking SHA-256")
         if checksum(temp) != digest:
             raise ValueError("Downloaded file failed SHA-256 verification")
         # Atomic create without overwriting a file added by a concurrent process.
@@ -73,8 +85,10 @@ if __name__ == "__main__":
         if args.id and row["id"] != args.id:
             continue
         try:
-            print(row["id"], install(row,args.download))
+            print(row["id"], install(row,args.download,progress=lambda s:print(s,flush=True)),flush=True)
         except (OSError,ValueError,KeyError) as exc:
             print(row["id"],str(exc))
             failed = True
+    if not failed:
+        print("All requested GGUF files verified. Inference readiness is checked separately.")
     raise SystemExit(int(failed))

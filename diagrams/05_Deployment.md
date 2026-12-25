@@ -8,7 +8,10 @@ flowchart TB
     subgraph PC[Target workstation]
         B[Browser] -->|Loopback port 8000| A[FastAPI]
         X[Local pilot launcher] --> P[Setup and validation]
-        X -->|In-process API probes| A
+        P -->|Verified files| I{Runtime import permitted?}
+        I -->|Yes| J[Smoke profiles]
+        I -->|No| K[Stop and keep verified files]
+        J -->|Passed| A
         X --> S[(Private run summaries)]
         X -->|Optional after checks| E
         P --> M[(Local GGUF files)]

@@ -32,7 +32,7 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(state["stage"],"API identity checks")
         self.assertEqual(state["status"],"failed")
         self.assertEqual(run.call_count,5)
-        self.assertNotIn("--download",run.call_args_list[2].args[0])
+        self.assertNotIn("--download",run.call_args_list[1].args[0])
 
     def test_benchmark_only_after_probe(self):
         args = SimpleNamespace(setup=False,download=True,benchmark=True)
@@ -40,7 +40,8 @@ class PilotTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             self.assertEqual(pilot.run_pilot(args,Path(folder),run),0)
         commands = [call.args[0] for call in run.call_args_list]
-        self.assertIn("--download",commands[2])
+        self.assertIn("--download",commands[1])
+        self.assertIn("--check-runtime",commands[2])
         self.assertIn("--probe",commands[4])
         self.assertIn("experiment.py",commands[5])
         self.assertIn("predictors.py",commands[6])

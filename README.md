@@ -10,6 +10,8 @@ AQOS chooses a local model precision for each request. The CPU prototype uses on
 
 ### First real CPU pilot on Windows
 
+If Windows Application Control blocks a DLL (WinError 4551), keep security settings in place. Check the installation independently with `local\pilot-env\Scripts\python.exe pilot.py --check-runtime`. Request a policy review or an approved runtime from your administrator. To download and verify the three GGUF files independently, run `python artifacts.py --download`. A progress percentage only tracks transfer. Wait for the final verification message. No inference is attempted by that command.
+
 Close memory-heavy applications first. In PowerShell, use 64-bit Python 3.13 and run
 
 ```powershell

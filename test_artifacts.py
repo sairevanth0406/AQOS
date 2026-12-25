@@ -28,7 +28,12 @@ class Artifacts(unittest.TestCase):
             with self.assertRaises(ValueError):
                 artifacts.install(row,True,lambda *a,**kw:io.BytesIO(data+b"bad"))
             self.assertFalse(path.exists())
-            artifacts.install(row,True,lambda *a,**kw:io.BytesIO(data))
+            messages = []
+            response = io.BytesIO(data)
+            response.headers = {"Content-Length":str(len(data))}
+            artifacts.install(row,True,lambda *a,**kw:response,messages.append)
+            self.assertIn("100.0%",messages[-2])
+            self.assertIn("SHA-256",messages[-1])
             self.assertEqual(artifacts.install(row),"verified")
             path.write_bytes(b"GGUFother")
             with self.assertRaises(ValueError):
