@@ -1,6 +1,12 @@
-# AQOS design contract · 1.3
+# AQOS design contract · 1.4
 
 [Architecture and diagrams](diagrams/README.md) · [Task tracker](SPEC.md)
+
+## Revision 1.4 — Multi-model registry
+
+A model ID groups variants that share a family and parameter count. A global variant ID identifies a particular artifact. Keep the original Qwen IDs and digest pins for comparisons. New local manifests supply metadata only. The operator supplies a trusted digest, and the worker checks the bytes. Changes to the model ID, family, size or bits invalidate existing calibration. Reprepare after upgrading and keep older experiment signatures separate.
+
+The registry distinguishes unregistered files, declared variants and approved configurations. Disk budgeting and multi-repository provisioning follow in C9.2–C9.3. The current CPU heuristic still ranks by precision and RAM. Cross-family performance comparisons require C9.4–C9.5 validation.
 
 ## Revision 1.3 — Execution and fallback
 
@@ -16,7 +22,7 @@ Sample available host RAM after optional GPU telemetry and again before each att
 
 ## Scope and success
 
-**Decision 1.1 — Option A.** Use the pretrained Qwen language model and its tokenizer solely for inference. Freeze the base weights. AQOS learns routing and per-variant performance from its own local experiments. No external router weights, pretrained performance estimators, foundation-model training or fine-tuning are required.
+**Decision 1.1 — Option A.** Use frozen pretrained models and their corresponding tokenizers for inference. Freeze the base weights. AQOS learns routing and per-variant performance from its own local experiments. No external router weights, pretrained performance estimators, foundation-model training or fine-tuning are required.
 
 The cold-worker pilot fits independent gradient-boosted regressors for quality, elapsed seconds, peak RAM and a binary failure target. The failure score is an uncalibrated estimate. A target with no observed variation is reported as a constant and cannot demonstrate predictive skill. Skipped candidates supply no training labels. Predictions are evaluated offline only. A separate switching predictor requires resident-worker observations.
 

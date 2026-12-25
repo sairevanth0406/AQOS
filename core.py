@@ -12,6 +12,7 @@ from importlib import metadata
 from pathlib import Path
 
 import psutil
+import registry
 
 LOCAL = Path("local")
 TASKS = ["general", "translation", "summary", "code", "math", "context"]
@@ -58,7 +59,8 @@ def runtime_version():
 def identity(row):
     path = Path(row["file"])
     stat = path.stat()
-    return dict(id=row["id"], digest=row["sha256"], context=row["context"],
+    return dict(model_id=row["model_id"], family=row["family"], parameters_b=row["parameters_b"],
+                bits=row["bits"], id=row["id"], digest=row["sha256"], context=row["context"],
                 format=row["format"], revision=row["revision"], size=stat.st_size,
                 mtime_ns=stat.st_mtime_ns, runtime=runtime_version(), device="cpu")
 
@@ -75,28 +77,16 @@ def calibrated_ram(floor, peak):
     return max(floor, math.ceil(peak * 1.15))
 
 
-def bank(path="bank.json", *, preflight=False):
-    from artifacts import source, REVISION
+def bank(path=None, *, preflight=False):
     try:
         validated = json.loads((LOCAL/"approved.json").read_text(encoding="utf8"))
     except (OSError, ValueError):
         validated = {}
     if not isinstance(validated, dict):
         validated = {}
-    rows = json.loads(Path(path).read_text(encoding="utf-8"))
-    if not rows or len({r["id"] for r in rows}) != len(rows):
-        raise ValueError("Expected unique configuration IDs")
+    rows = registry.load(extensions=LOCAL/"registry.d") if path is None else registry.load(path)
     for r in rows:
-        if r.get("device", "cpu") != "cpu" or r.get("vram_mb", 0):
-            raise ValueError("Only CPU profiles are supported by this worker")
         p = Path(r["file"])
-        if r["bits"] not in (4, 8, 16) or r["context"] < 128 or r["ram_mb"] <= 0:
-            raise ValueError("Invalid bank metadata")
-        expected = {"f16":("F16",16),"q8":("Q8_0",8),"q4":("Q4_K_M",4)}
-        if (expected.get(r["id"]) != (r["format"], r["bits"])
-                or r["sha256"] != source(r["id"])[1] or r["revision"] != REVISION
-                or r["family"] != "Qwen2.5-0.5B-Instruct"):
-            raise ValueError("Configuration does not match the pinned CPU pilot")
         r["ready"], r["state"] = False, "missing"
         if p.is_file():
             with p.open("rb") as f:

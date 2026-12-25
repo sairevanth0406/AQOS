@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 import core
+import registry
 
 HW = dict(free_mb=4000,total_mb=8000,cpu_pct=10)
 
@@ -141,25 +142,25 @@ class Routing(unittest.TestCase):
     def test_readiness_expires(self):
         model = self.path/"fake.gguf"
         model.write_bytes(b"GGUF"+bytes(2048))
-        registry = self.path/"registry.json"
-        row = dict(self.rows[0],file=str(model))
-        registry.write_text(json.dumps([row]))
+        manifest = self.path/"registry.json"
+        row = dict(registry.load()[0],file=str(model))
+        manifest.write_text(json.dumps([row]))
         with patch("core.runtime_version",return_value="fixture"):
-            self.assertFalse(core.bank(registry)[0]["ready"])
-            self.assertTrue(core.bank(registry,preflight=True)[0]["ready"])
+            self.assertFalse(core.bank(manifest)[0]["ready"])
+            self.assertTrue(core.bank(manifest,preflight=True)[0]["ready"])
             record = {"identity":core.identity(row),"peak_mb":2000,"profile":core.PROFILE}
             (self.path/"approved.json").write_text(json.dumps({"f16":record}))
             for bad in (dict(record, profile="old"), dict(record, peak_mb=float("inf")),
                         dict(record, peak_mb=True)):
                 (self.path/"approved.json").write_text(json.dumps({"f16":bad}))
-                self.assertFalse(core.bank(registry)[0]["ready"])
+                self.assertFalse(core.bank(manifest)[0]["ready"])
             (self.path/"approved.json").write_text(json.dumps({"f16":record}))
-            approved = core.bank(registry)[0]
+            approved = core.bank(manifest)[0]
             self.assertTrue(approved["ready"])
             self.assertGreater(approved["ram_mb"],2000)
             model.write_bytes(b"GGUF"+bytes(2049))
-            self.assertFalse(core.bank(registry)[0]["ready"])
+            self.assertFalse(core.bank(manifest)[0]["ready"])
             row["format"] = "Q4_K_M"
-            registry.write_text(json.dumps([row]))
+            manifest.write_text(json.dumps([row]))
             with self.assertRaises(ValueError):
-                core.bank(registry)
+                core.bank(manifest)

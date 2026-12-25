@@ -3,6 +3,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 import core
+import registry
 import experiment
 
 app = FastAPI(title="AQOS")
@@ -23,7 +24,8 @@ def status():
     hw = core.hardware()
     rows = core.bank()
     core.log(core.LOCAL/"hardware.jsonl",hw)
-    return dict(hardware=hw,bank=rows,budget_mb=core.budget(hw))
+    return dict(hardware=hw,bank=rows,budget_mb=core.budget(hw),
+                unregistered_gguf=registry.unregistered(rows))
 
 @app.post("/generate")
 def generate(query: Query):

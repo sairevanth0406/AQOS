@@ -4,7 +4,7 @@
 
 [Track progress in SPEC.md](SPEC.md) · [Inspect the configuration bank](bank.json) · [Review benchmark prompts](workload.json)
 
-AQOS chooses a local model precision for each request. The CPU prototype uses one GGUF family, a 512 MiB system reserve and one generation at a time. It leaves all KV cache behavior to the inference runtime.
+AQOS registers multiple GGUF model families and variants. The validated CPU baseline uses Qwen2.5-0.5B-Instruct, a 512 MiB system reserve and one generation at a time. It leaves all KV cache behavior to the inference runtime.
 
 ## Run from the repository root
 
@@ -42,6 +42,17 @@ Open http://127.0.0.1:8000 or /docs. GET /status lists file availability and cur
 ## Reading fallback traces
 
 Compare `initial_choice` with `selected` and `metrics.executed_id`. A successful fallback changes the initial choice while the selected and executed IDs match. Each eligible variant gets at most one attempt with a fresh RAM check. A skipped attempt launched no worker. A failed attempt produced no accepted answer. A verified attempt ends the search. If none succeeds, inspect `attempts` in the HTTP 503 response or local/requests.jsonl. The default 180-second timeout applies to each worker separately.
+
+## Register additional local variants
+
+From the repository root, run `local\pilot-env\Scripts\python.exe registry.py` to inspect the inventory. The same information is available in `GET /status` under `bank` and `unregistered_gguf`. Discovery scans the models directory without downloading weights.
+
+1. Keep the baseline entries in `bank.json`. Place additional GGUF files under `models/`.
+2. Create a JSON array in `local/registry.d/<model-name>.json`. Use the fields in [bank.json](bank.json) as a template. Each row needs a globally unique `id`, a unique project-relative `file`, the publisher revision and a trusted lowercase SHA-256 digest. Use lowercase letters, digits, dots, underscores or hyphens for IDs.
+3. Group related precisions under one `model_id` with the same `family` and `parameters_b`. Give different parameter sizes separate model IDs. Set `bits`, `format`, `context` and `ram_mb` for each variant. Omit runtime fields such as `ready`, `state` and `identity`.
+4. Inspect the registry again. Invalid or conflicting manifests stop registry loading. After checking compatibility, run `prepare.py` in the project environment to verify and calibrate registered files. Rerun preparation after upgrading from C9 because the calibration identity now includes model metadata.
+
+The bundled downloader and pilot identity checks still target the three original Qwen variants. Additional families have registry-level test coverage only. Storage budgeting, multi-repository downloads and cross-family execution validation are separate milestones.
 
 ## Prepare weights offline
 

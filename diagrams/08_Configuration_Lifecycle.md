@@ -4,7 +4,9 @@ The CPU pilot stores successful smoke checks in local/approved.json. A fresh pre
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Missing
+    [*] --> Unregistered: Discover local GGUF
+    Unregistered --> Staged: Register metadata and pinned digest
+    [*] --> Missing: Manifest without local file
     Missing --> Staged: Explicit download or local import
     Staged --> Verified: Digest and identity match
     Staged --> Rejected: Corrupt or wrong file

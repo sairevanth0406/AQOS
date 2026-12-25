@@ -2,9 +2,9 @@
 
 [Design contract](DESIGN.md) · [HLD, LLD and supporting diagrams](diagrams/README.md)
 
-## Design revision 1.3
+## Design revision 1.4
 
-- [x] Option A — Use frozen Qwen weights for generation. Fit AQOS predictors from locally measured trials, without importing pretrained routers.
+- [x] Option A — Use frozen GGUF weights across model families. Keep Qwen2.5-0.5B-Instruct as the validated Windows baseline. Fit AQOS predictors from locally measured trials, without importing pretrained routers.
 - [x] Implement offline per-variant estimation and replay. Verify on fixtures only. Keep promotion separate from fitting.
 - [x] Prevent validation and sealed test cases entering training. Reject overlapping group assignments.
 
@@ -28,16 +28,29 @@
 - [x] C7 — Verified all three pinned variants and generated 4 for 2 + 2. Windows worker peak working sets were F16 1095 MiB, Q8 653 MiB and Q4 555 MiB. These short-prompt profiles are provisional. Discard memory and CPU measurements from run 1798195384909230400 because they captured the launcher. Rerun from PowerShell with local/pilot-env/Scripts/python.exe pilot.py.
 - [x] C8 — CPU admission uses versioned short and long profiles, fresh RAM checks and a 512 MiB host reserve. Windows run 1798196634817932500 passed all three API checks. F16, Q8 and Q4 peaks were 1133.4, 691.9 and 592.9 MiB. Registry floors of 1900, 1300 and 1000 MiB still govern. All 25 tests passed including simulated pressure and HTTP integration. GPU execution remains gated pending supported offload and VRAM calibration.
 - [x] C9 — Windows pilot 1798196879189334400 verified Q4, Q8 and F16 through /generate. A separate forced 0.5 s F16 deadline triggered a fresh RAM check and verified Q8 fallback (4 for 2 + 2). All 31 tests passed with HTTP enabled, including mismatch rejection, timeout cleanup and exhausted attempts.
-- [ ] C10 — Add tokenizer-based context measurement and richer workload features.
+### Multi-model expansion
+
+Disk capacity determines what can be installed. RAM, device support, context capacity and calibration determine what can execute. Never approve a model based on its filename. Leave runtime KV cache settings unchanged.
+
+- [x] C9.1 — Load a dynamic multi-model registry from bank.json and local/registry.d/*.json. Track model ID, family, parameter count in billions and unique variant ID. Reject conflicting metadata, duplicate artifacts and changes to baseline pins. Expose unregistered GGUF files separately through /status and registry.py.
+  - All 34 automated tests passed with HTTP enabled. Synthetic fixtures cover a second model family, shared Q4 precision and a Q5 variant. Windows pilot 1798197769014446800 verified the three original Qwen variants after recalibration. No other family has been run yet.
+- [ ] C9.2 — Measure available disk space, installed bytes and temporary staging needs. Apply a configurable storage budget. Preserve existing files.
+- [ ] C9.3 — Provision model-specific publisher manifests, revisions, sizes and checksums. Verify opt-in downloads across repositories.
+- [ ] C9.4 — Validate runtime compatibility, chat templates and separate calibration profiles with multiple real model families.
+- [ ] C9.5 — Verify cross-model selection, fallback and identity under resource pressure. Retain the C9 baseline for comparison.
+
+### Research and delivery
+
+- [ ] C10 — Add model-specific tokenizer measurements and richer workload features.
 - [ ] C11 — Review task references and metrics. Freeze grouped train, validation and test partitions.
 - [ ] C12 — Collect repeated real observations including controlled resource pressure and switching.
-- [ ] C13 — Train and validate per-configuration performance predictors.
-- [ ] C14 — Integrate the adaptive optimizer, baseline fallback and rollback.
+- [ ] C13 — Train and validate performance predictors using model family, size, precision and workload features.
+- [ ] C14 — Optimize across feasible model, size, precision and supported device combinations. Preserve baseline fallback and rollback.
 - [ ] C15 — Evaluate baselines and ablations. Report uncertainty and negative results.
 - [ ] C16 — Add local SQLite observations and an interactive dashboard. Verify live HTTP.
 - [ ] C17 — Reproduce on the target machine and publish the final report and setup instructions.
 
-Scope follows AQOS Project Concept & System Design, sections 5–13. Choose a prebuilt weight variant for each request. Leave runtime cache defaults untouched. No KV cache strategies, controls, training features or experiments.
+Scope follows AQOS Project Concept & System Design, sections 5–13. Choose a feasible model family, size and prebuilt precision for each request from the installed inventory. Leave runtime cache defaults untouched. No KV cache strategies, controls, training features or experiments.
 
 ## C1 · Scope and reproducibility
 - [x] Create independent Major_Project repository and define checkpoints.

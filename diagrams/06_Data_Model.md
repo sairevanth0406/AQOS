@@ -4,6 +4,12 @@ Target SQLite schema. The prototype uses JSON and JSONL. Private user requests a
 
 ```mermaid
 erDiagram
+    MODEL ||--o{ ARTIFACT : groups
+    MODEL {
+        string model_id PK
+        string family
+        float parameters_b
+    }
     ARTIFACT ||--o{ ATTEMPT : requested
     REQUEST ||--o{ ATTEMPT : records
     SNAPSHOT ||--o{ ATTEMPT : informs
@@ -15,7 +21,8 @@ erDiagram
         string artifact_id PK
         string sha256
         string precision
-        string family
+        string model_id FK
+        string revision
     }
     REQUEST {
         string request_id PK

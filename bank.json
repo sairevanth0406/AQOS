@@ -8,7 +8,9 @@
     "ram_mb": 1900,
     "context": 4096,
     "sha256": "8e0ae26000627ed62de0e78e41860af70094558b9d2913385c842a6aa06cf3fc",
-    "revision": "9217f5db79a29953eb74d5343926648285ec7e67"
+    "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+    "model_id": "qwen2.5-0.5b-instruct",
+    "parameters_b": 0.5
   },
   {
     "id": "q8",
@@ -19,7 +21,9 @@
     "ram_mb": 1300,
     "context": 4096,
     "sha256": "ca59ca7f13d0e15a8cfa77bd17e65d24f6844b554a7b6c12e07a5f89ff76844e",
-    "revision": "9217f5db79a29953eb74d5343926648285ec7e67"
+    "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+    "model_id": "qwen2.5-0.5b-instruct",
+    "parameters_b": 0.5
   },
   {
     "id": "q4",
@@ -30,6 +34,8 @@
     "ram_mb": 1000,
     "context": 4096,
     "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
-    "revision": "9217f5db79a29953eb74d5343926648285ec7e67"
+    "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+    "model_id": "qwen2.5-0.5b-instruct",
+    "parameters_b": 0.5
   }
 ]

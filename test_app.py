@@ -39,7 +39,9 @@ class API(unittest.TestCase):
     def test_handlers(self):
         with patch("core.log"):
             self.assertEqual(home().path,"index.html")
-            self.assertIn("bank",status())
+            inventory = status()
+            self.assertIn("unregistered_gguf", inventory)
+            self.assertTrue(all(r["model_id"] for r in inventory["bank"]))
             with self.assertRaises(HTTPException):
                 generate(Query(prompt=" "))
             rows = [dict(r,ready=True) for r in core.bank()]

@@ -23,7 +23,7 @@ const el=id=>document.getElementById(id);
 async function refresh(){
  const s=await (await fetch('/status')).json();
  el('memory').textContent=Math.max(0,s.budget_mb)+' MiB available after reserve';
- el('models').textContent=s.bank.map(r=>r.format+' · '+(!r.ready?r.state:r.ram_mb>s.budget_mb?'low memory':'verified')).join('   /   ');
+ el('models').textContent=s.bank.map(r=>r.model_id+' · '+r.format+' · '+(!r.ready?r.state:r.ram_mb>s.budget_mb?'low memory':'verified')).join('   /   ');
 }
 refresh().catch(()=>el('memory').textContent='Status unavailable');
 document.querySelector('form').onsubmit=async e=>{
