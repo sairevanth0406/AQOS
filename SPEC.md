@@ -21,7 +21,7 @@
 - [x] C5 — Capture reproducible hardware and runtime diagnostics with diagnostics.py. CPU is the initial execution target. The first probe found 16,068 MiB installed RAM and no usable NVIDIA telemetry.
 - [ ] Confirm optional GPU hardware, drivers and supported offload before enabling GPU scheduling.
 - [x] C6 — Implement the offline verifier and optional pinned installer. Test digest mismatch, missing files and existing-file protection.
-- [ ] C6 validation — Download or import all three official model files. The first Q4 download failed at DNS lookup. No weights were installed.
+- [x] C6 validation — All three Qwen2.5-0.5B-Instruct files passed local GGUF header and pinned SHA-256 verification on 25 December 2026. F16 = 1,266,425,696 bytes, Q8_0 = 675,710,816 bytes, Q4_K_M = 491,400,032 bytes. Weights remain local.
 - [x] C7–C9 preparation — Require smoke approval, invalidate stale approvals, apply provisional RSS headroom, check the artifact digest in the worker and reject mismatched reports. Exercise timeout and identity failures with fixtures.
 - [x] Add one-command CPU pilot, per-stage status, deterministic API identity checks and optional offline benchmark replay. Launcher tests use fixtures.
 - [ ] Confirm a successful real pilot in local/pilots/RUN_ID/summary.json and review api.jsonl before benchmarking.
@@ -63,7 +63,7 @@ Scope follows AQOS Project Concept & System Design, sections 5–13. Choose a pr
 - [ ] Validate production-size variants on target hardware and run repeated full benchmarks with reviewed references.
 - [ ] Review held-out results before deploying a learned selector.
 - [x] Publish C1, C2 and C3 to sairevanth0406/AQOS on main and verify the commits.
-- [ ] Install llama-cpp-python and provision matching model weights. The local preflight found all three files absent. Model downloads were blocked by DNS.
+- [x] Install llama-cpp-python 0.3.19 in the pilot environment and provision matching weights. The separate native import check still fails with WinError 4551. C7 remains open.
 - [ ] Reconcile local Git history with GitHub when direct Git access is available. Browser uploads create separate commit IDs.
 
 ## Delivery
