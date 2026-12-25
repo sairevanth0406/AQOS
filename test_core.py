@@ -1,4 +1,5 @@
 import tempfile
+import json
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -36,7 +37,7 @@ class Routing(unittest.TestCase):
 
     def test_worker(self):
         script = self.path/"fake.py"
-        script.write_text('import json,sys; print(json.dumps({"answer":json.load(sys.stdin)["text"]}))')
+        script.write_text('import json,sys; d=json.load(sys.stdin); c=d["config"]; print(json.dumps(dict(answer=d["text"], executed_id=c["id"],executed_format=c["format"],executed_digest=c["sha256"])))')
         with patch("core.psutil.virtual_memory",return_value=type("Mem",(),{"available":2**30})):
             result = core.execute(self.rows[0],core.analyze("hello"),str(script))
         self.assertEqual(result["answer"],"hello")
@@ -45,3 +46,34 @@ class Routing(unittest.TestCase):
     def test_missing(self):
         result = core.route(dict(prompt="hello"),probe=lambda:HW,registry=lambda:[])
         self.assertIn("error",result)
+
+    def test_wrong_worker_identity_and_timeout(self):
+        script = self.path/"wrong.py"
+        script.write_text('print(\'{"answer":"valid text","executed_id":"wrong"}\')')
+        with patch("core.psutil.virtual_memory",return_value=type("Mem",(),{"available":2**30})):
+            with self.assertRaisesRegex(RuntimeError,"identity mismatch"):
+                core.execute(self.rows[0],core.analyze("hello"),str(script))
+            script.write_text("import time;time.sleep(10)")
+            with self.assertRaisesRegex(RuntimeError,"Timeout"):
+                core.execute(self.rows[0],core.analyze("hello"),str(script),timeout=.15)
+
+    def test_readiness_expires(self):
+        model = self.path/"fake.gguf"
+        model.write_bytes(b"GGUF"+bytes(2048))
+        registry = self.path/"registry.json"
+        row = dict(self.rows[0],file=str(model))
+        registry.write_text(json.dumps([row]))
+        with patch("core.runtime_version",return_value="fixture"):
+            self.assertFalse(core.bank(registry)[0]["ready"])
+            self.assertTrue(core.bank(registry,preflight=True)[0]["ready"])
+            record = {"identity":core.identity(row),"peak_mb":2000}
+            (self.path/"approved.json").write_text(json.dumps({"f16":record}))
+            approved = core.bank(registry)[0]
+            self.assertTrue(approved["ready"])
+            self.assertGreater(approved["ram_mb"],2000)
+            model.write_bytes(b"GGUF"+bytes(2049))
+            self.assertFalse(core.bank(registry)[0]["ready"])
+            row["format"] = "Q4_K_M"
+            registry.write_text(json.dumps([row]))
+            with self.assertRaises(ValueError):
+                core.bank(registry)

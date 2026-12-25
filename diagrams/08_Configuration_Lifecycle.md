@@ -1,6 +1,6 @@
 # Configuration lifecycle
 
-Target lifecycle for each artifact. Temporary memory pressure does not invalidate a verified file. Changed bytes require new verification and calibration.
+The CPU pilot stores successful smoke checks in local/approved.json. A fresh preparation run replaces the approval list with the successful entries. The worker checks file bytes before each load. A temporary resource shortage during serving skips that attempt. The diagram shows the target lifecycle including future persistent rejection states.
 
 ```mermaid
 stateDiagram-v2

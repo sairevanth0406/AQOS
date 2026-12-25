@@ -39,7 +39,9 @@ Review local/validation.jsonl for smoke test results. The memory estimates are p
 
 The analyzer uses keyword rules, a token estimate and a conservative UTF-8 byte bound with 96 tokens reserved for template overhead. This may reject inputs a tokenizer could fit. The selector filters by context, file availability and RAM. The heuristic targets Q4, Q8 or F16 by difficulty. A promoted tree can override that preference within the feasible set. Model file or registry changes invalidate the learned preference.
 
-Each attempt rechecks available memory and launches a fresh worker. The worker exits after one response. Cold-start timing includes load and process overhead. The parent samples worker RSS about every 25 ms, so brief peaks can be missed. First response time measures the first nonempty content chunk from worker model initialization. Throughput uses retokenized output and includes prompt evaluation. Worker CPU percentage can exceed 100 across cores. GPU data is informational only. Logs under local/requests.jsonl omit raw user text and answers.
+Each attempt rechecks available memory and launches a fresh worker. A valid header alone cannot enable serving. Run prepare.py after changes to the model or runtime. It replaces local/approved.json with successful smoke checks and reserves at least 115% of measured worker peak RSS. This initial estimate must be checked against longer prompts. The worker verifies SHA-256 before loading, records verification time separately and exits after one response. The parent rejects mismatched artifact reports. This is local consistency checking, not independent hardware attestation.
+
+Cold-start timing includes verification, loading and process overhead. The parent samples worker RSS about every 25 ms, so brief peaks can be missed. First content time starts inside the worker before verification. Throughput uses retokenized output and includes prompt evaluation. Worker CPU percentage can exceed 100 across cores. GPU data is informational only. Logs under local/requests.jsonl omit raw user text and answers.
 
 ## Benchmark and retrain
 

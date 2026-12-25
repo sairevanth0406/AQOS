@@ -15,6 +15,7 @@
 - [ ] Confirm optional GPU hardware, drivers and supported offload before enabling GPU scheduling.
 - [x] C6 — Implement the offline verifier and optional pinned installer. Test digest mismatch, missing files and existing-file protection.
 - [ ] C6 validation — Download or import all three official model files. The first Q4 download failed at DNS lookup. No weights were installed.
+- [x] C7–C9 preparation — Require smoke approval, invalidate stale approvals, apply provisional RSS headroom, check the artifact digest in the worker and reject mismatched reports. Exercise timeout and identity failures with fixtures.
 - [ ] C7 — Smoke-test all three real variants. Record calibrated resource profiles.
 - [ ] C8 — Implement calibrated RAM and optional device-aware feasibility with fresh resource checks.
 - [ ] C9 — Verify selected and executed identities, failures, timeouts and bounded fallback.

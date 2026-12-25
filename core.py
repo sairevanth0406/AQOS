@@ -6,6 +6,8 @@ import shutil
 import subprocess
 import sys
 import time
+import uuid
+from importlib import metadata
 from pathlib import Path
 
 import psutil
@@ -44,7 +46,29 @@ def hardware():
     data["sampled_at"] = time.time()
     return data
 
-def bank(path="bank.json"):
+def runtime_version():
+    try:
+        return metadata.version("llama-cpp-python")
+    except metadata.PackageNotFoundError:
+        return None
+
+
+def identity(row):
+    path = Path(row["file"])
+    stat = path.stat()
+    return dict(id=row["id"], digest=row["sha256"], context=row["context"],
+                format=row["format"], revision=row["revision"], size=stat.st_size,
+                mtime_ns=stat.st_mtime_ns, runtime=runtime_version(), device="cpu")
+
+
+def bank(path="bank.json", *, preflight=False):
+    from artifacts import source, REVISION
+    try:
+        validated = json.loads((LOCAL/"approved.json").read_text(encoding="utf8"))
+    except (OSError, ValueError):
+        validated = {}
+    if not isinstance(validated, dict):
+        validated = {}
     rows = json.loads(Path(path).read_text(encoding="utf-8"))
     if not rows or len({r["id"] for r in rows}) != len(rows):
         raise ValueError("Expected unique configuration IDs")
@@ -52,12 +76,25 @@ def bank(path="bank.json"):
         p = Path(r["file"])
         if r["bits"] not in (4, 8, 16) or r["context"] < 128 or r["ram_mb"] <= 0:
             raise ValueError("Invalid bank metadata")
-        r["ready"] = False
+        expected = {"f16":("F16",16),"q8":("Q8_0",8),"q4":("Q4_K_M",4)}
+        if (expected.get(r["id"]) != (r["format"], r["bits"])
+                or r["sha256"] != source(r["id"])[1] or r["revision"] != REVISION
+                or r["family"] != "Qwen2.5-0.5B-Instruct"):
+            raise ValueError("Configuration does not match the pinned CPU pilot")
+        r["ready"], r["state"] = False, "missing"
         if p.is_file():
             with p.open("rb") as f:
-                r["ready"] = f.read(4) == b"GGUF" and p.stat().st_size > 1024
+                header_ok = f.read(4) == b"GGUF" and p.stat().st_size > 1024
             r["ram_mb"] = max(r["ram_mb"], p.stat().st_size//2**20 + 256)
-            r["mtime"] = p.stat().st_mtime_ns
+            r["identity"] = identity(r)
+            record = validated.get(r["id"])
+            approved = (isinstance(record,dict) and record.get("identity") == r["identity"]
+                        and r["identity"]["runtime"] is not None
+                        and isinstance(record.get("peak_mb"), (float,int)) and record["peak_mb"] > 0)
+            if approved:
+                r["ram_mb"] = max(r["ram_mb"], int(record["peak_mb"]*1.15)+1)
+            r["ready"] = header_ok and (preflight or approved)
+            r["state"] = "invalid" if not header_ok else "verified" if approved else "needs smoke test"
     return rows
 
 def signature(rows):
@@ -126,6 +163,11 @@ def execute(row, a, worker="worker.py", timeout=180):
                 raise RuntimeError(reason)
             out.seek(0)
             result = json.load(out)
+    if not isinstance(result,dict) or not isinstance(result.get("answer"),str):
+        raise RuntimeError("Malformed worker response")
+    if (result.get("executed_id") != row["id"] or result.get("executed_digest") != row["sha256"]
+            or result.get("executed_format") != row["format"]):
+        raise RuntimeError("Worker identity mismatch")
     if not result["answer"].strip():
         raise RuntimeError("Empty generation")
     elapsed = time.perf_counter()-start
@@ -142,19 +184,26 @@ def route(request, choose=lambda *_: None, run=execute, probe=hardware, registry
     rows, hw = registry(), probe()
     preferred = choose(rows, features(a,hw))
     candidates = rank(rows,a,hw,preferred=preferred)
-    event = dict(timestamp=time.time(), hardware=hw, analysis={k:v for k,v in a.items() if k!="text"},
+    event = dict(timestamp=time.time(), request_id=uuid.uuid4().hex, hardware=hw,
+                 initial_choice=candidates[0]["id"] if candidates else None,
+                 analysis={k:v for k,v in a.items() if k!="text"},
                  preferred=preferred, attempts=[], router_s=time.perf_counter()-start)
     for row in candidates:
         attempt = {"id":row["id"]}
         event["attempts"].append(attempt)
-        if not feasible(row,a,probe()):
+        current = probe()
+        attempt["available_mb"] = budget(current)
+        if not feasible(row,a,current):
             attempt["error"] = "Memory changed"
             continue
+        attempt_start = time.perf_counter()
         try:
             result = run(row,a)
         except (OSError, RuntimeError, ValueError) as exc:
             attempt["error"] = str(exc)
+            attempt["elapsed_s"] = time.perf_counter()-attempt_start
             continue
+        attempt["elapsed_s"] = time.perf_counter()-attempt_start
         answer = result.pop("answer")
         event.update(selected=row["id"], metrics=result, total_s=time.perf_counter()-start)
         log(LOCAL/"requests.jsonl",event)
