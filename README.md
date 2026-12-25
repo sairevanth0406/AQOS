@@ -23,16 +23,17 @@ Open http://127.0.0.1:8000 or /docs. GET /status lists file availability and cur
 
 ## Prepare weights offline
 
-1. Install the CPU runtime with `python -m pip install llama-cpp-python`. A source build on Windows can require CMake and MSVC C++ build tools.
-2. Use a trusted F16 GGUF conversion of Qwen2.5-0.5B-Instruct with its chat template. Place it at `models/qwen-f16.gguf`. For a different family, update every entry in bank.json together. Use matching Q8_0 and Q4_K_M artifacts from the same revision or generate them once using llama.cpp's quantizer on PATH.
+For the CPU pilot, use the official [Qwen GGUF release](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/9217f5db79a29953eb74d5343926648285ec7e67). The bank pins three SHA-256 digests. A source build of llama-cpp-python on Windows may require CMake and MSVC. Run these commands from the repository root in the project environment.
 
-```powershell
-llama-quantize models/qwen-f16.gguf models/qwen-q8.gguf Q8_0
-llama-quantize models/qwen-f16.gguf models/qwen-q4.gguf Q4_K_M
+~~~powershell
+python -m pip install llama-cpp-python
+python artifacts.py --download
 python prepare.py
-```
+~~~
 
-3. Check local/validation.jsonl for all three loads, generation, peak RAM and errors. The ready flag only checks the header and size. Verify model provenance, revision and precision separately. Raise each ram_mb estimate above observed peaks with headroom and adjust context for the model. The example values are provisional. No quantization occurs during a request.
+Only the explicit download command retrieves weights (about 2.44 GB). Use --id q4 for a single file. The installer stages each artifact on the destination volume, uses Windows rename or POSIX hard links and never overwrites existing files. For offline use, place the matching files at the paths in bank.json and run python artifacts.py without flags. Verify the model license before redistribution. Weights and logs stay local.
+
+Review local/validation.jsonl for smoke test results. The memory estimates are provisional. Do not start the full benchmark until all variants pass. A locally requantized file has a different identity and needs its own reviewed bank and calibration.
 
 ## What happens during inference
 

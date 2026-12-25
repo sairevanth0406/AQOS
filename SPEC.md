@@ -13,7 +13,8 @@
 
 - [x] C5 — Capture reproducible hardware and runtime diagnostics with diagnostics.py. CPU is the initial execution target. The first probe found 16,068 MiB installed RAM and no usable NVIDIA telemetry.
 - [ ] Confirm optional GPU hardware, drivers and supported offload before enabling GPU scheduling.
-- [ ] C6 — Provision pinned artifacts offline or through explicit download and verify their identities.
+- [x] C6 — Implement the offline verifier and optional pinned installer. Test digest mismatch, missing files and existing-file protection.
+- [ ] C6 validation — Download or import all three official model files. The first Q4 download failed at DNS lookup. No weights were installed.
 - [ ] C7 — Smoke-test all three real variants. Record calibrated resource profiles.
 - [ ] C8 — Implement calibrated RAM and optional device-aware feasibility with fresh resource checks.
 - [ ] C9 — Verify selected and executed identities, failures, timeouts and bounded fallback.
