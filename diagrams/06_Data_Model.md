@@ -26,6 +26,9 @@ erDiagram
     }
     REQUEST {
         string request_id PK
+        string preferred_model
+        string initial_model
+        string selected_model
         string task
         int output_limit
     }

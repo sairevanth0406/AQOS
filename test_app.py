@@ -22,6 +22,12 @@ class API(unittest.TestCase):
             with patch("core.route",side_effect=dispatch):
                 req = {"prompt":"Capital of France?"}
                 self.assertEqual(client.post("/generate",json=req).json()["answer"],"Paris")
+                import artifacts
+                rows.extend(dict(r, ready=True) for r in artifacts.catalog())
+                preferred = rows[-1]["model_id"]
+                response = client.post("/generate",json=dict(req, preferred_model=preferred))
+                self.assertEqual(response.json()["selected_model"], preferred)
+                self.assertEqual(client.post("/generate",json=dict(req,variant_id="q8")).json()["selected"],"q8")
                 rows.clear()
                 self.assertEqual(client.post("/generate",json=req).status_code,503)
 
@@ -44,6 +50,9 @@ class API(unittest.TestCase):
             self.assertTrue(all(r["model_id"] for r in inventory["bank"]))
             with self.assertRaises(HTTPException):
                 generate(Query(prompt=" "))
+            with self.assertRaises(HTTPException) as error:
+                generate(Query(prompt="hello", preferred_model="any", variant_id="q4"))
+            self.assertEqual(error.exception.status_code, 422)
             rows = [dict(r,ready=True) for r in core.bank("bank.json")]
             route = core.route
             def dispatch(data, choose):

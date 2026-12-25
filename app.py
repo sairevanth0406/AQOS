@@ -11,6 +11,7 @@ app = FastAPI(title="AQOS")
 lock = Lock()
 
 class Query(BaseModel):
+    preferred_model: str | None = Field(default=None, min_length=1, max_length=128)
     variant_id: str | None = Field(default=None, min_length=1, max_length=128)
     prompt: str = Field(min_length=1,max_length=16384)
     context: str = Field(default="",max_length=16384)
@@ -31,6 +32,8 @@ def status():
 
 @app.post("/generate")
 def generate(query: Query):
+    if query.variant_id and query.preferred_model:
+        raise HTTPException(422,"Choose either variant_id or preferred_model")
     if not query.prompt.strip():
         raise HTTPException(422,"Enter a prompt")
     if not lock.acquire(blocking=False):

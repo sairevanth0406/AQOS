@@ -135,10 +135,12 @@ def features(a, hw, cap=None):
         a["approx_tokens"], a["context_bytes"], a["limit"], a["difficulty"],
         budget(hw, cap), hw["cpu_pct"]]
 
-def rank(rows, a, hw, cap=None, preferred=None):
+def rank(rows, a, hw, cap=None, preferred=None, preferred_model=None):
     target = [0,4,8,16][a["level"]]
     return sorted([r for r in rows if feasible(r,a,hw,cap)],
-                  key=lambda r: (r["id"] != preferred, abs(r["bits"]-target), r["ram_mb"]))
+                  key=lambda r: (r.get("model_id") != preferred_model if preferred_model else False,
+                                 r["id"] != preferred, abs(r["bits"]-target),
+                                 r.get("model_id") != registry.BASE, r["ram_mb"], r["id"]))
 
 class WorkerFailure(RuntimeError):
     """Fixed messages are safe to include in request traces."""
@@ -226,18 +228,23 @@ def log(path, data):
     with path.open("a", encoding="utf-8") as f:
         f.write(json.dumps(data, ensure_ascii=True)+"\n")
 
-def route(request, choose=lambda *_: None, run=execute, probe=hardware, registry=bank):
+def route(request, choose=lambda *_: None, run=execute, probe=hardware, registry=bank, *, trace_path=None):
     start = time.perf_counter()
     request = dict(request)
     exact = request.pop('variant_id', None)
+    preferred_model = request.pop('preferred_model', None)
+    if exact is not None and preferred_model is not None:
+        raise ValueError("Choose either variant_id or preferred_model")
     a = analyze(**request)
     rows, hw = registry(), probe()
     preferred = exact if exact is not None else choose(rows, features(a,hw))
     if exact is not None:
         rows = [r for r in rows if r['id'] == exact]
-    candidates = rank(rows,a,hw,preferred=preferred)
+    candidates = rank(rows,a,hw,preferred=preferred,preferred_model=preferred_model)
     event = dict(timestamp=time.time(), request_id=uuid.uuid4().hex, hardware=hw,
                  initial_choice=candidates[0]["id"] if candidates else None,
+                 initial_model=candidates[0]["model_id"] if candidates else None,
+                 preferred_model=preferred_model, variant_id=exact,
                  analysis={k:v for k,v in a.items() if k!="text"},
                  preferred=preferred, attempts=[], router_s=time.perf_counter()-start)
     tried = set()
@@ -245,7 +252,7 @@ def route(request, choose=lambda *_: None, run=execute, probe=hardware, registry
         if row["id"] in tried:
             continue
         tried.add(row["id"])
-        attempt = {"id":row["id"], "attempt":len(tried)}
+        attempt = {"id":row["id"], "model_id":row["model_id"], "attempt":len(tried)}
         event["attempts"].append(attempt)
         current = probe()
         attempt.update(available_mb=budget(current), required_mb=row["ram_mb"],
@@ -271,10 +278,11 @@ def route(request, choose=lambda *_: None, run=execute, probe=hardware, registry
             "executed_model_id", "architecture", "chat_format", "trained_context", "template_sha256",
             "executed_id", "executed_digest", "executed_format", "tokens", "load_s",
             "verification_s", "first_s", "generation_s", "tokens_s", "elapsed_s", "peak_mb", "cpu_pct")}
-        event.update(selected=row["id"], metrics=result, total_s=time.perf_counter()-start)
-        log(LOCAL/"requests.jsonl",event)
+        event.update(selected=row["id"], selected_model=row["model_id"],
+                     crossed_model=row["model_id"] != event["initial_model"], metrics=result, total_s=time.perf_counter()-start)
+        log(trace_path or LOCAL/"requests.jsonl",event)
         return dict(event, answer=answer)
     event.update(error="No usable variant. Check models, memory and context length.",
                  total_s=time.perf_counter()-start)
-    log(LOCAL/"requests.jsonl",event)
+    log(trace_path or LOCAL/"requests.jsonl",event)
     return event

@@ -14,6 +14,7 @@ small,summary{color:#526477}pre{white-space:pre-wrap;overflow-wrap:anywhere}inpu
 <h1>Local inference</h1><div id="models"></div><small id="disk"></small>
 <form><label>Prompt<textarea name="prompt" rows="4" required placeholder="Calculate 17 + 29. Return only the answer."></textarea></label>
 <details><summary>Optional context</summary><textarea aria-label="Context" name="context" rows="4"></textarea></details><br>
+<label>Preferred model <select id="family"><option value="">Automatic</option></select></label><br><br>
 <section><label>Difficulty <select name="difficulty"><option value="0">Auto</option><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option></select></label>
 <label>Max tokens <input name="limit" type="number" min="1" max="1024" required value="64"></label><button>Generate</button></section></form>
 <article aria-live="polite"><b>RESPONSE</b><pre id="answer">Enter a prompt to see the selected model and its response.</pre>
@@ -23,6 +24,10 @@ const el=id=>document.getElementById(id);
 async function refresh(){
  const s=await (await fetch('/status')).json();
  el('memory').textContent=Math.max(0,s.budget_mb)+' MiB available after reserve';
+ const family=el('family'), selected=family.value;
+ family.replaceChildren(new Option('Automatic',''));
+ for(const id of new Set(s.bank.filter(r=>r.ready).map(r=>r.model_id))) family.add(new Option(id,id));
+ if([...family.options].some(o=>o.value===selected)) family.value=selected;
  const gib=n=>(n/2**30).toFixed(2);
  el('disk').textContent=gib(s.storage.installed_bytes)+' GiB stored · '+gib(s.storage.available_bytes)+' GiB available for models';
  el('models').textContent=s.bank.map(r=>r.model_id+' · '+r.format+' · '+(!r.ready?r.state:r.ram_mb>s.budget_mb?'low memory':'verified')).join('   /   ');
@@ -32,7 +37,7 @@ document.querySelector('form').onsubmit=async e=>{
  e.preventDefault();const form=e.target, btn=form.querySelector('button');
  btn.disabled=true;el('answer').textContent='Checking resources and generating…';el('trace').textContent='';
  try{
- const res=await fetch('/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});
+ const res=await fetch('/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(form)),preferred_model:el('family').value||null})});
  const {answer,...data}=await res.json();
  el('answer').textContent=answer||data.error||JSON.stringify(data.detail);
  el('trace').textContent=JSON.stringify(data,null,2);

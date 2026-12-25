@@ -1,6 +1,12 @@
-# AQOS design contract · 1.5
+# AQOS design contract · 1.6
 
 [Architecture and diagrams](diagrams/README.md) · [Task tracker](SPEC.md)
+
+## Revision 1.6 — Cross-model routing
+
+C9.5 filters by readiness, context and RAM before sorting. An optional preferred_model groups that model first. Within each group the order is active policy preference, distance from target precision, original Qwen baseline, RAM demand and ID. This deterministic baseline preserves C9 choices at equal precision without claiming optimal quality. Each eligible variant is tried once at most. An exact variant pin is mutually exclusive with model preference.
+
+Use crosscheck.py for isolated synthetic pressure traces, not performance comparisons. Runtime identity checks do not grade responses. Keep the observed SmolLM2 long-context arithmetic failures in the workload review.
 
 ## Revision 1.5 — Multi-family runtime
 
@@ -10,7 +16,7 @@ C9.4 uses cpu-template-v2 calibration with the artifact's embedded chat template
 
 A model ID groups variants that share a family and parameter count. A global variant ID identifies a particular artifact. Keep the original Qwen IDs and digest pins for comparisons. New local manifests supply metadata only. The operator supplies a trusted digest, and the worker checks the bytes. Changes to the model ID, family, size or bits invalidate existing calibration. Reprepare after upgrading and keep older experiment signatures separate.
 
-The registry distinguishes unregistered files, declared variants and approved configurations. C9.2 limits staging to the smaller of unused model budget and free volume space above reserve. C9.3 adds pinned optional repository artifacts via catalog.json. Only installed entries join the registry. The current CPU heuristic still ranks by precision and RAM. Cross-family performance comparisons require C9.4–C9.5 validation.
+The registry distinguishes unregistered files, declared variants and approved configurations. C9.2 limits staging to the smaller of unused model budget and free volume space above reserve. C9.3 adds pinned optional repository artifacts via catalog.json. Only installed entries join the registry. The current CPU heuristic still ranks by precision and RAM. Cross-family performance comparisons require repeated measurements after runtime validation.
 
 ## Revision 1.3 — Execution and fallback
 

@@ -16,7 +16,7 @@ sequenceDiagram
         A->>R: Validated request
         R->>H: Snapshot resources and variants
         H-->>R: Ready artifacts and budgets
-        R->>R: Apply optional exact pin, filter and rank
+        R->>R: Filter by exact pin or rank feasible variants by model preference
         loop Once per distinct eligible ID until verified or cleanup fails
             R->>H: Resample RAM and check calibrated demand after host reserve
             alt Insufficient capacity
@@ -25,7 +25,7 @@ sequenceDiagram
                 R->>W: Model and variant identity, digest and input
                 alt Timeout, mismatch or failure
                     W-->>R: Error or deadline
-                    R->>R: Stop worker tree and log failed attempt
+                    R->>R: Stop worker tree and allow next eligible model after cleanup
                 else Verified generation
                     W-->>R: Answer, identity and metrics
                     R->>R: Check ID, digest, format and nonempty answer before return

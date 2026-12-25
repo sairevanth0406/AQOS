@@ -4,7 +4,7 @@
 
 [Track progress in SPEC.md](SPEC.md) · [Inspect the configuration bank](bank.json) · [Review benchmark prompts](workload.json)
 
-AQOS registers multiple GGUF model families and variants. The validated CPU baseline uses Qwen2.5-0.5B-Instruct, a 512 MiB system reserve and one generation at a time. It leaves all KV cache behavior to the inference runtime.
+AQOS registers multiple GGUF model families and variants. The Windows CPU pilot covers Qwen2.5-0.5B-Instruct and optional SmolLM2-360M-Instruct, with a 512 MiB system reserve and one generation at a time. It leaves all KV cache behavior to the inference runtime.
 
 ## Run from the repository root
 
@@ -42,6 +42,12 @@ Open http://127.0.0.1:8000 or /docs. GET /status lists file availability and cur
 ## Validate a specific variant
 
 Pass `"variant_id": "smollm2-360m-q4"` to POST /generate to require that precise variant. An unavailable or failed pin returns 503 without substitution. Omit the field for automatic routing. After installing weights, run `python pilot.py` in the project environment. The v2 profile measures short and long prompts and records the embedded chat template digest, runtime chat format, architecture and training context. The short and long calibration prompts also record strict exact-answer checks against 4. These are diagnostic and do not establish quality. The context check uses the pinned llama-cpp-python 0.3.19 model binding.
+
+## Cross-model selection
+
+Choose a preferred model in the UI or send `"preferred_model": "smollm2-360m-instruct"` to /generate. A preference permits fallback to other models when necessary. An exact variant pin does not. Sending both returns 422. Automatic selection keeps Qwen first at equal precision. Inspect initial_model, selected_model and crossed_model in the trace.
+
+Run `python crosscheck.py` in the project environment after installing and calibrating all five variants. It uses real inference with simulated RAM drops and a forced timeout. Results stay under local/pilots. This checks execution only. Both SmolLM2 variants answered the longer calibration question incorrectly on the test laptop.
 
 ## Reading fallback traces
 

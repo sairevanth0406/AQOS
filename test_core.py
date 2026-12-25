@@ -148,6 +148,25 @@ class Routing(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"template"):
             worker.runtime_info(model, 4096)
 
+    def test_cross_family(self):
+        import artifacts
+        small = [dict(r, ready=True) for r in artifacts.catalog()]
+        rows = self.rows + small
+        a = core.analyze("hello")
+        self.assertEqual(core.rank(rows,a,HW)[0]["id"], "q4")
+        self.assertEqual(core.rank(rows,a,HW,900)[0]["id"], small[0]["id"])
+        self.assertEqual(core.rank(rows,a,HW,preferred_model=small[0]["model_id"])[0]["id"], small[0]["id"])
+        def run(row, a):
+            result = generation(row)
+            if row["model_id"] == small[0]["model_id"]:
+                result["executed_model_id"] = "wrong-family"
+            return result
+        event = core.route(dict(prompt="hello", preferred_model=small[0]["model_id"]),
+                           run=run, probe=lambda:HW, registry=lambda:rows)
+        self.assertTrue(event["crossed_model"])
+        self.assertEqual(event["selected"], "q4")
+        self.assertEqual([x["status"] for x in event["attempts"]], ["failed","failed","verified"])
+
     def test_missing(self):
         result = core.route(dict(prompt="hello"),probe=lambda:HW,registry=lambda:[])
         self.assertIn("error",result)
