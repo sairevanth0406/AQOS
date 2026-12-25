@@ -9,7 +9,15 @@ sequenceDiagram
     participant R as Router
     participant H as Probe and bank
     participant W as Local worker
-    U->>A: POST /generate
+    U->>A: GET /setup
+    A-->>U: Hardware, inventory and suggestions
+    opt New or changed selection
+        U->>A: POST /setup with selected IDs
+        A->>H: Verify storage, provision, calibrate and save
+        U->>A: GET /setup/job
+        A-->>U: Progress or completed selection
+    end
+    U->>A: POST /chat with recent pairs or CPU /generate
     alt Invalid or busy
         A-->>U: 422 or 429
     else Admitted
@@ -22,7 +30,10 @@ sequenceDiagram
             alt Insufficient capacity
                 R->>R: Record skip
             else Feasible
-                R->>W: Model and variant identity, digest and input
+                R->>W: Select compatible device and send model identity and input
+                opt CUDA failure with successful cleanup and enough host RAM
+                    R->>W: One CPU retry
+                end
                 alt Timeout, mismatch or failure
                     W-->>R: Error or deadline
                     R->>R: Stop worker tree and allow next eligible model after cleanup

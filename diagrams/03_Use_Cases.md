@@ -8,8 +8,10 @@ flowchart LR
     O[Experiment operator]
     subgraph AQOS
         A([Check hardware and model availability])
-        B([Submit prompt and context])
-        C([Select feasible precision])
+        I([Review suggestions and download size])
+        J([Select, verify and calibrate variants])
+        B([Chat with recent history])
+        C([Select feasible model, precision and device])
         D([View answer and execution trace])
         E([Register and verify artifacts])
         F([Run controlled benchmarks])
@@ -17,6 +19,8 @@ flowchart LR
         H([Restore previous policy])
     end
     U --> A
+    A --> I --> J --> B
+    U --> I
     U --> B
     B --> C
     C --> D

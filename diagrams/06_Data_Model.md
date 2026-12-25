@@ -5,6 +5,8 @@ Target SQLite schema. The prototype uses JSON and JSONL. Private user requests a
 ```mermaid
 erDiagram
     MODEL ||--o{ ARTIFACT : groups
+    SELECTION }o--o{ ARTIFACT : enables
+    ARTIFACT ||--o{ DEVICE_PROFILE : validates
     MODEL {
         string model_id PK
         string family

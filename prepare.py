@@ -5,7 +5,7 @@ import json
 from artifacts import checksum
 import core as c
 
-def main():
+def calibrate(selected=None, progress=print):
     hw = c.hardware()
     c.log(c.LOCAL/"hardware.jsonl",hw)
     print("Hardware",hw)
@@ -17,7 +17,13 @@ def main():
     longer = c.analyze("What is 2 + 2? Answer with one number.",
                        context="The project uses local CPU inference. " * 80, limit=8)
     approved = {}
+    if selected is not None and (c.LOCAL/"approved.json").exists():
+        approved = json.loads((c.LOCAL/"approved.json").read_text(encoding="utf8"))
     for row in c.bank(preflight=True):
+        if selected is not None and row["id"] not in selected:
+            continue
+        approved.pop(row["id"], None)
+        progress("Calibrating " + row["id"])
         event = {"id":row["id"],"timestamp":time.time()}
         if not row["ready"]:
             event["error"] = "Missing or invalid GGUF at "+row["file"]
@@ -56,7 +62,7 @@ def main():
     tmp = c.LOCAL / "approved.tmp"
     tmp.write_text(json.dumps(approved,indent=2),encoding="utf8")
     tmp.replace(c.LOCAL/"approved.json")
-    raise SystemExit(int(failed))
+    return not failed
 
 if __name__=="__main__":
-    main()
+    raise SystemExit(int(not calibrate()))

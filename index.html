@@ -1,47 +1,101 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AQOS · Local inference</title>
+<title>AQOS · Local chat</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f5f9;color:#152841;font:16px/1.5 system-ui}
-main{max-width:950px;margin:auto;padding:6vh 5%}header,section{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
-b{color:#146256;letter-spacing:2px}h1{font-size:clamp(28px,5vw,44px);letter-spacing:-1.5px;margin:24px 0 12px}
-form,article{padding:24px;border:1px solid #dce3eb;background:white;border-radius:16px;margin:18px 0}
-textarea,input,select,button{border:1px solid #ccd6e2;border-radius:9px;padding:11px;font:inherit}
-textarea{width:100%;resize:vertical;margin:6px 0 15px}button{background:#136458;color:white;cursor:pointer;padding:11px 24px}button:disabled{opacity:.6}
-small,summary{color:#526477}pre{white-space:pre-wrap;overflow-wrap:anywhere}input{width:95px}#models{font-size:14px;color:#465974}
+*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#152f31;font:15px/1.5 "Segoe UI",sans-serif}
+main{width:min(980px,94%);margin:auto;padding-bottom:40px}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid #cbd8d5}header b{letter-spacing:3px;font-size:19px}header b:before{content:'◈';color:#087466;font-size:25px;margin-right:10px}
+h1{font-size:clamp(28px,4vw,42px);letter-spacing:-1.6px;margin:26px 0 2px}h2{font-size:19px;margin:10px 0}
+p{margin:4px 0 18px;color:#516769}small{display:block;color:#536b6c;font-size:13px}button,textarea{font:inherit}button{border:1px solid #c4d4d0;border-radius:9px;padding:9px 15px;color:#134f48;background:white;font-weight:600;cursor:pointer}button:hover{background:#e0f3ed}button:disabled{opacity:.5;cursor:default}.primary{background:#096c5c;color:white;border-color:#096c5c}.primary:hover{background:#075448}
+#machine{display:grid;grid-template-columns:repeat(4,1fr);background:#122f32;color:white;border-radius:15px;padding:18px;margin:24px 0;gap:18px}
+#machine small{color:#b9d3ce}#machine strong{display:block;margin:5px 0;font-size:17px}
+#list{margin:12px 0;background:white;border-radius:14px;border:1px solid #d6e0de;overflow:hidden}
+label{display:grid;grid-template-columns:24px 2fr 1fr 1fr;align-items:center;padding:15px;gap:14px;cursor:pointer}
+label+label{border-top:1px solid #e0e8e6}label:has(:checked){background:#edf9f4}input{height:18px;width:18px;accent-color:#096c5c}
+em{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.3px;background:#d4eee6;color:#076356;padding:2px 6px;border-radius:4px;font-style:normal;margin-left:6px}
+footer,form{background:white;padding:16px;border:1px solid #d2e0db;border-radius:14px;position:sticky;bottom:8px;box-shadow:0 5px 16px #1439320a}
+#chat{max-width:780px;margin:auto}#thread{min-height:32vh;margin:25px 0;overflow-wrap:anywhere}
+article{margin:14px 0;background:white;padding:18px;border-radius:14px;white-space:pre-wrap}article.user{background:#d9eee8;margin-left:12%}article small{margin-top:10px}
+textarea{width:100%;resize:vertical;border:0;padding:8px;color:inherit}#notice{color:#8c3e17;white-space:pre-wrap}#notice:empty{display:none}
+[hidden]{display:none!important}@media(max-width:690px){#machine{grid-template-columns:1fr 1fr}label{grid-template-columns:22px 1fr 90px;gap:8px}label>small:last-child{grid-column:2/-1}footer button{width:100%}}
 </style>
-<main><header><b>AQOS</b><small id="memory">Checking local resources…</small></header>
-<h1>Local inference</h1><div id="models"></div><small id="disk"></small>
-<form><label>Prompt<textarea name="prompt" rows="4" required placeholder="Calculate 17 + 29. Return only the answer."></textarea></label>
-<details><summary>Optional context</summary><textarea aria-label="Context" name="context" rows="4"></textarea></details><br>
-<label>Preferred model <select id="family"><option value="">Automatic</option></select></label><br><br>
-<section><label>Difficulty <select name="difficulty"><option value="0">Auto</option><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option></select></label>
-<label>Max tokens <input name="limit" type="number" min="1" max="1024" required value="64"></label><button>Generate</button></section></form>
-<article aria-live="polite"><b>RESPONSE</b><pre id="answer">Enter a prompt to see the selected model and its response.</pre>
-<details><summary>Routing and measurements</summary><pre id="trace"></pre></details></article></main>
+<main><header><b>AQOS</b><span id="mode">Scanning this computer…</span><button id="manage" hidden>Manage models</button></header>
+<p role="alert" id="notice"></p>
+<section id="picker" hidden>
+<h1>Choose your local models</h1><p>Pick the models available to chat. AQOS checks resources again before every response.</p>
+<div id="machine"></div>
+<div class="row"><h2>Available configurations</h2><div><button id="scan">Rescan</button> <button id="suggest">Select recommended</button> <button id="clear">Clear</button></div></div>
+<div id="list"></div><p id="warning"></p>
+<footer><div><strong id="summary"></strong><small id="space"></small><small role="status" id="progress"></small></div><button id="apply" class="primary">Prepare selected</button></footer>
+</section>
+<section id="chat" hidden><div class="row"><h1>Local chat</h1><button id="reset">New chat</button></div>
+<p id="pool"></p><div id="thread" aria-live="polite"></div>
+<form><textarea required maxlength="16384" rows="3" aria-label="Message" placeholder="Ask a question or describe a task…"></textarea>
+<div class="row"><small id="hint">Conversation stays in this tab. Shift + Enter for a new line.</small><button class="primary">Send ↑</button></div></form></section></main>
 <script>
-const el=id=>document.getElementById(id);
-async function refresh(){
- const s=await (await fetch('/status')).json();
- el('memory').textContent=Math.max(0,s.budget_mb)+' MiB available after reserve';
- const family=el('family'), selected=family.value;
- family.replaceChildren(new Option('Automatic',''));
- for(const id of new Set(s.bank.filter(r=>r.ready).map(r=>r.model_id))) family.add(new Option(id,id));
- if([...family.options].some(o=>o.value===selected)) family.value=selected;
- const gib=n=>(n/2**30).toFixed(2);
- el('disk').textContent=gib(s.storage.installed_bytes)+' GiB stored · '+gib(s.storage.available_bytes)+' GiB available for models';
- el('models').textContent=s.bank.map(r=>r.model_id+' · '+r.format+' · '+(!r.ready?r.state:r.ram_mb>s.budget_mb?'low memory':'verified')).join('   /   ');
+const $=id=>document.getElementById(id), node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
+const gib=n=>(n/2**30).toFixed(2)+' GiB', mb=n=>Math.ceil(n/1e6)+' MB';
+let data, picked=new Set(), turns=[], busy=false;
+async function api(path,body){
+ const response=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json','X-AQOS-Action':'install'},body:JSON.stringify(body)}:{});
+ const v=await response.json();if(!response.ok)throw Error(v.error|| (typeof v.detail==='string'?v.detail:'Check the input or available resources.'));return v
 }
-refresh().catch(()=>el('memory').textContent='Status unavailable');
-document.querySelector('form').onsubmit=async e=>{
- e.preventDefault();const form=e.target, btn=form.querySelector('button');
- btn.disabled=true;el('answer').textContent='Checking resources and generating…';el('trace').textContent='';
- try{
- const res=await fetch('/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(form)),preferred_model:el('family').value||null})});
- const {answer,...data}=await res.json();
- el('answer').textContent=answer||data.error||JSON.stringify(data.detail);
- el('trace').textContent=JSON.stringify(data,null,2);
- }catch{el('answer').textContent='Could not reach the inference service.'}
- finally{btn.disabled=false;refresh()}
+function fail(e){$('notice').textContent=e.message;window.scrollTo(0,0)}
+function showChat(){
+ $('notice').textContent='';$('picker').hidden=true;$('chat').hidden=false;$('manage').hidden=false;
+ $('pool').textContent='Automatic routing · '+data.selected.join(' / ');
+ $('mode').textContent='Local inference';document.querySelector('textarea').focus()
+}
+function totals(){
+ const bytes=data.variants.filter(v=>picked.has(v.id)).reduce((a,v)=>a+v.download_bytes,0);
+ $('summary').textContent=picked.size+' selected · '+mb(bytes)+' to download';
+ $('space').textContent=gib(data.storage.available_bytes)+' available for models · Unselected files stay on disk';
+ $('apply').disabled=busy||!picked.size||bytes>data.storage.available_bytes;
+ $('apply').textContent=bytes?'Download and prepare':'Use selected models';
+}
+function draw(){
+ $('list').replaceChildren();
+ for(const r of data.variants){
+ const l=node('label',''), c=node('input',''), title=node('div','');c.type='checkbox';c.checked=picked.has(r.id);c.disabled=!!r.blocked||busy;
+ c.onchange=()=>{c.checked?picked.add(r.id):picked.delete(r.id);totals()};
+ title.append(node('strong',r.model_id+' · '+r.format));if(data.suggested.includes(r.id))title.append(node('em','Suggested'));
+ title.append(node('small',r.blocked||r.state+' · '+r.context+' token context'+(r.gpu_ready?' · CUDA':' · CPU')));
+ l.append(c,title,node('small',r.ram_mb+' MiB RAM'),node('small',mb(r.size_bytes)+(r.installed?' on disk':' download')));$('list').append(l)
+ }
+ totals()
+}
+async function scan(force=false){
+ $('notice').textContent='';data=await api('/setup');
+ const h=data.hardware,d=data.storage,g=h.gpu?.[0];
+ $('mode').textContent=data.os+' · '+(data.gpu_enabled?'CUDA ready':'CPU inference');
+ if(!force&&data.selected.length&&data.selected.every(id=>data.variants.some(r=>r.id===id&&r.ready)))return showChat();
+ $('progress').textContent='';$('chat').hidden=true;$('picker').hidden=false;$('manage').hidden=true;$('machine').replaceChildren();
+ for(const [name,value,detail] of [['Processor',h.cpu_count+' threads',data.cores+' cores · '+h.cpu_pct+'% busy'],['Memory',gib(h.free_mb*2**20)+' free',gib(h.total_mb*2**20)+' total'],['Graphics',g?g.name.replace('NVIDIA GeForce ',''):'Unknown',g?g.free_mb+' MiB VRAM free · '+g.utilization_pct+'% busy':'No GPU telemetry'],['Storage',gib(d.free_bytes)+' free',gib(d.installed_bytes)+' used by models']]){
+ const card=node('div','');card.append(node('small',name),node('strong',value),node('small',detail));$('machine').append(card)}
+ $('warning').textContent='Suggestions balance available space, RAM and model variety. SmolLM2 missed the long-context arithmetic check. Larger Qwen 1.5B has not been validated here.';
+ picked=new Set((data.selected.length?data.selected:data.suggested).filter(id=>data.variants.some(r=>r.id===id&&!r.blocked)));draw()
+}
+$('manage').onclick=$('scan').onclick=()=>scan(true).catch(fail);
+$('clear').onclick=()=>{picked.clear();draw()};$('suggest').onclick=()=>{picked=new Set(data.suggested);draw()};
+async function monitor(){
+ busy=true;draw();for(const id of ['clear','suggest','scan'])$(id).disabled=true;
+ try{while(true){const job=await api('/setup/job');$('progress').textContent=job.message;
+ if(job.status==='done'){await scan();break}if(job.status!=='running')throw Error(job.message||'Setup interrupted');
+ await new Promise(resolve=>setTimeout(resolve,650))}}
+ finally{busy=false;for(const id of ['clear','suggest','scan'])$(id).disabled=false;draw()}
+}
+$('apply').onclick=async()=>{try{$('apply').disabled=true;await api('/setup',{ids:[...picked]});await monitor()}catch(e){fail(e);totals()}};
+$('reset').onclick=()=>{turns=[];$('thread').replaceChildren();$('notice').textContent=''};
+const form=document.querySelector('form'),box=form.querySelector('textarea');
+box.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit()}};
+form.onsubmit=async e=>{
+ e.preventDefault();const prompt=box.value.trim();if(!prompt||busy)return;
+ busy=true;$('notice').textContent='';box.disabled=$('manage').disabled=$('reset').disabled=form.querySelector('button').disabled=true;
+ const user=node('article',prompt),reply=node('article','Checking resources and generating…');user.className='user';$('thread').append(user,reply);box.value='';reply.scrollIntoView();
+ try{const r=await api('/chat',{prompt,history:turns.slice(-40)});turns.push({role:'user',content:prompt},{role:'assistant',content:r.answer});
+ reply.textContent=r.answer;reply.append(node('small',r.selected_model+' · '+r.metrics.executed_format+' · '+(r.metrics.device||'cpu')+' · '+r.total_s.toFixed(2)+' s'+(r.omitted_pairs||turns.length>42?' · older turns omitted':'')))}
+ catch(err){reply.textContent=err.message;box.value=prompt}
+ finally{busy=false;box.disabled=$('manage').disabled=$('reset').disabled=form.querySelector('button').disabled=false;box.focus()}
 };
+(async()=>{const j=await api('/setup/job');await scan(j.status==='running');if(j.status==='running')await monitor()})().catch(fail)
 </script></html>

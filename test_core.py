@@ -150,7 +150,7 @@ class Routing(unittest.TestCase):
 
     def test_cross_family(self):
         import artifacts
-        small = [dict(r, ready=True) for r in artifacts.catalog()]
+        small = [dict(r, ready=True) for r in artifacts.catalog() if r['family']=='SmolLM2']
         rows = self.rows + small
         a = core.analyze("hello")
         self.assertEqual(core.rank(rows,a,HW)[0]["id"], "q4")

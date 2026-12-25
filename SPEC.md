@@ -2,7 +2,7 @@
 
 [Design contract](DESIGN.md) · [HLD, LLD and supporting diagrams](diagrams/README.md)
 
-## Design revision 1.6
+## Design revision 1.7
 
 - [x] Option A — Use frozen GGUF weights across model families. Keep Qwen2.5-0.5B-Instruct as the validated Windows baseline. Fit AQOS predictors from locally measured trials, without importing pretrained routers.
 - [x] Implement offline per-variant estimation and replay. Verify on fixtures only. Keep promotion separate from fitting.
@@ -19,25 +19,38 @@
 - [x] Native Windows CPU inference passed on this host with Python 3.12.14 and llama-cpp-python 0.3.19. Error 4551 from the previous host did not reproduce.
 
 - [x] C5 — Capture reproducible hardware and runtime diagnostics with diagnostics.py. CPU is the initial execution target. The first probe found 16,068 MiB installed RAM and no usable NVIDIA telemetry.
-- [ ] Confirm optional GPU hardware, drivers and supported offload before enabling GPU scheduling.
+- [x] RTX 3050 Laptop 6 GB, driver 580.97. Separate CUDA 12.1 wheel confirmed layer offload on five installed variants. See C9.13.
 - [x] C6 — Implement the offline verifier and optional pinned installer. Test digest mismatch, missing files and existing-file protection.
 - [x] C6 validation — All three Qwen2.5-0.5B-Instruct files passed local GGUF header and pinned SHA-256 verification on 25 December 2026. F16 = 1,266,425,696 bytes, Q8_0 = 675,710,816 bytes, Q4_K_M = 491,400,032 bytes. Weights remain local.
 - [x] C7–C9 preparation — Require smoke approval, invalidate stale approvals, apply provisional RSS headroom, check the artifact digest in the worker and reject mismatched reports. Exercise timeout and identity failures with fixtures.
 - [x] Add one-command CPU pilot, per-stage status, deterministic API identity checks and optional offline benchmark replay. Launcher tests use fixtures.
 - [x] Windows CPU pilot local/pilots/1798195969644925600/summary.json passed. Reviewed api.jsonl, all three /generate requests returned 200 with matching selected and executed IDs. All 23 tests passed with AQOS_HTTP_TEST=1.
 - [x] C7 — Verified all three pinned variants and generated 4 for 2 + 2. Windows worker peak working sets were F16 1095 MiB, Q8 653 MiB and Q4 555 MiB. These short-prompt profiles are provisional. Discard memory and CPU measurements from run 1798195384909230400 because they captured the launcher. Rerun from PowerShell with local/pilot-env/Scripts/python.exe pilot.py.
-- [x] C8 — CPU admission uses versioned short and long profiles, fresh RAM checks and a 512 MiB host reserve. Windows run 1798196634817932500 passed all three API checks. F16, Q8 and Q4 peaks were 1133.4, 691.9 and 592.9 MiB. Registry floors of 1900, 1300 and 1000 MiB still govern. All 25 tests passed including simulated pressure and HTTP integration. GPU execution remains gated pending supported offload and VRAM calibration.
+- [x] C8 — CPU admission uses versioned short and long profiles, fresh RAM checks and a 512 MiB host reserve. Windows run 1798196634817932500 passed all three API checks. F16, Q8 and Q4 peaks were 1133.4, 691.9 and 592.9 MiB. Registry floors of 1900, 1300 and 1000 MiB still govern. All 25 tests passed including simulated pressure and HTTP integration. The CPU baseline is retained separately from C9.13 chat.
 - [x] C9 — Windows pilot 1798196879189334400 verified Q4, Q8 and F16 through /generate. A separate forced 0.5 s F16 deadline triggered a fresh RAM check and verified Q8 fallback (4 for 2 + 2). All 31 tests passed with HTTP enabled, including mismatch rejection, timeout cleanup and exhausted attempts.
 ### Multi-model expansion
 
 Disk capacity determines what can be installed. RAM, device support, context capacity and calibration determine what can execute. Never approve a model based on its filename. Leave runtime KV cache settings unchanged.
 
 - [x] C9.1 — Load a dynamic multi-model registry from bank.json and local/registry.d/*.json. Track model ID, family, parameter count in billions and unique variant ID. Reject conflicting metadata, duplicate artifacts and changes to baseline pins. Expose unregistered GGUF files separately through /status and registry.py.
-  - All 34 automated tests passed with HTTP enabled. Synthetic fixtures cover a second model family, shared Q4 precision and a Q5 variant. Windows pilot 1798197769014446800 verified the three original Qwen variants after recalibration. No other family has been run yet.
+  - All 34 automated tests passed with HTTP enabled. Synthetic fixtures cover a second model family, shared Q4 precision and a Q5 variant. Windows pilot 1798197769014446800 verified the three original Qwen variants after recalibration. SmolLM2 runtime evidence follows in C9.4.
 - [x] C9.2 — Measure available disk space, installed bytes and temporary staging needs. Apply a configurable storage budget. Preserve existing files.
 - [x] C9.3 — Verified five GGUFs across two repositories. Optional bartowski/SmolLM2-360M-Instruct-GGUF Q4_K_M and Q8_0 use exact sizes and SHA-256 pins at revision 7be6f65f1db715fe5dc5a4634c0d459b4eed42ec. 39 tests passed. Weights remain local.
 - [x] C9.4 — Windows pilot 1798198291464007700 passed all five exact-variant API identity checks across Qwen2.5 and SmolLM2. 41 tests passed. Both SmolLM2 variants returned 2 + 2 = 4 on a short prompt and an incorrect 2 with repeated context. Runtime approval measures execution, not accuracy. Keep these failures for C11 review.
 - [x] C9.5 — Windows pilot 1798198427546377100 verified all five identities. Run 1798198505111141000 checked Qwen Q4 baseline, SmolLM2 preference, Qwen to SmolLM2 fallback after a simulated 900 MiB admission cap and a forced timeout, and no launch after simulated exhaustion. Real workers, synthetic pressure. 42 automated tests passed. Measured contention and quality comparisons remain open for C11–C15.
+
+### Hardware recommendations and local chat
+
+- [x] C9.6 — Scan OS, CPU, available RAM, model storage, NVIDIA load and free VRAM on launch and rescan. Treat missing GPU telemetry as CPU only.
+- [x] C9.7 — Six catalog choices with GGUF precision, size, RAM estimate, context and pinned source. Qwen2.5-1.5B-Instruct Q4 is optional and untested locally.
+- [x] C9.8 — Suggest up to three compatible variants within the combined disk budget. Favor precision and family diversity and verified device compatibility. This is a heuristic.
+- [x] C9.9 — First-run picker supports suggested and individual selections. Browser check confirmed 0 MB for the installed suggestions and 1,118 MB for the uninstalled model.
+- [x] C9.10 — A single background installer verifies selected weights, reports progress and runs missing calibration checks. Existing files are preserved. Network download coverage comes from C9.3. The browser check did not download another model.
+- [x] C9.11 — Persist successful selections in local/selection.json. Manage models reopens setup. Deselection retains the file and removes it from chat routing.
+- [x] C9.12 — Multi-turn chat passes role-tagged browser history to the selected model and excludes content from traces. Loopback HTTP verified two-turn recall using temporary selections.
+- [x] C9.13 — Separate Windows CPU 0.3.19 and CUDA 0.3.4 runtimes. Real short and longer CUDA generations passed for each of five installed variants. Live chat used Qwen Q8 on CUDA. VRAM requirements are estimates, not measured peaks. The reference CPU pilot stays separate.
+
+Verification for revision 1.7 covered 49 automated tests, browser selection totals and loopback HTTP with temporary preferences. The 1.5B download was not requested. Conversation history is session-only. Recommendations and routing remain heuristic until the model evaluation stages.
 
 ### Research and delivery
 
@@ -70,7 +83,7 @@ Scope follows AQOS Project Concept & System Design, sections 5–13. Choose a fe
 - [x] Expose local UI and HTTP endpoints. Record request outcomes without storing raw prompts.
 - [x] Run automated tests including failure and fallback paths. Document reproduction and retraining.
 - [x] Exercise the routing and evaluation pipeline with fixtures. Seven checks passed including 144 simulated trials, API handlers, worker IPC, memory changes and fallback. No measured LLM results yet.
-- [ ] Run the optional HTTP integration test and verify the UI with a live server. Windows socket-pair creation stalled in the restricted environment.
+- [x] HTTP tests, browser setup controls and live two-turn local API chat verified. Dashboard validation remains in C16.
 
 ## Remaining validation and delivery
 - [ ] Validate production-size variants on target hardware and run repeated full benchmarks with reviewed references.

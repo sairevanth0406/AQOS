@@ -1,5 +1,21 @@
 [
   {
+    "id": "qwen25-15b-q4",
+    "model_id": "qwen2.5-1.5b-instruct",
+    "family": "Qwen2.5",
+    "parameters_b": 1.5,
+    "bits": 4,
+    "format": "Q4_K_M",
+    "context": 4096,
+    "ram_mb": 2400,
+    "file": "models/qwen25-15b-q4.gguf",
+    "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+    "repository": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "filename": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    "size_bytes": 1117320736
+  },
+  {
     "id": "smollm2-360m-q4",
     "model_id": "smollm2-360m-instruct",
     "family": "SmolLM2",

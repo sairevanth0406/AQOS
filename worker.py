@@ -19,7 +19,7 @@ def runtime_info(model, context):
 
 
 def main():
-    from llama_cpp import Llama
+    from llama_cpp import Llama, llama_supports_gpu_offload, __version__
 
     request = json.load(sys.stdin)
     config = request["config"]
@@ -30,8 +30,11 @@ def main():
     if actual != config["sha256"]:
         raise ValueError("Artifact verification failed")
     checked = time.perf_counter()
+    gpu = request.get("gpu", False)
+    if gpu and not llama_supports_gpu_offload():
+        raise RuntimeError("GPU runtime unavailable")
     model = Llama(model_path=config["file"], n_ctx=config["context"],
-                  n_gpu_layers=0, verbose=False, seed=42)
+                  n_gpu_layers=-1 if gpu else 0, verbose=gpu, seed=42)
     info = runtime_info(model, config['context'])
     loaded = time.perf_counter()
     after = path.stat()
@@ -41,7 +44,7 @@ def main():
     first = None
     count = 0
     for chunk in model.create_chat_completion(
-        messages=[{"role":"user", "content":request["text"]}],
+        messages=request.get("history", []) + [{"role":"user", "content":request["text"]}],
         temperature=0, max_tokens=request["limit"], stream=True
     ):
         delta = chunk["choices"][0]["delta"].get("content")
@@ -51,7 +54,7 @@ def main():
     answer = "".join(parts)
     count = len(model.tokenize(answer.encode(), add_bos=False))
     elapsed = time.perf_counter() - loaded
-    metrics = info
+    metrics = dict(info, device="cuda" if gpu else "cpu", runtime_version=__version__)
     if sys.platform == "win32":
         # A Windows venv launcher can be the PID observed by the parent.
         import psutil

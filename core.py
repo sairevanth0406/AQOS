@@ -106,16 +106,16 @@ def bank(path=None, *, preflight=False):
 def signature(rows):
     return hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
 
-def analyze(prompt, context="", limit=64, difficulty=0):
+def analyze(prompt, context="", limit=64, difficulty=0, history=None):
     if not prompt.strip() or not 1 <= limit <= 1024 or difficulty not in range(4):
         raise ValueError("Check prompt, output budget or difficulty")
     text = (context + "\n\n" if context else "") + prompt
     task = next((i for i, rule in enumerate(RULES, 1) if re.search(rule, prompt, re.I)),
                 5 if context else 0)
     # Conservative byte bound reserves space for the chat template.
-    size = len(text.encode())
+    size = len(text.encode()) + sum(len(m['content'].encode()) + 32 for m in history or [])
     level = difficulty or (3 if task in (3,4) or size > 1000 else 2 if task else 1)
-    return dict(text=text, task=TASKS[task], approx_tokens=(size+2)//3,
+    return dict(text=text, history=history or [], task=TASKS[task], approx_tokens=(size+2)//3,
                 context_bytes=len(context.encode()), required=size+limit+96,
                 limit=limit, difficulty=difficulty, level=level)
 
@@ -137,6 +137,8 @@ def features(a, hw, cap=None):
 
 def rank(rows, a, hw, cap=None, preferred=None, preferred_model=None):
     target = [0,4,8,16][a["level"]]
+    if hw.get("cpu_pct", 0) >= 85:
+        target = min(target, 4)
     return sorted([r for r in rows if feasible(r,a,hw,cap)],
                   key=lambda r: (r.get("model_id") != preferred_model if preferred_model else False,
                                  r["id"] != preferred, abs(r["bits"]-target),
@@ -175,17 +177,17 @@ def stop_worker(child):
         raise WorkerFailure("Worker cleanup failed")
 
 
-def execute(row, a, worker="worker.py", timeout=180):
+def execute(row, a, worker="worker.py", timeout=180, *, gpu_python=None):
     start = time.perf_counter()
     peak = 0
     cpu = 0
-    payload = json.dumps(dict(config=row, text=a["text"], limit=a["limit"])).encode()
+    payload = json.dumps(dict(config=row, gpu=gpu_python is not None, text=a["text"], history=a.get("history", []), limit=a["limit"])).encode()
     # Files avoid deadlock if native runtime logs or output fill pipe buffers.
     import tempfile
     with tempfile.TemporaryFile() as src, tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
         src.write(payload)
         src.seek(0)
-        with subprocess.Popen([sys.executable, worker], stdin=src,
+        with subprocess.Popen([str(gpu_python or sys.executable), worker], stdin=src,
                               stdout=out, stderr=err) as child:
             try:
                 proc = psutil.Process(child.pid)
@@ -208,12 +210,18 @@ def execute(row, a, worker="worker.py", timeout=180):
                 err.seek(0)
                 reason = "Install llama-cpp-python" if b"No module named 'llama_cpp'" in err.read() else "Check GGUF and runtime"
                 raise WorkerFailure(reason)
+            if gpu_python is not None:
+                err.seek(0)
+                if not re.search(rb"offloaded [1-9][0-9]*/[0-9]+ layers to GPU", err.read()):
+                    raise WorkerFailure("GPU offload not confirmed")
             out.seek(0)
             try:
                 result = json.load(out)
             except ValueError:
                 raise WorkerFailure("Malformed worker response") from None
     verify_generation(row, result)
+    if gpu_python is not None and result.get("device") != "cuda":
+        raise WorkerFailure("GPU device mismatch")
     for key in ("worker_peak_bytes", "worker_cpu_s", "tokens", "first_s", "generation_s",
                 "tokens_s", "load_s", "verification_s"):
         if key in result and (type(result[key]) not in (int, float) or not 0 <= result[key] < 2**63):
@@ -245,7 +253,7 @@ def route(request, choose=lambda *_: None, run=execute, probe=hardware, registry
                  initial_choice=candidates[0]["id"] if candidates else None,
                  initial_model=candidates[0]["model_id"] if candidates else None,
                  preferred_model=preferred_model, variant_id=exact,
-                 analysis={k:v for k,v in a.items() if k!="text"},
+                 analysis={k:v for k,v in a.items() if k not in ("text", "history")},
                  preferred=preferred, attempts=[], router_s=time.perf_counter()-start)
     tried = set()
     for row in candidates:
@@ -275,7 +283,7 @@ def route(request, choose=lambda *_: None, run=execute, probe=hardware, registry
         attempt["elapsed_s"] = time.perf_counter()-attempt_start
         answer = result["answer"]
         result = {k:v for k,v in result.items() if k in (
-            "executed_model_id", "architecture", "chat_format", "trained_context", "template_sha256",
+            "device", "gpu_error", "runtime_version", "executed_model_id", "architecture", "chat_format", "trained_context", "template_sha256",
             "executed_id", "executed_digest", "executed_format", "tokens", "load_s",
             "verification_s", "first_s", "generation_s", "tokens_s", "elapsed_s", "peak_mb", "cpu_pct")}
         event.update(selected=row["id"], selected_model=row["model_id"],

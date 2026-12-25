@@ -8,6 +8,47 @@ AQOS registers multiple GGUF model families and variants. The Windows CPU pilot 
 
 ## Run from the repository root
 
+### Start the local application on Windows
+
+From the project root, run the existing environment directly.
+
+```powershell
+.\local\pilot-env\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8000
+```
+
+Open [AQOS](http://127.0.0.1:8000). Keep the app on loopback with one server process. For a fresh Windows checkout, prepare the CPU environment first. This step installs software only.
+
+```powershell
+py -3.12 -m venv local/pilot-env
+.\local\pilot-env\Scripts\python.exe -m pip install -r requirements.txt
+.\local\pilot-env\Scripts\python.exe -m pip install --only-binary=llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu llama-cpp-python==0.3.19
+```
+
+1. Review the CPU, RAM, graphics and storage scan. Rescan after changing workloads. Select recommended restores the suggested set. Clear and individual checkboxes let you choose a subset or alternatives.
+2. Check the total before clicking Download and prepare. Existing files are verified and reused. Keep the server running during setup. The optional [Qwen 1.5B Q4](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/tree/91cad51170dc346986eccefdc2dd33a9da36ead9) needs 1,117,320,736 bytes. Its 2,400 MiB host admission floor is provisional.
+3. Chat routes only among saved, ready variants. Manage models changes the set without deleting files. New chat clears the tab conversation. Reloading also clears history. The page sends up to 20 recent pairs, and the server may omit older pairs for context capacity.
+4. On subsequent launches, AQOS rescans and enters chat when saved selections remain ready. Preferences are local to this installation, shared by browser tabs. No model downloads occur on launch.
+
+| Endpoint | Purpose |
+|---|---|
+| GET /setup | Hardware, eligibility, suggestions, inventory and selection |
+| POST /setup | Explicit selected IDs as `{"ids":["q4"]}` with header `X-AQOS-Action: install` |
+| GET /setup/job | Current job state and progress |
+| POST /chat | Prompt and alternating user/assistant history, limited to saved selection |
+| GET /status and POST /generate | Independent diagnostics and CPU research controls |
+
+### Optional Windows CUDA chat worker
+
+The verified laptop uses a separate Python 3.12 CUDA worker. Do not replace the CPU environment. To reproduce on a compatible NVIDIA machine with uv installed, use the following commands after CPU calibration.
+
+```powershell
+uv venv --python 3.12 local/gpu-env
+uv pip install --python local/gpu-env/Scripts/python.exe --only-binary :all: --index https://abetlen.github.io/llama-cpp-python/whl/cu121 llama-cpp-python==0.3.4 psutil
+.\local\pilot-env\Scripts\python.exe devices.py
+```
+
+Chat uses validated profiles from local/gpu-profiles.json when a single NVIDIA GPU has sufficient free VRAM and load below 80%. Missing profiles or telemetry leave CPU execution available. CUDA 0.3.4 and CPU 0.3.19 use different runtime versions. VRAM allowances are estimates. Speed and accuracy gains have not been established. See [the design](DESIGN.md) for exact rules.
+
 ### First real CPU pilot on Windows
 
 If Windows Application Control blocks a DLL (WinError 4551), keep security settings in place. Check the installation independently with `local\pilot-env\Scripts\python.exe pilot.py --check-runtime`. Request a policy review or an approved runtime from your administrator. To download and verify the three GGUF files independently, run `python artifacts.py --download`. A progress percentage only tracks transfer. Wait for the final verification message. No inference is attempted by that command.
@@ -22,7 +63,7 @@ This creates or reuses local/pilot-env, installs dependencies and the pinned lla
 
 Each attempt writes local/pilots/RUN_ID/summary.json. The API stage writes api.jsonl without prompts or generated answers. If setup stops, fix the reported stage and rerun the command. Existing files are checked again rather than overwritten. Omit --download for pre-staged files. Without --setup the launcher uses your current Python environment.
 
-After a successful pilot, use `python pilot.py --setup --benchmark` for three repeats and offline predictor replay. Allow up to 216 cold benchmark generations with the starter workload under the default distinct memory estimates. Results appear in the run's benchmark directory. The launcher never promotes a policy.
+After a successful pilot, use `python pilot.py --setup --benchmark` for three repeats and offline predictor replay. The number of cold generations scales with the installed inventory and feasible variants. Results appear in the run's benchmark directory. The launcher never promotes a policy.
 
 ### Development environment
 
@@ -45,13 +86,13 @@ Pass `"variant_id": "smollm2-360m-q4"` to POST /generate to require that precise
 
 ## Cross-model selection
 
-Choose a preferred model in the UI or send `"preferred_model": "smollm2-360m-instruct"` to /generate. A preference permits fallback to other models when necessary. An exact variant pin does not. Sending both returns 422. Automatic selection keeps Qwen first at equal precision. Inspect initial_model, selected_model and crossed_model in the trace.
+For CPU experiments, send `"preferred_model": "smollm2-360m-instruct"` to /generate. A preference permits fallback to other models when necessary. An exact variant pin does not. Sending both returns 422. Automatic selection keeps Qwen first at equal precision. Inspect initial_model, selected_model and crossed_model in the trace.
 
 Run `python crosscheck.py` in the project environment after installing and calibrating all five variants. It uses real inference with simulated RAM drops and a forced timeout. Results stay under local/pilots. This checks execution only. Both SmolLM2 variants answered the longer calibration question incorrectly on the test laptop.
 
 ## Reading fallback traces
 
-Compare `initial_choice` with `selected` and `metrics.executed_id`. A successful fallback changes the initial choice while the selected and executed IDs match. Each eligible variant gets at most one attempt with a fresh RAM check. A skipped attempt launched no worker. A failed attempt produced no accepted answer. A verified attempt ends the search. If none succeeds, inspect `attempts` in the HTTP 503 response or local/requests.jsonl. The default 180-second timeout applies to each worker separately.
+Compare `initial_choice` with `selected` and `metrics.executed_id`. A successful fallback changes the initial choice while the selected and executed IDs match. Each eligible variant gets one routing attempt with a fresh RAM check. Chat can retry a failed CUDA worker once on CPU within that attempt. A skipped attempt launched no worker. A failed attempt produced no accepted answer. A verified attempt ends the search. If none succeeds, inspect `attempts` in the HTTP 503 response or local/requests.jsonl. The default 180-second timeout applies to each worker separately.
 
 ## Model storage
 
@@ -66,7 +107,7 @@ From the repository root, run `local\pilot-env\Scripts\python.exe registry.py` t
 3. Group related precisions under one `model_id` with the same `family` and `parameters_b`. Give different parameter sizes separate model IDs. Set `bits`, `format`, `context` and `ram_mb` for each variant. Omit runtime fields such as `ready`, `state` and `identity`.
 4. Inspect the registry again. Invalid or conflicting manifests stop registry loading. After checking compatibility, run `prepare.py` in the project environment to verify and calibrate registered files. Rerun preparation after upgrading from C9 because the calibration identity now includes model metadata.
 
-The default downloader retains the three Qwen files. Use `python artifacts.py --all --download` to include both [SmolLM2-360M-Instruct GGUFs](https://huggingface.co/bartowski/SmolLM2-360M-Instruct-GGUF/tree/7be6f65f1db715fe5dc5a4634c0d459b4eed42ec) or `python artifacts.py --id smollm2-360m-q4 --download` for one. Omit --download to verify offline. Installed catalog entries join the bank automatically. Do not duplicate them in local manifests.
+The default downloader retains the three Qwen files. Use `python artifacts.py --all --download` to include the optional Qwen 1.5B Q4 and both [SmolLM2-360M-Instruct GGUFs](https://huggingface.co/bartowski/SmolLM2-360M-Instruct-GGUF/tree/7be6f65f1db715fe5dc5a4634c0d459b4eed42ec) or `python artifacts.py --id smollm2-360m-q4 --download` for one. Omit --download to verify offline. Installed catalog entries join the bank automatically. Do not duplicate them in local manifests.
 
 ## Prepare weights offline
 

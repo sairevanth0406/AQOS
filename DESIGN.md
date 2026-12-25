@@ -1,6 +1,16 @@
-# AQOS design contract · 1.6
+# AQOS design contract · 1.7
 
 [Architecture and diagrams](diagrams/README.md) · [Task tracker](SPEC.md)
+
+## Revision 1.7 — Hardware-aware setup and chat
+
+**Provisioning.** GET /setup scans resources and combines the registry with optional catalog entries. Filter invalid, unavailable and over-budget files. Greedily choose at most three variants, prioritizing unused precisions and families, proximity to 4/8/16 bits, current GPU eligibility, readiness and lower incremental cost. Below four logical CPUs or at 85% CPU load, omit 16-bit suggestions. A model needs a feasible host RAM path even if CUDA is available. A suggestion is not an accuracy ranking.
+
+**Consent and storage.** POST /setup accepts only selected IDs and requires X-AQOS-Action set to install. Recheck combined bytes and each file. Poll GET /setup/job. Setup and generation share one lock in one local server process. Save the selection atomically after successful verification. Failed operations may leave valid downloaded weights for reuse. No automatic deletion.
+
+**Serving.** POST /chat admits only selected, approved variants. The tab sends at most 20 complete exchanges. Drop oldest pairs when the conservative byte bound would exceed every available context. Keep roles intact across model switches. At 85% CPU load the precision target becomes four bits. A compatible active tree can still supply a preference. Otherwise rank by difficulty, baseline tie break and RAM. Never log chat history. The CLI and /generate remain independent CPU controls for research.
+
+**Devices.** For chat, a versioned GPU profile must match the artifact identity and the single detected NVIDIA device. Require utilization below 80% and free VRAM at least file size in whole MiB plus 1,024 MiB working allowance and 512 MiB reserve. Check host RAM again. Confirm positive layer offload from native logs. Allow one CPU retry for a failed GPU launch after cleanup and a fresh RAM check, then continue to the next eligible variant. Profiles represent compatibility checks. Compare CPU and CUDA results separately because runtime versions differ. This policy has no validated latency advantage yet.
 
 ## Revision 1.6 — Cross-model routing
 

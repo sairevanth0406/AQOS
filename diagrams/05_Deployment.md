@@ -1,6 +1,6 @@
 # Local deployment
 
-Initial deployment has one API process and one CPU worker per attempt. GPU support and a resident worker are conditional extensions. Keep the experiment runner separate from live traffic during measurement.
+One loopback API process serializes setup and inference. Chat can use a separate CUDA worker. CPU experiments remain independent. Keep the experiment runner separate from live traffic during measurement.
 
 ```mermaid
 flowchart TB
@@ -26,6 +26,10 @@ flowchart TB
         T --> V[Validation gate]
         V --> R
     end
+    A -->|Scan and suggest| D[Storage and hardware profiles]
+    A -->|Selected IDs only| P
+    P --> L
+    L -->|Saved selection and device checks| R
     HF -->|Explicit setup only| P
 ```
 
