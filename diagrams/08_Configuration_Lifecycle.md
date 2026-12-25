@@ -7,7 +7,7 @@ stateDiagram-v2
     [*] --> Unregistered: Discover local GGUF
     Unregistered --> Staged: Register metadata and pinned digest
     [*] --> Missing: Manifest without local file
-    Missing --> Staged: Explicit download or local import
+    Missing --> Staged: Check storage budget before download or import locally
     Staged --> Verified: Digest and identity match
     Staged --> Rejected: Corrupt or wrong file
     Verified --> Ready: Short and long probes pass with versioned peak profile

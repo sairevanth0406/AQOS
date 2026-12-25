@@ -4,7 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import shutil
+import storage
 import tempfile
 import urllib.request
 
@@ -44,8 +44,8 @@ def install(row, download=False, opener=urllib.request.urlopen, progress=None):
     if not download:
         raise FileNotFoundError(f"Missing {path} (about {mb} MB)")
     path.parent.mkdir(parents=True, exist_ok=True)
-    if shutil.disk_usage(path.parent).free < (mb+100)*10**6:
-        raise OSError("Insufficient free disk space")
+    root = Path("models") if path.resolve().is_relative_to(Path("models").resolve()) else path.parent
+    storage.require_space(root, (mb+50)*10**6)
     with tempfile.TemporaryDirectory(dir=path.parent) as stage:
         temp = Path(stage)/"download"
         if progress:

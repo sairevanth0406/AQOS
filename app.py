@@ -4,6 +4,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 import core
 import registry
+import storage
 import experiment
 
 app = FastAPI(title="AQOS")
@@ -24,7 +25,7 @@ def status():
     hw = core.hardware()
     rows = core.bank()
     core.log(core.LOCAL/"hardware.jsonl",hw)
-    return dict(hardware=hw,bank=rows,budget_mb=core.budget(hw),
+    return dict(hardware=hw,bank=rows,budget_mb=core.budget(hw),storage=storage.snapshot(),
                 unregistered_gguf=registry.unregistered(rows))
 
 @app.post("/generate")

@@ -11,7 +11,7 @@ textarea{width:100%;resize:vertical;margin:6px 0 15px}button{background:#136458;
 small,summary{color:#526477}pre{white-space:pre-wrap;overflow-wrap:anywhere}input{width:95px}#models{font-size:14px;color:#465974}
 </style>
 <main><header><b>AQOS</b><small id="memory">Checking local resources…</small></header>
-<h1>Local inference</h1><div id="models"></div>
+<h1>Local inference</h1><div id="models"></div><small id="disk"></small>
 <form><label>Prompt<textarea name="prompt" rows="4" required placeholder="Calculate 17 + 29. Return only the answer."></textarea></label>
 <details><summary>Optional context</summary><textarea aria-label="Context" name="context" rows="4"></textarea></details><br>
 <section><label>Difficulty <select name="difficulty"><option value="0">Auto</option><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option></select></label>
@@ -23,6 +23,8 @@ const el=id=>document.getElementById(id);
 async function refresh(){
  const s=await (await fetch('/status')).json();
  el('memory').textContent=Math.max(0,s.budget_mb)+' MiB available after reserve';
+ const gib=n=>(n/2**30).toFixed(2);
+ el('disk').textContent=gib(s.storage.installed_bytes)+' GiB stored · '+gib(s.storage.available_bytes)+' GiB available for models';
  el('models').textContent=s.bank.map(r=>r.model_id+' · '+r.format+' · '+(!r.ready?r.state:r.ram_mb>s.budget_mb?'low memory':'verified')).join('   /   ');
 }
 refresh().catch(()=>el('memory').textContent='Status unavailable');

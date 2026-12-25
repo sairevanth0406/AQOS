@@ -43,6 +43,10 @@ Open http://127.0.0.1:8000 or /docs. GET /status lists file availability and cur
 
 Compare `initial_choice` with `selected` and `metrics.executed_id`. A successful fallback changes the initial choice while the selected and executed IDs match. Each eligible variant gets at most one attempt with a fresh RAM check. A skipped attempt launched no worker. A failed attempt produced no accepted answer. A verified attempt ends the search. If none succeeds, inspect `attempts` in the HTTP 503 response or local/requests.jsonl. The default 180-second timeout applies to each worker separately.
 
+## Model storage
+
+Run `python storage.py` or inspect `/status` for byte counts. The default model budget is 10 GiB and the free disk reserve is 2 GiB. Set `AQOS_MODEL_BUDGET_MIB` and `AQOS_DISK_RESERVE_MIB` in MiB to override them. The entire models directory counts, including unregistered and temporary files. Each download must fit both limits before transfer. Installation renames the staged file on the same volume. Existing models remain usable over budget. Run one installer at a time.
+
 ## Register additional local variants
 
 From the repository root, run `local\pilot-env\Scripts\python.exe registry.py` to inspect the inventory. The same information is available in `GET /status` under `bank` and `unregistered_gguf`. Discovery scans the models directory without downloading weights.

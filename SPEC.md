@@ -34,7 +34,7 @@ Disk capacity determines what can be installed. RAM, device support, context cap
 
 - [x] C9.1 — Load a dynamic multi-model registry from bank.json and local/registry.d/*.json. Track model ID, family, parameter count in billions and unique variant ID. Reject conflicting metadata, duplicate artifacts and changes to baseline pins. Expose unregistered GGUF files separately through /status and registry.py.
   - All 34 automated tests passed with HTTP enabled. Synthetic fixtures cover a second model family, shared Q4 precision and a Q5 variant. Windows pilot 1798197769014446800 verified the three original Qwen variants after recalibration. No other family has been run yet.
-- [ ] C9.2 — Measure available disk space, installed bytes and temporary staging needs. Apply a configurable storage budget. Preserve existing files.
+- [x] C9.2 — Measure available disk space, installed bytes and temporary staging needs. Apply a configurable storage budget. Preserve existing files.
 - [ ] C9.3 — Provision model-specific publisher manifests, revisions, sizes and checksums. Verify opt-in downloads across repositories.
 - [ ] C9.4 — Validate runtime compatibility, chat templates and separate calibration profiles with multiple real model families.
 - [ ] C9.5 — Verify cross-model selection, fallback and identity under resource pressure. Retain the C9 baseline for comparison.
