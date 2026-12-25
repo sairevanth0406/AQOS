@@ -15,6 +15,20 @@ TASKS = ["general", "translation", "summary", "code", "math", "context"]
 RULES = [r"translate|translation", r"summar|abstract", r"python|function|code|sql",
          r"solve|calculate|equation|\d\s*[-+*/]", r"passage|document|context"]
 
+def parse_devices(output):
+    devices = []
+    for index, line in enumerate(output.strip().splitlines()):
+        try:
+            name, total, free, usage = line.rsplit(",", 3)
+            total, free, usage = int(total), int(free), int(usage)
+        except ValueError:
+            continue
+        if total > 0 and 0 <= free <= total and 0 <= usage <= 100:
+            devices.append(dict(index=index, name=name.strip(), total_mb=total,
+                                free_mb=free, utilization_pct=usage))
+    return devices or None
+
+
 def hardware():
     mem = psutil.virtual_memory()
     data = dict(cpu_count=psutil.cpu_count(), cpu_pct=psutil.cpu_percent(.05),
@@ -24,9 +38,10 @@ def hardware():
             result = subprocess.check_output([
                 "nvidia-smi", "--query-gpu=name,memory.total,memory.free,utilization.gpu",
                 "--format=csv,noheader,nounits"], timeout=3, text=True)
-            data["gpu"] = result.strip().splitlines()
+            data["gpu"] = parse_devices(result)
         except (OSError, subprocess.SubprocessError):
             pass
+    data["sampled_at"] = time.time()
     return data
 
 def bank(path="bank.json"):

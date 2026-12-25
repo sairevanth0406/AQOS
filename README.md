@@ -14,6 +14,7 @@ Use Python 3.11–3.13 and PowerShell. The UI and tests work without weights. Ge
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+python diagnostics.py
 python -m unittest -v
 python -m uvicorn app:app --host 127.0.0.1 --port 8000
 ```

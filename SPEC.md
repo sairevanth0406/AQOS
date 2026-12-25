@@ -11,7 +11,8 @@
 
 ## Implementation and evidence
 
-- [ ] C5 — Capture reproducible hardware and runtime diagnostics. Confirm the deployment device.
+- [x] C5 — Capture reproducible hardware and runtime diagnostics with diagnostics.py. CPU is the initial execution target. The first probe found 16,068 MiB installed RAM and no usable NVIDIA telemetry.
+- [ ] Confirm optional GPU hardware, drivers and supported offload before enabling GPU scheduling.
 - [ ] C6 — Provision pinned artifacts offline or through explicit download and verify their identities.
 - [ ] C7 — Smoke-test all three real variants. Record calibrated resource profiles.
 - [ ] C8 — Implement calibrated RAM and optional device-aware feasibility with fresh resource checks.
