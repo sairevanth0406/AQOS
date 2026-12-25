@@ -16,13 +16,13 @@ sequenceDiagram
         A->>R: Validated request
         R->>H: Snapshot resources and variants
         H-->>R: Ready artifacts and budgets
-        R->>R: Filter, predict and rank
+        R->>R: Apply optional exact pin, filter and rank
         loop Once per distinct eligible ID until verified or cleanup fails
             R->>H: Resample RAM and check calibrated demand after host reserve
             alt Insufficient capacity
                 R->>R: Record skip
             else Feasible
-                R->>W: Artifact identity and input
+                R->>W: Model and variant identity, digest and input
                 alt Timeout, mismatch or failure
                     W-->>R: Error or deadline
                     R->>R: Stop worker tree and log failed attempt

@@ -19,6 +19,7 @@ def verify_response(record, row):
     if not record.get("answer", "").strip():
         raise ValueError("Empty model answer")
     if (record.get("initial_choice") != row["id"] or record.get("selected") != row["id"]
+            or metrics.get("executed_model_id") != row["model_id"]
             or metrics.get("executed_id") != row["id"]
             or metrics.get("executed_digest") != row["sha256"]
             or metrics.get("executed_format") != row["format"]):
@@ -37,11 +38,10 @@ def api_probe(output):
         status = client.get("/status")
         status.raise_for_status()
         rows = {r["id"]: r for r in status.json()["bank"]}
-        for difficulty, key in enumerate(("q4", "q8", "f16"), 1):
-            row = rows[key]
+        for key, row in rows.items():
             response = client.post("/generate", json={
                 "prompt":"What is 2 + 2? Answer with one number.",
-                "limit":12, "difficulty":difficulty})
+                "limit":12, "variant_id":key})
             record = response.json()
             evidence = {k:v for k,v in record.items() if k != "answer"}
             evidence.update(expected=key, http_status=response.status_code)

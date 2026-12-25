@@ -28,6 +28,7 @@ def main():
                 if not runtime:
                     raise RuntimeError("Missing runtime")
                 peaks = []
+                checks = []
                 for case in (a, longer):
                     if not c.feasible(row, case, c.hardware()):
                         raise RuntimeError("Insufficient resources")
@@ -35,12 +36,18 @@ def main():
                     if not c.valid_peak(result["peak_mb"]) or result.get("first_s") is None:
                         raise RuntimeError("Incomplete measurements")
                     peaks.append(result["peak_mb"])
+                    checks.append(result["answer"].strip() == "4")
                     row["ram_mb"] = c.calibrated_ram(row["ram_mb"], peaks[-1])
                     event.update(result)
-                event.update(profile=c.PROFILE, peaks_mb=peaks, peak_mb=max(peaks))
+                event.update(profile=c.PROFILE, peaks_mb=peaks, peak_mb=max(peaks),
+                             exact_answer_checks=checks)
                 if c.identity(row) != row["identity"]:
                     raise RuntimeError("Model changed during validation")
-                approved[row["id"]] = dict(identity=row["identity"], profile=c.PROFILE, peak_mb=max(peaks))
+                approved[row["id"]] = dict(identity=row["identity"], profile=c.PROFILE,
+                    peak_mb=max(peaks), peaks_mb=peaks, exact_answer_checks=checks,
+                    chat_format=event["chat_format"],
+                    template_sha256=event["template_sha256"], architecture=event["architecture"],
+                    trained_context=event["trained_context"])
             except (ValueError,RuntimeError,OSError) as exc:
                 event["error"] = str(exc)
         failed |= "error" in event

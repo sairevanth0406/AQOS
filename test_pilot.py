@@ -11,12 +11,12 @@ import pilot
 
 class PilotTests(unittest.TestCase):
     def test_identity(self):
-        row = dict(id="q4",sha256="expected",format="Q4_K_M")
-        metrics = dict(executed_id="q4",executed_digest="expected",executed_format="Q4_K_M",
+        row = dict(model_id="test",id="q4",sha256="expected",format="Q4_K_M")
+        metrics = dict(executed_model_id="test",executed_id="q4",executed_digest="expected",executed_format="Q4_K_M",
                        peak_mb=500,elapsed_s=2,first_s=1,tokens_s=3)
         record = dict(answer="4",initial_choice="q4",selected="q4",metrics=metrics)
         pilot.verify_response(record,row)
-        for key in ("executed_id","executed_digest","executed_format","peak_mb"):
+        for key in ("executed_model_id","executed_id","executed_digest","executed_format","peak_mb"):
             bad = dict(record,metrics={**metrics,key:None})
             with self.assertRaises(ValueError):
                 pilot.verify_response(bad,row)

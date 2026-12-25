@@ -10,7 +10,7 @@ stateDiagram-v2
     Missing --> Staged: Check storage budget before download or import locally
     Staged --> Verified: Digest and identity match
     Staged --> Rejected: Corrupt or wrong file
-    Verified --> Ready: Short and long probes pass with versioned peak profile
+    Verified --> Ready: Template, context and both calibration probes pass
     Verified --> Rejected: Incompatible runtime
     Ready --> Deferred: Insufficient resources
     Deferred --> Ready: Resources recover

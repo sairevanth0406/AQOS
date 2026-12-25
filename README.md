@@ -18,7 +18,7 @@ Close memory-heavy applications first. In PowerShell, use 64-bit Python 3.13 and
 python pilot.py --setup --download
 ```
 
-This creates or reuses local/pilot-env, installs dependencies and the pinned llama-cpp-python 0.3.19 CPU wheel, then fetches missing official weights (about 2.44 GB total). It verifies all three files, runs the preparation smoke tests and sends three requests through the FastAPI in-process test client. Q4, Q8 and F16 must each match the initial choice, final selection and worker identity. An existing active selector stops this baseline check. This tests routing and execution, not answer quality, the browser or a live network server.
+This creates or reuses local/pilot-env, installs dependencies and the pinned llama-cpp-python 0.3.19 CPU wheel, then fetches missing official weights (about 2.44 GB total). It verifies all three files, runs the preparation smoke tests and sends one request per registered variant through the FastAPI in-process test client. Every registered variant must match the exact request, final selection and worker identity. Optional catalog files must be installed separately before the pilot. An existing active selector stops this baseline check. This tests routing and execution, not answer quality, the browser or a live network server.
 
 Each attempt writes local/pilots/RUN_ID/summary.json. The API stage writes api.jsonl without prompts or generated answers. If setup stops, fix the reported stage and rerun the command. Existing files are checked again rather than overwritten. Omit --download for pre-staged files. Without --setup the launcher uses your current Python environment.
 
@@ -38,6 +38,10 @@ python -m uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
 Open http://127.0.0.1:8000 or /docs. GET /status lists file availability and current hardware. POST /generate accepts JSON such as `{"prompt":"Calculate 17+29","context":"","difficulty":0,"limit":32}`. Difficulty 0 means automatic, 1–3 mean easy through hard. A missing configuration returns 503 with the decision trace. Concurrent requests receive 429. Keep the unauthenticated server on loopback.
+
+## Validate a specific variant
+
+Pass `"variant_id": "smollm2-360m-q4"` to POST /generate to require that precise variant. An unavailable or failed pin returns 503 without substitution. Omit the field for automatic routing. After installing weights, run `python pilot.py` in the project environment. The v2 profile measures short and long prompts and records the embedded chat template digest, runtime chat format, architecture and training context. The short and long calibration prompts also record strict exact-answer checks against 4. These are diagnostic and do not establish quality. The context check uses the pinned llama-cpp-python 0.3.19 model binding.
 
 ## Reading fallback traces
 

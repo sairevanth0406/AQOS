@@ -1,6 +1,10 @@
-# AQOS design contract · 1.4
+# AQOS design contract · 1.5
 
 [Architecture and diagrams](diagrams/README.md) · [Task tracker](SPEC.md)
+
+## Revision 1.5 — Multi-family runtime
+
+C9.4 uses cpu-template-v2 calibration with the artifact's embedded chat template and model-specific context checks. The model ID is bound to the verified digest by the registry and echoed by the worker. A variant_id pin narrows admission to a single variant and disables substitution. The pilot pins each registered variant separately.
 
 ## Revision 1.4 — Multi-model registry
 

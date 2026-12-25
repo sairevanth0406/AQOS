@@ -9,7 +9,7 @@ import registry
 HW = dict(free_mb=4000,total_mb=8000,cpu_pct=10)
 
 def generation(row, answer="4"):
-    return dict(answer=answer, executed_id=row["id"], executed_digest=row["sha256"],
+    return dict(answer=answer, executed_model_id=row["model_id"], executed_id=row["id"], executed_digest=row["sha256"],
                 executed_format=row["format"])
 
 
@@ -69,7 +69,7 @@ class Routing(unittest.TestCase):
 
     def test_worker(self):
         script = self.path/"fake.py"
-        script.write_text('import json,sys; d=json.load(sys.stdin); c=d["config"]; print(json.dumps(dict(answer=d["text"],worker_peak_bytes=536870912,worker_cpu_s=0.1, executed_id=c["id"],executed_format=c["format"],executed_digest=c["sha256"])))')
+        script.write_text('import json,sys; d=json.load(sys.stdin); c=d["config"]; print(json.dumps(dict(answer=d["text"],worker_peak_bytes=536870912,worker_cpu_s=0.1, executed_model_id=c["model_id"],executed_id=c["id"],executed_format=c["format"],executed_digest=c["sha256"])))')
         with patch("core.psutil.virtual_memory",return_value=type("Mem",(),{"available":2**30})):
             result = core.execute(self.rows[0],core.analyze("hello"),str(script))
             self.assertGreaterEqual(result["peak_mb"], 512)
@@ -78,7 +78,7 @@ class Routing(unittest.TestCase):
         self.assertGreater(result["elapsed_s"],0)
 
     def test_reject_wrong_identity_before_fallback(self):
-        for key in ("executed_id", "executed_digest", "executed_format"):
+        for key in ("executed_model_id","executed_id", "executed_digest", "executed_format"):
             def run(row, a):
                 if row["id"] == "f16":
                     return {**generation(row, "private"), key:"wrong"}
@@ -124,6 +124,29 @@ class Routing(unittest.TestCase):
         event = core.route(dict(prompt="hello"), run=run, probe=lambda:HW, registry=lambda:self.rows)
         self.assertEqual(len(event["attempts"]), 1)
         self.assertIn("error", event)
+
+    def test_exact_pin_never_substitutes(self):
+        def fail(row, a):
+            raise RuntimeError("failed")
+        for key in ("q8", "unknown"):
+            event = core.route(dict(prompt="hello",variant_id=key),run=fail,
+                               probe=lambda:HW, registry=lambda:self.rows)
+            self.assertIn("error", event)
+            self.assertEqual([x["id"] for x in event["attempts"]], ["q8"] if key=="q8" else [])
+
+    def test_template_and_context(self):
+        import worker
+        from unittest.mock import Mock
+        model = Mock(chat_format="chat_template.default",
+                     metadata={"tokenizer.chat_template":"hello", "general.architecture":"test"})
+        model.n_ctx.return_value = 4096
+        model._model.n_ctx_train.return_value = 8192
+        self.assertEqual(len(worker.runtime_info(model, 4096)["template_sha256"]), 64)
+        with self.assertRaisesRegex(ValueError,"Context"):
+            worker.runtime_info(model, 8192)
+        model.metadata.clear()
+        with self.assertRaisesRegex(ValueError,"template"):
+            worker.runtime_info(model, 4096)
 
     def test_missing(self):
         result = core.route(dict(prompt="hello"),probe=lambda:HW,registry=lambda:[])

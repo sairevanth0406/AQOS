@@ -1,9 +1,22 @@
 """One CPU inference per process for deterministic unloading."""
 import json
+import hashlib
 import sys
 import time
 from artifacts import checksum
 from pathlib import Path
+
+def runtime_info(model, context):
+    template = model.metadata.get("tokenizer.chat_template")
+    if not template or not template.strip() or not model.chat_format:
+        raise ValueError("Missing embedded chat template")
+    trained = model._model.n_ctx_train()
+    if model.n_ctx() < context or trained < context:
+        raise ValueError("Context exceeds runtime or training capacity")
+    return dict(chat_format=model.chat_format, trained_context=trained,
+                architecture=model.metadata["general.architecture"],
+                template_sha256=hashlib.sha256(template.encode()).hexdigest())
+
 
 def main():
     from llama_cpp import Llama
@@ -19,6 +32,7 @@ def main():
     checked = time.perf_counter()
     model = Llama(model_path=config["file"], n_ctx=config["context"],
                   n_gpu_layers=0, verbose=False, seed=42)
+    info = runtime_info(model, config['context'])
     loaded = time.perf_counter()
     after = path.stat()
     if (before.st_size,before.st_mtime_ns,before.st_ino) != (after.st_size,after.st_mtime_ns,after.st_ino):
@@ -37,7 +51,7 @@ def main():
     answer = "".join(parts)
     count = len(model.tokenize(answer.encode(), add_bos=False))
     elapsed = time.perf_counter() - loaded
-    metrics = {}
+    metrics = info
     if sys.platform == "win32":
         # A Windows venv launcher can be the PID observed by the parent.
         import psutil
@@ -47,6 +61,7 @@ def main():
                        worker_cpu_s=times.user + times.system)
     print(json.dumps(dict(**metrics, answer=answer, tokens=count, load_s=loaded-checked,
                           verification_s=checked-start, executed_id=config["id"],
+                          executed_model_id=config["model_id"],
                           executed_digest=actual, executed_format=config["format"],
                           first_s=first-start if first else None,
                           generation_s=elapsed, tokens_s=count/max(elapsed, 1e-6))))

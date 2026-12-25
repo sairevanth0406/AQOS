@@ -65,7 +65,7 @@ def identity(row):
                 mtime_ns=stat.st_mtime_ns, runtime=runtime_version(), device="cpu")
 
 
-PROFILE = "cpu-short-long-v1"
+PROFILE = "cpu-template-v2"
 HOST_RESERVE_MB = 512
 
 
@@ -147,7 +147,8 @@ class WorkerFailure(RuntimeError):
 def verify_generation(row, result):
     if not isinstance(result, dict) or not isinstance(result.get("answer"), str):
         raise WorkerFailure("Malformed worker response")
-    if (result.get("executed_id") != row["id"] or result.get("executed_digest") != row["sha256"]
+    if (result.get("executed_model_id") != row["model_id"]
+            or result.get("executed_id") != row["id"] or result.get("executed_digest") != row["sha256"]
             or result.get("executed_format") != row["format"]):
         raise WorkerFailure("Worker identity mismatch")
     if not result["answer"].strip():
@@ -227,9 +228,13 @@ def log(path, data):
 
 def route(request, choose=lambda *_: None, run=execute, probe=hardware, registry=bank):
     start = time.perf_counter()
+    request = dict(request)
+    exact = request.pop('variant_id', None)
     a = analyze(**request)
     rows, hw = registry(), probe()
-    preferred = choose(rows, features(a,hw))
+    preferred = exact if exact is not None else choose(rows, features(a,hw))
+    if exact is not None:
+        rows = [r for r in rows if r['id'] == exact]
     candidates = rank(rows,a,hw,preferred=preferred)
     event = dict(timestamp=time.time(), request_id=uuid.uuid4().hex, hardware=hw,
                  initial_choice=candidates[0]["id"] if candidates else None,
@@ -263,6 +268,7 @@ def route(request, choose=lambda *_: None, run=execute, probe=hardware, registry
         attempt["elapsed_s"] = time.perf_counter()-attempt_start
         answer = result["answer"]
         result = {k:v for k,v in result.items() if k in (
+            "executed_model_id", "architecture", "chat_format", "trained_context", "template_sha256",
             "executed_id", "executed_digest", "executed_format", "tokens", "load_s",
             "verification_s", "first_s", "generation_s", "tokens_s", "elapsed_s", "peak_mb", "cpu_pct")}
         event.update(selected=row["id"], metrics=result, total_s=time.perf_counter()-start)

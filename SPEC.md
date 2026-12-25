@@ -2,7 +2,7 @@
 
 [Design contract](DESIGN.md) · [HLD, LLD and supporting diagrams](diagrams/README.md)
 
-## Design revision 1.4
+## Design revision 1.5
 
 - [x] Option A — Use frozen GGUF weights across model families. Keep Qwen2.5-0.5B-Instruct as the validated Windows baseline. Fit AQOS predictors from locally measured trials, without importing pretrained routers.
 - [x] Implement offline per-variant estimation and replay. Verify on fixtures only. Keep promotion separate from fitting.
@@ -36,7 +36,7 @@ Disk capacity determines what can be installed. RAM, device support, context cap
   - All 34 automated tests passed with HTTP enabled. Synthetic fixtures cover a second model family, shared Q4 precision and a Q5 variant. Windows pilot 1798197769014446800 verified the three original Qwen variants after recalibration. No other family has been run yet.
 - [x] C9.2 — Measure available disk space, installed bytes and temporary staging needs. Apply a configurable storage budget. Preserve existing files.
 - [x] C9.3 — Verified five GGUFs across two repositories. Optional bartowski/SmolLM2-360M-Instruct-GGUF Q4_K_M and Q8_0 use exact sizes and SHA-256 pins at revision 7be6f65f1db715fe5dc5a4634c0d459b4eed42ec. 39 tests passed. Weights remain local.
-- [ ] C9.4 — Validate runtime compatibility, chat templates and separate calibration profiles with multiple real model families.
+- [x] C9.4 — Windows pilot 1798198291464007700 passed all five exact-variant API identity checks across Qwen2.5 and SmolLM2. 41 tests passed. Both SmolLM2 variants returned 2 + 2 = 4 on a short prompt and an incorrect 2 with repeated context. Runtime approval measures execution, not accuracy. Keep these failures for C11 review.
 - [ ] C9.5 — Verify cross-model selection, fallback and identity under resource pressure. Retain the C9 baseline for comparison.
 
 ### Research and delivery
