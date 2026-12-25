@@ -1,6 +1,6 @@
 # Offline evaluation and deployment gate
 
-Target protocol. Group related prompts before splitting. Never train on production requests or use final test results to tune a policy.
+Option A keeps Qwen frozen. AQOS fits its own models on benchmark observations. The pilot implements offline validation replay. Final evaluation and deployment below are target behavior.
 
 ```mermaid
 flowchart TD
@@ -8,8 +8,15 @@ flowchart TD
     B --> C[Training groups]
     B --> D[Validation groups]
     B --> E[Sealed test groups]
-    C --> F[Measure each feasible variant]
-    F --> G[Fit predictors and tree baseline]
+    Q[Frozen Qwen GGUF variants] --> F[Measure feasible variants]
+    C --> F
+    F --> S[Successful executions]
+    S --> P[Fit quality, latency and RAM estimators]
+    F --> R[Fit failure risk on attempted executions]
+    F --> T[Fit decision tree baseline]
+    P --> G[Score feasible configurations]
+    R --> G
+    T --> H
     G --> H[Compare policies on validation]
     D --> H
     H --> I{All gates passed?}

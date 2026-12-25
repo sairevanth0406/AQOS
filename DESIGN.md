@@ -1,8 +1,12 @@
-# AQOS design contract · 1.0
+# AQOS design contract · 1.1
 
 [Architecture and diagrams](diagrams/README.md) · [Task tracker](SPEC.md)
 
 ## Scope and success
+
+**Decision 1.1 — Option A.** Use the pretrained Qwen language model and its tokenizer solely for inference. Freeze the base weights. AQOS learns routing and per-variant performance from its own local experiments. No external router weights, pretrained performance estimators, foundation-model training or fine-tuning are required.
+
+The cold-worker pilot fits independent gradient-boosted regressors for quality, elapsed seconds, peak RAM and a binary failure target. The failure score is an uncalibrated estimate. A target with no observed variation is reported as a constant and cannot demonstrate predictive skill. Skipped candidates supply no training labels. Predictions are evaluated offline only. A separate switching predictor requires resident-worker observations.
 
 For a local request, choose **one feasible prebuilt weight variant before generation**. Optimize measured quality, latency, memory, switching cost and failure risk. Fall back only after a resource change or execution failure. The research question is whether this policy improves held-out utility over simpler choices on the same machine. A negative result is valid. No global optimality or novelty claim is assumed.
 

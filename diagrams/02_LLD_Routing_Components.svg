@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1070" viewBox="0 0 1440 1070" role="img" aria-labelledby="title desc"><title id="title">Routing components and contracts</title><desc id="desc">The policy orders eligible candidates. The executor owns identity checks, resource rechecks and bounded retries.</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475e76"/></marker></defs>
 <rect x="0" y="0" width="1440" height="1070" rx="0" fill="#f5f8fb" stroke="none" stroke-width="2"/>
 <rect x="0" y="0" width="1440" height="152" rx="0" fill="#102b47" stroke="none" stroke-width="2"/>
-<text x="50" y="39" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#85ddce">AQOS     /     LLD     •     DESIGN  1.0</text>
+<text x="50" y="39" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#85ddce">AQOS     /     LLD     •     DESIGN  1.1</text>
 <text x="48" y="88" font-family="Segoe UI,Arial,sans-serif" font-size="39" font-weight="700" text-anchor="start" fill="white">Routing components and contracts</text>
 <text x="50" y="126" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#d4e6f5">The policy orders eligible candidates. The executor owns identity checks, resource rechecks and bounded retries.</text>
 <rect x="38" y="178" width="1364" height="240" rx="18" fill="#e6edf4" stroke="none" stroke-width="2"/>
@@ -53,11 +53,11 @@
 <text x="94" y="875" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Request ID, choice, failure, timing</text>
 <text x="94" y="901" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Distinguish selected and executed</text>
 <rect x="537" y="773" width="366" height="148" rx="12" fill="white" stroke="#c9d6e3" stroke-width="2"/>
-<rect x="552" y="787" width="96" height="25" rx="6" fill="#fff0d7" stroke="none" stroke-width="2"/>
-<text x="560" y="805" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#84521c">PLANNED</text>
+<rect x="552" y="787" width="96" height="25" rx="6" fill="#e3ecff" stroke="none" stroke-width="2"/>
+<text x="560" y="805" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#294a83">EXTEND</text>
 <text x="556" y="845" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#102b47">Training pipeline</text>
 <text x="556" y="875" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Join benchmark references only</text>
-<text x="556" y="901" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Fit per-candidate estimators</text>
+<text x="556" y="901" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Fit AQOS estimators offline</text>
 <rect x="999" y="773" width="366" height="148" rx="12" fill="white" stroke="#c9d6e3" stroke-width="2"/>
 <rect x="1014" y="787" width="116" height="25" rx="6" fill="#e3ecff" stroke="none" stroke-width="2"/>
 <text x="1022" y="805" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#294a83">EXTEND</text>

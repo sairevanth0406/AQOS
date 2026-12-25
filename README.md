@@ -45,6 +45,12 @@ Cold-start timing includes verification, loading and process overhead. The paren
 
 ## Benchmark and retrain
 
+**Option A.** The Qwen files are pretrained and frozen. AQOS trains its own routing models using local benchmark outcomes. The commands below require successful model setup. No pretrained selector or external predictor is downloaded.
+
+After `python experiment.py --repeats 3`, pass its printed run directory to `python predictors.py local/RUN_ID` (replace RUN_ID). This fits four gradient-boosted estimators in memory and writes predictor_report.json alongside the trials. The report includes per-candidate estimates, validation errors, constant targets, policy scores and first choices. The optimizer is offline only. It does not change the serving policy. Switching cost is included in cold latency.
+
+Use distinct train and validation splits. The 18-case pilot uses the original six held-out examples for validation and has no sealed final set. Old runs labeled only train/test are unsuitable for this trainer. Add a common group_id to related cases. The pilot skips test groups and rejects split overlap. Do not use the pilot for research claims.
+
 Stop other inference workloads. Run `python experiment.py --repeats 3`. Results go in a timestamped local directory with inputs.json, trials.jsonl, candidate.json and report.json. Review failures before trying `python experiment.py --repeats 3 --promote`, which runs a new experiment and gates that run. Repeat offline after changing calibration or workload. Remove local/active.json to revert to heuristic routing.
 
 The starter set has 12 training cases and six held-out cases across six task types. Each runs with normal resources and a simulated budget equal to the smallest registered footprint. The budget filters eligible variants, without creating actual memory pressure. Trials randomize feasible execution order. Summary quality uses token overlap F1. Other answers use case-insensitive word sequence match, including code-output questions. Review punctuation-sensitive answers manually.

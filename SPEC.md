@@ -2,7 +2,11 @@
 
 [Design contract](DESIGN.md) · [HLD, LLD and supporting diagrams](diagrams/README.md)
 
-## Design freeze 1.0
+## Design freeze 1.1
+
+- [x] Option A — Use frozen Qwen weights for generation. Fit AQOS predictors from locally measured trials, without importing pretrained routers.
+- [x] Implement offline per-variant estimation and replay. Verify on fixtures only. Keep promotion separate from fitting.
+- [x] Prevent validation and sealed test cases entering training. Reject overlapping group assignments.
 
 - [x] Preserve the C1–C4 prototype as a baseline and verify all four original GitHub checkpoints.
 - [x] Define interfaces, optimization objective, prior work, experiment splits, baselines and acceptance criteria.

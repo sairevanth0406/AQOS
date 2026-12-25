@@ -58,22 +58,28 @@ def choose(rows,x):
             return predict(model["tree"],x)
 
 def collect(rows, cases, repeats, path, run=c.execute, probe=c.hardware):
+    partition(cases)
     rng = random.Random(42)
     cap = min(r["ram_mb"] for r in rows)
     for case in cases:
+        if case["split"] == "test":
+            continue
         a = c.analyze(**{k:case[k] for k in ("prompt","context","limit","difficulty")})
         for ceiling in (None,cap):
             for repeat in range(repeats):
                 hw = probe()
                 options = c.rank(rows,a,hw,ceiling)
-                group = dict(id=case["id"],split=case["split"],task=a["task"],
+                group = dict(id=case["id"],group_id=case.get("group_id",case["id"]),
+                             split=case["split"],task=a["task"],
                              repeat=repeat, cap=ceiling, hardware=hw, x=c.features(a,hw,ceiling),
                              heuristic=[r["id"] for r in options],trials={})
                 rng.shuffle(options)
                 for row in options:
                     try:
                         if not c.feasible(row,a,probe(),ceiling):
-                            raise RuntimeError("Resource change")
+                            group["trials"][row["id"]] = dict(skipped=True,
+                                error="Resource change",score=-1,quality=0)
+                            continue
                         result = run(row,a)
                         q = quality(result.pop("answer"),case["reference"],a["task"])
                         trial = dict(result,quality=q,score=score(q,result["elapsed_s"],result["peak_mb"]))
@@ -82,13 +88,35 @@ def collect(rows, cases, repeats, path, run=c.execute, probe=c.hardware):
                     group["trials"][row["id"]] = trial
                 c.log(path,group)
 
-def evaluate(groups,rows):
-    train, test = [], []
-    labels = {}
+def partition(groups):
+    seen = {}
+    parts = {"train": [], "validation": [], "test": []}
     for g in groups:
-        if g["split"] == "test":
-            test.append(g)
-            continue
+        split = g["split"]
+        if split not in parts:
+            raise ValueError("Unknown dataset split")
+        for key in [("id",g["id"]), ("family",g.get("group_id",g["id"]))]:
+            if seen.setdefault(key,split) != split:
+                raise ValueError("Related prompts cross dataset splits")
+        parts[split].append(g)
+    if not parts["train"] or not parts["validation"]:
+        raise ValueError("Separate train and validation groups required")
+    return parts["train"], parts["validation"]
+
+
+def metrics(results):
+    summary = {}
+    for key in ("quality","score","elapsed_s","peak_mb","tokens_s","load_s","first_s"):
+        values = [r[key] for r in results if r.get(key) is not None]
+        summary[key] = mean(values) if values else None
+    return dict(summary, failure_rate=mean("error" in r for r in results))
+
+
+def evaluate(groups,rows):
+    training, validation = partition(groups)
+    train = []
+    labels = {}
+    for g in training:
         key = (g["id"],g["cap"])
         labels.setdefault(key,[]).append(g)
     for samples in labels.values():
@@ -97,7 +125,7 @@ def evaluate(groups,rows):
         winner = max(totals,key=totals.get)
         if totals[winner]>-1:
             train.extend((g["x"],winner) for g in samples if winner in g["trials"])
-    if not train or not test or not any(any("error" not in t for t in g["trials"].values()) for g in test):
+    if not train or not any(any("error" not in t for t in g["trials"].values()) for g in validation):
         raise ValueError("Insufficient successful trials. Inspect trials.jsonl and bank readiness.")
     n = len(train[0][0])
     trees = {"learned":fit(train), "no_hardware":fit(train,range(n-2)),
@@ -105,7 +133,7 @@ def evaluate(groups,rows):
     report = {}
     for policy in [r["id"] for r in rows]+["heuristic",*trees]:
         results = []
-        for g in test:
+        for g in validation:
             order = g["heuristic"]
             if policy in trees:
                 choice = predict(trees[policy],g["x"])
@@ -116,11 +144,7 @@ def evaluate(groups,rows):
             else:
                 choice = policy
             results.append(g["trials"].get(choice,dict(error="infeasible",score=-1,quality=0)))
-        metrics = {}
-        for key in ("quality","score","elapsed_s","peak_mb","tokens_s","load_s","first_s"):
-            values = [r[key] for r in results if r.get(key) is not None]
-            metrics[key] = mean(values) if values else None
-        report[policy] = dict(metrics, failure_rate=mean("error" in r for r in results))
+        report[policy] = metrics(results)
     return trees["learned"],report
 
 def main():

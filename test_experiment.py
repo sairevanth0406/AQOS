@@ -32,7 +32,7 @@ class Experiment(unittest.TestCase):
         self.assertEqual(report["learned"]["quality"],.5)
         self.assertEqual(report["learned"]["failure_rate"],0)
         for g in groups:
-            if g["split"]=="test":
+            if g["split"]=="validation":
                 g["trials"]={}
         with self.assertRaises(ValueError):
             e.evaluate(groups,rows)

@@ -19,7 +19,7 @@
   },
   {
     "id": "0-2",
-    "split": "test",
+    "split": "validation",
     "prompt": "What is the capital of Japan? Return only the answer.",
     "reference": "Tokyo",
     "limit": 16,
@@ -46,7 +46,7 @@
   },
   {
     "id": "1-2",
-    "split": "test",
+    "split": "validation",
     "prompt": "Translate cat into Spanish. Return only the answer.",
     "reference": "gato",
     "limit": 16,
@@ -73,7 +73,7 @@
   },
   {
     "id": "2-2",
-    "split": "test",
+    "split": "validation",
     "prompt": "Summarize in two words: Snow fell overnight. Return only the answer.",
     "reference": "overnight snow",
     "limit": 16,
@@ -100,7 +100,7 @@
   },
   {
     "id": "3-2",
-    "split": "test",
+    "split": "validation",
     "prompt": "Python output of 'hi'.upper()? Return only the answer.",
     "reference": "HI",
     "limit": 16,
@@ -127,7 +127,7 @@
   },
   {
     "id": "4-2",
-    "split": "test",
+    "split": "validation",
     "prompt": "Calculate 135/5. Return only the answer.",
     "reference": "27",
     "limit": 16,
@@ -154,7 +154,7 @@
   },
   {
     "id": "5-2",
-    "split": "test",
+    "split": "validation",
     "prompt": "According to the passage, who won? Return only the answer.",
     "reference": "Uma",
     "limit": 16,
