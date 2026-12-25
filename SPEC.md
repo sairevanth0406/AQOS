@@ -2,7 +2,7 @@
 
 [Design contract](DESIGN.md) · [HLD, LLD and supporting diagrams](diagrams/README.md)
 
-## Design revision 1.2
+## Design revision 1.3
 
 - [x] Option A — Use frozen Qwen weights for generation. Fit AQOS predictors from locally measured trials, without importing pretrained routers.
 - [x] Implement offline per-variant estimation and replay. Verify on fixtures only. Keep promotion separate from fitting.
@@ -27,7 +27,7 @@
 - [x] Windows CPU pilot local/pilots/1798195969644925600/summary.json passed. Reviewed api.jsonl, all three /generate requests returned 200 with matching selected and executed IDs. All 23 tests passed with AQOS_HTTP_TEST=1.
 - [x] C7 — Verified all three pinned variants and generated 4 for 2 + 2. Windows worker peak working sets were F16 1095 MiB, Q8 653 MiB and Q4 555 MiB. These short-prompt profiles are provisional. Discard memory and CPU measurements from run 1798195384909230400 because they captured the launcher. Rerun from PowerShell with local/pilot-env/Scripts/python.exe pilot.py.
 - [x] C8 — CPU admission uses versioned short and long profiles, fresh RAM checks and a 512 MiB host reserve. Windows run 1798196634817932500 passed all three API checks. F16, Q8 and Q4 peaks were 1133.4, 691.9 and 592.9 MiB. Registry floors of 1900, 1300 and 1000 MiB still govern. All 25 tests passed including simulated pressure and HTTP integration. GPU execution remains gated pending supported offload and VRAM calibration.
-- [ ] C9 — Verify selected and executed identities, failures, timeouts and bounded fallback.
+- [x] C9 — Windows pilot 1798196879189334400 verified Q4, Q8 and F16 through /generate. A separate forced 0.5 s F16 deadline triggered a fresh RAM check and verified Q8 fallback (4 for 2 + 2). All 31 tests passed with HTTP enabled, including mismatch rejection, timeout cleanup and exhausted attempts.
 - [ ] C10 — Add tokenizer-based context measurement and richer workload features.
 - [ ] C11 — Review task references and metrics. Freeze grouped train, validation and test partitions.
 - [ ] C12 — Collect repeated real observations including controlled resource pressure and switching.

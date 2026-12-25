@@ -6,7 +6,7 @@ from fastapi import HTTPException
 import os
 import json
 import core
-from test_core import HW
+from test_core import HW, generation
 
 class API(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("AQOS_HTTP_TEST")=="1","requires local socket pairs")
@@ -18,12 +18,23 @@ class API(unittest.TestCase):
             route = core.route
             rows = [dict(r,ready=True) for r in core.bank()]
             def dispatch(data, choose):
-                return route(data,choose,lambda r,a:dict(answer="Paris"),lambda:HW,lambda:rows)
+                return route(data,choose,lambda r,a:generation(r,"Paris"),lambda:HW,lambda:rows)
             with patch("core.route",side_effect=dispatch):
                 req = {"prompt":"Capital of France?"}
                 self.assertEqual(client.post("/generate",json=req).json()["answer"],"Paris")
                 rows.clear()
                 self.assertEqual(client.post("/generate",json=req).status_code,503)
+
+    def test_exhausted_workers_return_503(self):
+        route = core.route
+        rows = [dict(r,ready=True) for r in core.bank()]
+        def dispatch(data, choose):
+            return route(data, choose, lambda r,a: {"answer":"unverified"}, lambda:HW, lambda:rows)
+        with patch("core.route",side_effect=dispatch), patch("core.log"):
+            response = generate(Query(prompt="hello"))
+            self.assertEqual(response.status_code, 503)
+            self.assertEqual(len(json.loads(response.body)["attempts"]), 3)
+            self.assertNotIn(b"unverified", response.body)
 
     def test_handlers(self):
         with patch("core.log"):
@@ -34,7 +45,7 @@ class API(unittest.TestCase):
             rows = [dict(r,ready=True) for r in core.bank()]
             route = core.route
             def dispatch(data, choose):
-                return route(data,choose,lambda r,a:dict(answer="Paris"),lambda:HW,lambda:rows)
+                return route(data,choose,lambda r,a:generation(r,"Paris"),lambda:HW,lambda:rows)
             with patch("core.route",side_effect=dispatch):
                 req = Query(prompt="Capital of France?")
                 response = generate(req)

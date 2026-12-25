@@ -7,6 +7,11 @@ import core
 
 HW = dict(free_mb=4000,total_mb=8000,cpu_pct=10)
 
+def generation(row, answer="4"):
+    return dict(answer=answer, executed_id=row["id"], executed_digest=row["sha256"],
+                executed_format=row["format"])
+
+
 class Routing(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -42,7 +47,7 @@ class Routing(unittest.TestCase):
         ran = []
         def run(row, a):
             ran.append(row["id"])
-            return dict(answer="4")
+            return generation(row)
         event = core.route(dict(prompt="calculate 2+2"), run=run,
                            probe=lambda:next(probes), registry=lambda:self.rows)
         self.assertEqual(ran, ["q8"])
@@ -53,7 +58,7 @@ class Routing(unittest.TestCase):
         def run(row,a):
             if row["id"] == "q8":
                 raise RuntimeError("failed")
-            return dict(answer="secret answer")
+            return generation(row, "secret answer")
         probes = iter([HW,dict(HW,free_mb=1600),HW,HW])
         event = core.route(dict(prompt="calculate secret"),run=run,
                            probe=lambda:next(probes),registry=lambda:self.rows)
@@ -70,6 +75,54 @@ class Routing(unittest.TestCase):
             self.assertGreater(result["cpu_pct"], 0)
         self.assertEqual(result["answer"],"hello")
         self.assertGreater(result["elapsed_s"],0)
+
+    def test_reject_wrong_identity_before_fallback(self):
+        for key in ("executed_id", "executed_digest", "executed_format"):
+            def run(row, a):
+                if row["id"] == "f16":
+                    return {**generation(row, "private"), key:"wrong"}
+                return generation(row)
+            event = core.route(dict(prompt="calculate 2+2"), run=run,
+                               probe=lambda:HW, registry=lambda:self.rows)
+            self.assertEqual(event["initial_choice"], "f16")
+            self.assertEqual(event["selected"], "q8")
+            self.assertEqual(event["metrics"]["executed_id"], "q8")
+            self.assertEqual([x["status"] for x in event["attempts"]], ["failed","verified"])
+            self.assertNotIn("private", json.dumps(event))
+
+    def test_exhaustion_is_bounded(self):
+        def run(row, a):
+            if row["id"] == "q4":
+                raise RuntimeError("private")
+            return generation(row, " ") if row["id"] == "q8" else None
+        event = core.route(dict(prompt="hello"), run=run, probe=lambda:HW,
+                           registry=lambda:self.rows*2)
+        self.assertEqual([x["id"] for x in event["attempts"]], ["q4","q8","f16"])
+        self.assertIn("error", event)
+        self.assertNotIn("answer", event)
+        self.assertNotIn("private", (self.path/"requests.jsonl").read_text())
+
+    def test_timeout_reaps_interpreter(self):
+        script = self.path/"slow.py"
+        pid = self.path/"pid"
+        script.write_text("import os,time,pathlib; pathlib.Path(__file__).with_name('pid').write_text(str(os.getpid())); time.sleep(20)")
+        with self.assertRaisesRegex(core.WorkerFailure, "Timeout"):
+            core.execute(self.rows[0], core.analyze("hello"), str(script), timeout=1.5)
+        self.assertFalse(core.psutil.pid_exists(int(pid.read_text())))
+
+    def test_worker_failure_modes(self):
+        script = self.path/"bad.py"
+        for code, message in [("print('bad')", "Malformed"), ("raise SystemExit(1)", "GGUF")]:
+            script.write_text(code)
+            with self.assertRaisesRegex(core.WorkerFailure, message):
+                core.execute(self.rows[0], core.analyze("hello"), str(script))
+
+    def test_cleanup_failure_stops_retries(self):
+        def run(row, a):
+            raise core.WorkerFailure("Worker cleanup failed")
+        event = core.route(dict(prompt="hello"), run=run, probe=lambda:HW, registry=lambda:self.rows)
+        self.assertEqual(len(event["attempts"]), 1)
+        self.assertIn("error", event)
 
     def test_missing(self):
         result = core.route(dict(prompt="hello"),probe=lambda:HW,registry=lambda:[])

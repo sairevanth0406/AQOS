@@ -17,7 +17,7 @@ sequenceDiagram
         R->>H: Snapshot resources and variants
         H-->>R: Ready artifacts and budgets
         R->>R: Filter, predict and rank
-        loop While unanswered and untried candidates remain
+        loop Once per distinct eligible ID until verified or cleanup fails
             R->>H: Resample RAM and check calibrated demand after host reserve
             alt Insufficient capacity
                 R->>R: Record skip
@@ -25,10 +25,10 @@ sequenceDiagram
                 R->>W: Artifact identity and input
                 alt Timeout, mismatch or failure
                     W-->>R: Error or deadline
-                    R->>R: Release worker and log attempt
+                    R->>R: Stop worker tree and log failed attempt
                 else Verified generation
                     W-->>R: Answer, identity and metrics
-                    R->>R: Save outcome and stop retries
+                    R->>R: Check ID, digest, format and nonempty answer before return
                 end
             end
         end

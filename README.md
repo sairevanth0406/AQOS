@@ -39,6 +39,10 @@ python -m uvicorn app:app --host 127.0.0.1 --port 8000
 
 Open http://127.0.0.1:8000 or /docs. GET /status lists file availability and current hardware. POST /generate accepts JSON such as `{"prompt":"Calculate 17+29","context":"","difficulty":0,"limit":32}`. Difficulty 0 means automatic, 1–3 mean easy through hard. A missing configuration returns 503 with the decision trace. Concurrent requests receive 429. Keep the unauthenticated server on loopback.
 
+## Reading fallback traces
+
+Compare `initial_choice` with `selected` and `metrics.executed_id`. A successful fallback changes the initial choice while the selected and executed IDs match. Each eligible variant gets at most one attempt with a fresh RAM check. A skipped attempt launched no worker. A failed attempt produced no accepted answer. A verified attempt ends the search. If none succeeds, inspect `attempts` in the HTTP 503 response or local/requests.jsonl. The default 180-second timeout applies to each worker separately.
+
 ## Prepare weights offline
 
 For the CPU pilot, use the official [Qwen GGUF release](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/9217f5db79a29953eb74d5343926648285ec7e67). The bank pins three SHA-256 digests. A source build of llama-cpp-python on Windows may require CMake and MSVC. Run these commands from the repository root in the project environment.

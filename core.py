@@ -150,6 +150,38 @@ def rank(rows, a, hw, cap=None, preferred=None):
     return sorted([r for r in rows if feasible(r,a,hw,cap)],
                   key=lambda r: (r["id"] != preferred, abs(r["bits"]-target), r["ram_mb"]))
 
+class WorkerFailure(RuntimeError):
+    """Fixed messages are safe to include in request traces."""
+
+
+def verify_generation(row, result):
+    if not isinstance(result, dict) or not isinstance(result.get("answer"), str):
+        raise WorkerFailure("Malformed worker response")
+    if (result.get("executed_id") != row["id"] or result.get("executed_digest") != row["sha256"]
+            or result.get("executed_format") != row["format"]):
+        raise WorkerFailure("Worker identity mismatch")
+    if not result["answer"].strip():
+        raise WorkerFailure("Empty generation")
+
+
+def stop_worker(child):
+    # Windows virtual environments can launch Python through a redirector.
+    try:
+        descendants = psutil.Process(child.pid).children(recursive=True)
+    except psutil.NoSuchProcess:
+        descendants = []
+    if child.poll() is None:
+        child.kill()
+    for proc in reversed(descendants):
+        try:
+            proc.kill()
+        except psutil.NoSuchProcess:
+            pass
+    child.wait()
+    if psutil.wait_procs(descendants, timeout=3)[1]:
+        raise WorkerFailure("Worker cleanup failed")
+
+
 def execute(row, a, worker="worker.py", timeout=180):
     start = time.perf_counter()
     peak = 0
@@ -157,40 +189,42 @@ def execute(row, a, worker="worker.py", timeout=180):
     payload = json.dumps(dict(config=row, text=a["text"], limit=a["limit"])).encode()
     # Files avoid deadlock if native runtime logs or output fill pipe buffers.
     import tempfile
-    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
-        with subprocess.Popen([sys.executable, worker], stdin=subprocess.PIPE,
+    with tempfile.TemporaryFile() as src, tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        src.write(payload)
+        src.seek(0)
+        with subprocess.Popen([sys.executable, worker], stdin=src,
                               stdout=out, stderr=err) as child:
             try:
-                child.stdin.write(payload)
-                child.stdin.close()
                 proc = psutil.Process(child.pid)
                 while child.poll() is None:
-                    if time.perf_counter()-start > timeout or psutil.virtual_memory().available < 256*2**20:
-                        raise RuntimeError("Timeout or low system memory")
+                    if time.perf_counter()-start >= timeout:
+                        raise WorkerFailure("Timeout")
+                    if psutil.virtual_memory().available < 256*2**20:
+                        raise WorkerFailure("Low system memory")
                     try:
                         peak = max(peak, proc.memory_info().rss)
                         times = proc.cpu_times()
                         cpu = times.user + times.system
                     except psutil.NoSuchProcess:
-                        break
+                        pass
                     time.sleep(.025)
             finally:
                 if child.poll() is None:
-                    child.kill()
-                child.wait()
+                    stop_worker(child)
             if child.returncode:
                 err.seek(0)
                 reason = "Install llama-cpp-python" if b"No module named 'llama_cpp'" in err.read() else "Check GGUF and runtime"
-                raise RuntimeError(reason)
+                raise WorkerFailure(reason)
             out.seek(0)
-            result = json.load(out)
-    if not isinstance(result,dict) or not isinstance(result.get("answer"),str):
-        raise RuntimeError("Malformed worker response")
-    if (result.get("executed_id") != row["id"] or result.get("executed_digest") != row["sha256"]
-            or result.get("executed_format") != row["format"]):
-        raise RuntimeError("Worker identity mismatch")
-    if not result["answer"].strip():
-        raise RuntimeError("Empty generation")
+            try:
+                result = json.load(out)
+            except ValueError:
+                raise WorkerFailure("Malformed worker response") from None
+    verify_generation(row, result)
+    for key in ("worker_peak_bytes", "worker_cpu_s", "tokens", "first_s", "generation_s",
+                "tokens_s", "load_s", "verification_s"):
+        if key in result and (type(result[key]) not in (int, float) or not 0 <= result[key] < 2**63):
+            raise WorkerFailure("Invalid worker metrics")
     elapsed = time.perf_counter()-start
     peak = max(peak, result.pop("worker_peak_bytes", 0))
     cpu = max(cpu, result.pop("worker_cpu_s", 0))
@@ -211,24 +245,36 @@ def route(request, choose=lambda *_: None, run=execute, probe=hardware, registry
                  initial_choice=candidates[0]["id"] if candidates else None,
                  analysis={k:v for k,v in a.items() if k!="text"},
                  preferred=preferred, attempts=[], router_s=time.perf_counter()-start)
+    tried = set()
     for row in candidates:
-        attempt = {"id":row["id"]}
+        if row["id"] in tried:
+            continue
+        tried.add(row["id"])
+        attempt = {"id":row["id"], "attempt":len(tried)}
         event["attempts"].append(attempt)
         current = probe()
         attempt.update(available_mb=budget(current), required_mb=row["ram_mb"],
                        sampled_at=current.get("sampled_at"))
         if not feasible(row,a,current):
-            attempt.update(skipped=True, error="Insufficient RAM at launch")
+            attempt.update(status="skipped", skipped=True, error="Insufficient RAM at launch")
             continue
         attempt_start = time.perf_counter()
         try:
             result = run(row,a)
-        except (OSError, RuntimeError, ValueError) as exc:
-            attempt["error"] = str(exc)
+            verify_generation(row, result)
+        except (OSError, RuntimeError, ValueError, psutil.Error) as exc:
+            reason = str(exc) if isinstance(exc, WorkerFailure) else "Worker failed"
+            attempt.update(status="failed", error=reason)
             attempt["elapsed_s"] = time.perf_counter()-attempt_start
+            if reason == "Worker cleanup failed" or isinstance(exc, psutil.Error):
+                break
             continue
+        attempt.update(status="verified", executed_id=result["executed_id"])
         attempt["elapsed_s"] = time.perf_counter()-attempt_start
-        answer = result.pop("answer")
+        answer = result["answer"]
+        result = {k:v for k,v in result.items() if k in (
+            "executed_id", "executed_digest", "executed_format", "tokens", "load_s",
+            "verification_s", "first_s", "generation_s", "tokens_s", "elapsed_s", "peak_mb", "cpu_pct")}
         event.update(selected=row["id"], metrics=result, total_s=time.perf_counter()-start)
         log(LOCAL/"requests.jsonl",event)
         return dict(event, answer=answer)

@@ -1,6 +1,12 @@
-# AQOS design contract · 1.2
+# AQOS design contract · 1.3
 
 [Architecture and diagrams](diagrams/README.md) · [Task tracker](SPEC.md)
+
+## Revision 1.3 — Execution and fallback
+
+Try each initially eligible ID at most once. Record a numbered attempt as skipped, failed or verified. Before accepting an answer, compare the attempted ID, pinned digest and format with the execution report and require nonempty text. The first choice can differ from the final selection after fallback. These checks establish local consistency, not independent attestation.
+
+Each cold worker has a 180-second default timeout. Stop the launcher and its observed descendants before retrying. Abort retries if cleanup cannot be confirmed. A request with no verified answer returns HTTP 503. The deadline applies per worker, not to the whole HTTP request.
 
 ## Revision 1.2 — CPU admission
 
