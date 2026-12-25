@@ -8,6 +8,22 @@ AQOS chooses a local model precision for each request. The CPU prototype uses on
 
 ## Run from the repository root
 
+### First real CPU pilot on Windows
+
+Close memory-heavy applications first. In PowerShell, use 64-bit Python 3.13 and run
+
+```powershell
+python pilot.py --setup --download
+```
+
+This creates or reuses local/pilot-env, installs dependencies and the pinned llama-cpp-python 0.3.19 CPU wheel, then fetches missing official weights (about 2.44 GB total). It verifies all three files, runs the preparation smoke tests and sends three requests through the FastAPI in-process test client. Q4, Q8 and F16 must each match the initial choice, final selection and worker identity. An existing active selector stops this baseline check. This tests routing and execution, not answer quality, the browser or a live network server.
+
+Each attempt writes local/pilots/RUN_ID/summary.json. The API stage writes api.jsonl without prompts or generated answers. If setup stops, fix the reported stage and rerun the command. Existing files are checked again rather than overwritten. Omit --download for pre-staged files. Without --setup the launcher uses your current Python environment.
+
+After a successful pilot, use `python pilot.py --setup --benchmark` for three repeats and offline predictor replay. Allow up to 216 cold benchmark generations with the starter workload under the default distinct memory estimates. Results appear in the run's benchmark directory. The launcher never promotes a policy.
+
+### Development environment
+
 Use Python 3.11–3.13 and PowerShell. The UI and tests work without weights. Generation requires llama-cpp-python and local GGUF files.
 
 ```powershell

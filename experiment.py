@@ -150,13 +150,16 @@ def evaluate(groups,rows):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--repeats",type=int,default=3)
+    parser.add_argument("--output",type=Path,help="New directory for this experiment")
     parser.add_argument("--promote",action="store_true")
     args = parser.parse_args()
     rows = c.bank()
     if not all(r["ready"] for r in rows) or len(rows)<2 or args.repeats<2:
         parser.error("Provide at least two ready GGUF files and two repeats")
     cases = json.loads(Path("workload.json").read_text())
-    folder = c.LOCAL/str(time.time_ns())
+    folder = args.output or c.LOCAL/str(time.time_ns())
+    if not folder.resolve().is_relative_to(c.LOCAL.resolve()):
+        parser.error("Keep runs under local/")
     folder.mkdir(parents=True)
     path = folder/"trials.jsonl"
     (folder/"inputs.json").write_text(json.dumps(dict(rows=rows,cases=cases),indent=2))

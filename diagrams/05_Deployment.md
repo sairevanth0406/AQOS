@@ -7,7 +7,11 @@ flowchart TB
     HF[Approved model source]
     subgraph PC[Target workstation]
         B[Browser] -->|Loopback port 8000| A[FastAPI]
-        P[Setup and validation] --> M[(Local GGUF files)]
+        X[Local pilot launcher] --> P[Setup and validation]
+        X -->|In-process API probes| A
+        X --> S[(Private run summaries)]
+        X -->|Optional after checks| E
+        P --> M[(Local GGUF files)]
         A --> R[Router and resource probe]
         R -->|Subprocess| W[llama.cpp worker]
         M --> W
