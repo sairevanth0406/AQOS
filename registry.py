@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import re
 
-from artifacts import REVISION, source
+from artifacts import REVISION, source, catalog
 
 BASE = "qwen2.5-0.5b-instruct"
 PINS = {"f16": ("F16", 16), "q8": ("Q8_0", 8), "q4": ("Q4_K_M", 4)}
@@ -33,6 +33,11 @@ def validate(row):
         raise ValueError("Invalid parameter size or precision")
     if row.get("device", "cpu") != "cpu" or row.get("vram_mb", 0):
         raise ValueError("Only CPU profiles are supported by this worker")
+    pin = next((r for r in catalog() if r["id"] == key), None)
+    if pin and (type(pin.get("size_bytes")) is not int or pin["size_bytes"] <= 0):
+        raise ValueError("Invalid catalog size")
+    if pin and row != pin:
+        raise ValueError("Configuration differs from catalog")
     if key in PINS and (
         (row["format"], row["bits"]) != PINS[key]
         or row["sha256"] != source(key)[1] or row["revision"] != REVISION
@@ -42,15 +47,19 @@ def validate(row):
         raise ValueError("Configuration does not match the pinned CPU pilot")
 
 
-def load(path="bank.json", extensions=None, root="models"):
+def load(path="bank.json", extensions=None, root="models", *, include_installed=False):
     """Combine the base bank and sorted local JSON arrays without caching."""
     files = [Path(path)]
     if extensions is not None:
         files.extend(sorted(Path(extensions).glob("*.json")))
     rows, models = [], {}
     ids, paths, digests = set(), set(), set()
-    for manifest in files:
-        entries = json.loads(manifest.read_text(encoding="utf8"))
+    batches = [(f, json.loads(f.read_text(encoding="utf8"))) for f in files]
+    if include_installed:
+        installed = [r for r in catalog() if Path(r["file"]).is_file()]
+        if installed:
+            batches.append((Path("catalog.json"), installed))
+    for manifest, entries in batches:
         if not isinstance(entries, list) or not entries:
             raise ValueError(f"{manifest.name}: expected a nonempty array")
         for entry in entries:

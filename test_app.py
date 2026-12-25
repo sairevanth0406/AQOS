@@ -16,7 +16,7 @@ class API(unittest.TestCase):
             self.assertEqual(client.get("/status").status_code,200)
             self.assertEqual(client.post("/generate",json={"prompt":" "}).status_code,422)
             route = core.route
-            rows = [dict(r,ready=True) for r in core.bank()]
+            rows = [dict(r,ready=True) for r in core.bank("bank.json")]
             def dispatch(data, choose):
                 return route(data,choose,lambda r,a:generation(r,"Paris"),lambda:HW,lambda:rows)
             with patch("core.route",side_effect=dispatch):
@@ -27,7 +27,7 @@ class API(unittest.TestCase):
 
     def test_exhausted_workers_return_503(self):
         route = core.route
-        rows = [dict(r,ready=True) for r in core.bank()]
+        rows = [dict(r,ready=True) for r in core.bank("bank.json")]
         def dispatch(data, choose):
             return route(data, choose, lambda r,a: {"answer":"unverified"}, lambda:HW, lambda:rows)
         with patch("core.route",side_effect=dispatch), patch("core.log"):
@@ -44,7 +44,7 @@ class API(unittest.TestCase):
             self.assertTrue(all(r["model_id"] for r in inventory["bank"]))
             with self.assertRaises(HTTPException):
                 generate(Query(prompt=" "))
-            rows = [dict(r,ready=True) for r in core.bank()]
+            rows = [dict(r,ready=True) for r in core.bank("bank.json")]
             route = core.route
             def dispatch(data, choose):
                 return route(data,choose,lambda r,a:generation(r,"Paris"),lambda:HW,lambda:rows)

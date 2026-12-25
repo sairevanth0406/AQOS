@@ -1,5 +1,6 @@
 """Pinned, opt-in provisioning. The inference path never downloads weights."""
 import argparse
+import re
 import hashlib
 import json
 import os
@@ -8,6 +9,7 @@ import storage
 import tempfile
 import urllib.request
 
+BASE_SIZES = {"f16": 1266425696, "q8": 675710816, "q4": 491400032}
 SOURCE = "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF"
 REVISION = "9217f5db79a29953eb74d5343926648285ec7e67"
 # Published SHA-256 values from the publisher's GGUF file pages.
@@ -18,7 +20,23 @@ FILES = {
 }
 
 
+def catalog():
+    return json.loads(Path(__file__).with_name("catalog.json").read_text(encoding="utf8"))
+
+
 def source(key):
+    if key not in FILES:
+        row = next((r for r in catalog() if r["id"] == key), None)
+        if row is None:
+            raise ValueError(f"No pinned download for {key}")
+        repo, rev, filename = row["repository"], row["revision"], row["filename"]
+        if (not re.fullmatch(r"[a-zA-Z0-9_-]+/[a-zA-Z0-9_.-]+", repo)
+                or not re.fullmatch("[0-9a-f]{40}", rev)
+                or not re.fullmatch(r"[a-zA-Z0-9_.-]+[.]gguf", filename)):
+            raise ValueError("Invalid catalog source")
+        return (f"https://huggingface.co/{repo}/resolve/{rev}/{filename}",
+                row["sha256"], (row["size_bytes"]+999999)//10**6)
+
     suffix, digest, mb = FILES[key]
     name = "qwen2.5-0.5b-instruct-" + suffix + ".gguf"
     return f"{SOURCE}/resolve/{REVISION}/{name}", digest, mb
@@ -35,17 +53,22 @@ def checksum(path):
 def install(row, download=False, opener=urllib.request.urlopen, progress=None):
     path = Path(row["file"])
     url, digest, mb = source(row["id"])
+    pin = next((r for r in catalog() if r["id"] == row["id"]), None)
+    exact = pin["size_bytes"] if pin else BASE_SIZES.get(row["id"])
+    if pin and any(row.get(k) != v for k, v in pin.items()):
+        raise ValueError("Variant differs from catalog pin")
     if row.get("sha256") != digest:
         raise ValueError("Registry and source digest differ")
     if path.exists():
-        if checksum(path) != digest:
+        if (exact and path.stat().st_size != exact) or checksum(path) != digest:
             raise ValueError("Existing file differs. Preserve it and choose a clean destination.")
         return "verified"
     if not download:
         raise FileNotFoundError(f"Missing {path} (about {mb} MB)")
     path.parent.mkdir(parents=True, exist_ok=True)
     root = Path("models") if path.resolve().is_relative_to(Path("models").resolve()) else path.parent
-    storage.require_space(root, (mb+50)*10**6)
+    limit = exact or (mb+50)*10**6
+    storage.require_space(root, limit)
     with tempfile.TemporaryDirectory(dir=path.parent) as stage:
         temp = Path(stage)/"download"
         if progress:
@@ -55,7 +78,7 @@ def install(row, download=False, opener=urllib.request.urlopen, progress=None):
             total = int(length) if length.isdigit() else 0
             next_update = 0
             while block := response.read(1024*1024):
-                if target.tell()+len(block) > (mb+50)*10**6:
+                if target.tell()+len(block) > limit:
                     raise ValueError("Download larger than expected")
                 target.write(block)
                 size = target.tell()
@@ -65,6 +88,8 @@ def install(row, download=False, opener=urllib.request.urlopen, progress=None):
                     next_update = size + 25*10**6
         if progress:
             progress(f"{row['id']} checking SHA-256")
+        if exact and temp.stat().st_size != exact:
+            raise ValueError("Downloaded file has incorrect size")
         if checksum(temp) != digest:
             raise ValueError("Downloaded file failed SHA-256 verification")
         # Atomic create without overwriting a file added by a concurrent process.
@@ -77,11 +102,20 @@ def install(row, download=False, opener=urllib.request.urlopen, progress=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--download", action="store_true", help="Download missing weights (about 2.44 GB total)")
-    parser.add_argument("--id", choices=list(FILES))
+    parser.add_argument("--download", action="store_true", help="Download selected weights, defaulting to the Qwen baseline")
+    parser.add_argument("--id", choices=[*FILES, *(r["id"] for r in catalog())])
+    parser.add_argument("--all", action="store_true", help="Include optional catalog variants")
     args = parser.parse_args()
     failed = False
-    for row in json.loads(Path("bank.json").read_text(encoding="utf8")):
+    import registry
+    rows = registry.load()
+    if args.all or args.id:
+        for item in catalog():
+            registry.validate(item)
+            if not Path(item["file"]).resolve().is_relative_to(Path("models").resolve()):
+                parser.error("Catalog target outside models/")
+            rows.append(item)
+    for row in rows:
         if args.id and row["id"] != args.id:
             continue
         try:

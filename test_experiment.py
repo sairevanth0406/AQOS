@@ -13,7 +13,7 @@ class Experiment(unittest.TestCase):
         self.assertEqual(e.predict(tree,[1]),"low")
 
     def test_replay(self):
-        rows = [dict(r,ready=True) for r in core.bank()]
+        rows = [dict(r,ready=True) for r in core.bank("bank.json")]
         cases = json.loads(Path("workload.json").read_text())
         lookup = {case["context"]+("\n\n" if case["context"] else "")+case["prompt"]:
                   case["reference"] for case in cases}

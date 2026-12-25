@@ -16,6 +16,39 @@ class Artifacts(unittest.TestCase):
             self.assertEqual(row["sha256"],digest)
             self.assertEqual(len(bytes.fromhex(digest)),32)
 
+    def test_catalog_discovery_requires_installed_file(self):
+        import registry
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"new.gguf"
+            row = dict(artifacts.catalog()[0], file=str(path))
+            with patch("registry.catalog", return_value=[row]):
+                self.assertEqual(len(registry.load(root=tmp, include_installed=True)), 3)
+                path.touch()
+                self.assertEqual(registry.load(root=tmp, include_installed=True)[-1], row)
+                with self.assertRaises(ValueError):
+                    registry.validate(dict(row, format="Q8_0"))
+
+    def test_multiple_repositories(self):
+        import registry
+        entries = artifacts.catalog()
+        self.assertGreaterEqual(len(entries), 2)
+        for row in entries:
+            registry.validate(row)
+            url, digest, _ = artifacts.source(row["id"])
+            self.assertIn(row["repository"]+"/resolve/"+row["revision"], url)
+            self.assertEqual(digest, row["sha256"])
+            with self.assertRaises(ValueError):
+                artifacts.install(dict(row,revision="changed"))
+
+    def test_truncated_catalog_download(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"tiny.gguf"
+            row = dict(artifacts.catalog()[0], file=str(path), size_bytes=10)
+            with patch("artifacts.catalog", return_value=[row]):
+                with self.assertRaisesRegex(ValueError,"incorrect size"):
+                    artifacts.install(row,True,lambda *a,**kw:io.BytesIO(b"GGUF"))
+            self.assertFalse(path.exists())
+
     def test_opt_in_and_reject_invalid_download(self):
         data = b"GGUF"+bytes(2048)
         digest = hashlib.sha256(data).hexdigest()

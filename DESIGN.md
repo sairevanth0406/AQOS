@@ -6,7 +6,7 @@
 
 A model ID groups variants that share a family and parameter count. A global variant ID identifies a particular artifact. Keep the original Qwen IDs and digest pins for comparisons. New local manifests supply metadata only. The operator supplies a trusted digest, and the worker checks the bytes. Changes to the model ID, family, size or bits invalidate existing calibration. Reprepare after upgrading and keep older experiment signatures separate.
 
-The registry distinguishes unregistered files, declared variants and approved configurations. C9.2 limits staging to the smaller of unused model budget and free volume space above reserve. The current CPU heuristic still ranks by precision and RAM. Cross-family performance comparisons require C9.4–C9.5 validation.
+The registry distinguishes unregistered files, declared variants and approved configurations. C9.2 limits staging to the smaller of unused model budget and free volume space above reserve. C9.3 adds pinned optional repository artifacts via catalog.json. Only installed entries join the registry. The current CPU heuristic still ranks by precision and RAM. Cross-family performance comparisons require C9.4–C9.5 validation.
 
 ## Revision 1.3 — Execution and fallback
 

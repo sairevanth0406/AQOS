@@ -1,0 +1,34 @@
+[
+  {
+    "id": "smollm2-360m-q4",
+    "model_id": "smollm2-360m-instruct",
+    "family": "SmolLM2",
+    "parameters_b": 0.36,
+    "bits": 4,
+    "format": "Q4_K_M",
+    "context": 4096,
+    "ram_mb": 800,
+    "file": "models/smollm2-360m-q4.gguf",
+    "sha256": "2fa3f013dcdd7b99f9b237717fa0b12d75bbb89984cc1274be1471a465bac9c2",
+    "revision": "7be6f65f1db715fe5dc5a4634c0d459b4eed42ec",
+    "repository": "bartowski/SmolLM2-360M-Instruct-GGUF",
+    "filename": "SmolLM2-360M-Instruct-Q4_K_M.gguf",
+    "size_bytes": 270590880
+  },
+  {
+    "id": "smollm2-360m-q8",
+    "model_id": "smollm2-360m-instruct",
+    "family": "SmolLM2",
+    "parameters_b": 0.36,
+    "bits": 8,
+    "format": "Q8_0",
+    "context": 4096,
+    "ram_mb": 950,
+    "file": "models/smollm2-360m-q8.gguf",
+    "sha256": "c004ac34cce45e03e4452bca472535bc371fcb0d07ae560bba2c57ce4a284b7b",
+    "revision": "7be6f65f1db715fe5dc5a4634c0d459b4eed42ec",
+    "repository": "bartowski/SmolLM2-360M-Instruct-GGUF",
+    "filename": "SmolLM2-360M-Instruct-Q8_0.gguf",
+    "size_bytes": 386405280
+  }
+]

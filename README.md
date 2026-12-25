@@ -56,7 +56,7 @@ From the repository root, run `local\pilot-env\Scripts\python.exe registry.py` t
 3. Group related precisions under one `model_id` with the same `family` and `parameters_b`. Give different parameter sizes separate model IDs. Set `bits`, `format`, `context` and `ram_mb` for each variant. Omit runtime fields such as `ready`, `state` and `identity`.
 4. Inspect the registry again. Invalid or conflicting manifests stop registry loading. After checking compatibility, run `prepare.py` in the project environment to verify and calibrate registered files. Rerun preparation after upgrading from C9 because the calibration identity now includes model metadata.
 
-The bundled downloader and pilot identity checks still target the three original Qwen variants. Additional families have registry-level test coverage only. Storage budgeting, multi-repository downloads and cross-family execution validation are separate milestones.
+The default downloader retains the three Qwen files. Use `python artifacts.py --all --download` to include both [SmolLM2-360M-Instruct GGUFs](https://huggingface.co/bartowski/SmolLM2-360M-Instruct-GGUF/tree/7be6f65f1db715fe5dc5a4634c0d459b4eed42ec) or `python artifacts.py --id smollm2-360m-q4 --download` for one. Omit --download to verify offline. Installed catalog entries join the bank automatically. Do not duplicate them in local manifests.
 
 ## Prepare weights offline
 

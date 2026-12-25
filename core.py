@@ -84,7 +84,7 @@ def bank(path=None, *, preflight=False):
         validated = {}
     if not isinstance(validated, dict):
         validated = {}
-    rows = registry.load(extensions=LOCAL/"registry.d") if path is None else registry.load(path)
+    rows = registry.load(extensions=LOCAL/"registry.d", include_installed=True) if path is None else registry.load(path)
     for r in rows:
         p = Path(r["file"])
         r["ready"], r["state"] = False, "missing"

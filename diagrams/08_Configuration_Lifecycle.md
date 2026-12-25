@@ -6,7 +6,7 @@ The CPU pilot stores successful smoke checks in local/approved.json. A fresh pre
 stateDiagram-v2
     [*] --> Unregistered: Discover local GGUF
     Unregistered --> Staged: Register metadata and pinned digest
-    [*] --> Missing: Manifest without local file
+    [*] --> Missing: Baseline or optional catalog entry
     Missing --> Staged: Check storage budget before download or import locally
     Staged --> Verified: Digest and identity match
     Staged --> Rejected: Corrupt or wrong file

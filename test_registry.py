@@ -75,4 +75,4 @@ class RegistryTests(unittest.TestCase):
 
     def loader(self):
         load = registry.load
-        return lambda **kwargs: load(root=self.models, **kwargs)
+        return lambda **kwargs: load(root=self.models, extensions=kwargs["extensions"])

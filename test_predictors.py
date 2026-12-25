@@ -20,7 +20,7 @@ class PredictorTests(unittest.TestCase):
             predictors.fit([b],[])
 
     def test_replay_no_leakage(self):
-        rows = [dict(r,ready=True) for r in core.bank()]
+        rows = [dict(r,ready=True) for r in core.bank("bank.json")]
         cases = json.loads(Path("workload.json").read_text())
         cases.append(dict(id="sealed",split="test"))
         references = {core.analyze(c["prompt"],c["context"])["text"]:c["reference"]

@@ -21,7 +21,7 @@ class Routing(unittest.TestCase):
         local = patch.object(core,"LOCAL",self.path)
         local.start()
         self.addCleanup(local.stop)
-        self.rows = [dict(r,ready=True) for r in core.bank()]
+        self.rows = [dict(r,ready=True) for r in core.bank("bank.json")]
 
     def test_capacity(self):
         a = core.analyze("calculate 2+2")
