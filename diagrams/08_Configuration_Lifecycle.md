@@ -8,7 +8,7 @@ stateDiagram-v2
     Missing --> Staged: Explicit download or local import
     Staged --> Verified: Digest and identity match
     Staged --> Rejected: Corrupt or wrong file
-    Verified --> Ready: Smoke test passes
+    Verified --> Ready: Short and long probes pass with versioned peak profile
     Verified --> Rejected: Incompatible runtime
     Ready --> Deferred: Insufficient resources
     Deferred --> Ready: Resources recover

@@ -2,7 +2,7 @@
 
 [Design contract](DESIGN.md) · [HLD, LLD and supporting diagrams](diagrams/README.md)
 
-## Design freeze 1.1
+## Design revision 1.2
 
 - [x] Option A — Use frozen Qwen weights for generation. Fit AQOS predictors from locally measured trials, without importing pretrained routers.
 - [x] Implement offline per-variant estimation and replay. Verify on fixtures only. Keep promotion separate from fitting.
@@ -26,7 +26,7 @@
 - [x] Add one-command CPU pilot, per-stage status, deterministic API identity checks and optional offline benchmark replay. Launcher tests use fixtures.
 - [x] Windows CPU pilot local/pilots/1798195969644925600/summary.json passed. Reviewed api.jsonl, all three /generate requests returned 200 with matching selected and executed IDs. All 23 tests passed with AQOS_HTTP_TEST=1.
 - [x] C7 — Verified all three pinned variants and generated 4 for 2 + 2. Windows worker peak working sets were F16 1095 MiB, Q8 653 MiB and Q4 555 MiB. These short-prompt profiles are provisional. Discard memory and CPU measurements from run 1798195384909230400 because they captured the launcher. Rerun from PowerShell with local/pilot-env/Scripts/python.exe pilot.py.
-- [ ] C8 — Implement calibrated RAM and optional device-aware feasibility with fresh resource checks.
+- [x] C8 — CPU admission uses versioned short and long profiles, fresh RAM checks and a 512 MiB host reserve. Windows run 1798196634817932500 passed all three API checks. F16, Q8 and Q4 peaks were 1133.4, 691.9 and 592.9 MiB. Registry floors of 1900, 1300 and 1000 MiB still govern. All 25 tests passed including simulated pressure and HTTP integration. GPU execution remains gated pending supported offload and VRAM calibration.
 - [ ] C9 — Verify selected and executed identities, failures, timeouts and bounded fallback.
 - [ ] C10 — Add tokenizer-based context measurement and richer workload features.
 - [ ] C11 — Review task references and metrics. Freeze grouped train, validation and test partitions.

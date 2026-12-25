@@ -18,7 +18,7 @@ sequenceDiagram
         H-->>R: Ready artifacts and budgets
         R->>R: Filter, predict and rank
         loop While unanswered and untried candidates remain
-            R->>H: Recheck candidate
+            R->>H: Resample RAM and check calibrated demand after host reserve
             alt Insufficient capacity
                 R->>R: Record skip
             else Feasible

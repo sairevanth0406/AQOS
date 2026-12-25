@@ -1,6 +1,12 @@
-# AQOS design contract · 1.1
+# AQOS design contract · 1.2
 
 [Architecture and diagrams](diagrams/README.md) · [Task tracker](SPEC.md)
+
+## Revision 1.2 — CPU admission
+
+Profile `cpu-short-long-v1` requires two cold generations per variant. Demand is the largest of registry RAM, whole file MiB plus 256, and 115% of the larger working-set peak rounded up. Reprepare older profiles before serving. Retain separate experiment runs across profile versions.
+
+Sample available host RAM after optional GPU telemetry and again before each attempt. Subtract 512 MiB before applying an experiment cap. Invalid memory readings yield zero capacity. CPU admission is independent of GPU telemetry. Reject GPU requests until a compatible worker and calibrated VRAM profile exist.
 
 ## Scope and success
 

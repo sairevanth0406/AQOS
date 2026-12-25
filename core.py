@@ -1,5 +1,6 @@
 """Local, cold-start CPU routing. All sizes in MiB."""
 import hashlib
+import math
 import json
 import re
 import shutil
@@ -32,9 +33,7 @@ def parse_devices(output):
 
 
 def hardware():
-    mem = psutil.virtual_memory()
-    data = dict(cpu_count=psutil.cpu_count(), cpu_pct=psutil.cpu_percent(.05),
-                total_mb=mem.total//2**20, free_mb=mem.available//2**20, gpu=None)
+    data = dict(cpu_count=psutil.cpu_count(), cpu_pct=psutil.cpu_percent(.05), gpu=None)
     if shutil.which("nvidia-smi"):
         try:
             result = subprocess.check_output([
@@ -43,7 +42,10 @@ def hardware():
             data["gpu"] = parse_devices(result)
         except (OSError, subprocess.SubprocessError):
             pass
-    data["sampled_at"] = time.time()
+    # Read host RAM after the optional, potentially slow GPU query.
+    mem = psutil.virtual_memory()
+    data.update(total_mb=mem.total//2**20, free_mb=mem.available//2**20,
+                sampled_at=time.time())
     return data
 
 def runtime_version():
@@ -61,6 +63,18 @@ def identity(row):
                 mtime_ns=stat.st_mtime_ns, runtime=runtime_version(), device="cpu")
 
 
+PROFILE = "cpu-short-long-v1"
+HOST_RESERVE_MB = 512
+
+
+def valid_peak(value):
+    return type(value) in (int, float) and 0 < value < 2**40
+
+
+def calibrated_ram(floor, peak):
+    return max(floor, math.ceil(peak * 1.15))
+
+
 def bank(path="bank.json", *, preflight=False):
     from artifacts import source, REVISION
     try:
@@ -73,6 +87,8 @@ def bank(path="bank.json", *, preflight=False):
     if not rows or len({r["id"] for r in rows}) != len(rows):
         raise ValueError("Expected unique configuration IDs")
     for r in rows:
+        if r.get("device", "cpu") != "cpu" or r.get("vram_mb", 0):
+            raise ValueError("Only CPU profiles are supported by this worker")
         p = Path(r["file"])
         if r["bits"] not in (4, 8, 16) or r["context"] < 128 or r["ram_mb"] <= 0:
             raise ValueError("Invalid bank metadata")
@@ -90,9 +106,9 @@ def bank(path="bank.json", *, preflight=False):
             record = validated.get(r["id"])
             approved = (isinstance(record,dict) and record.get("identity") == r["identity"]
                         and r["identity"]["runtime"] is not None
-                        and isinstance(record.get("peak_mb"), (float,int)) and record["peak_mb"] > 0)
+                        and record.get("profile") == PROFILE and valid_peak(record.get("peak_mb")))
             if approved:
-                r["ram_mb"] = max(r["ram_mb"], int(record["peak_mb"]*1.15)+1)
+                r["ram_mb"] = calibrated_ram(r["ram_mb"], record["peak_mb"])
             r["ready"] = header_ok and (preflight or approved)
             r["state"] = "invalid" if not header_ok else "verified" if approved else "needs smoke test"
     return rows
@@ -114,10 +130,15 @@ def analyze(prompt, context="", limit=64, difficulty=0):
                 limit=limit, difficulty=difficulty, level=level)
 
 def budget(hw, cap=None):
-    return min(hw["free_mb"] - 512, cap if cap is not None else hw["total_mb"])
+    free, total = hw.get("free_mb"), hw.get("total_mb")
+    if not valid_peak(total) or not valid_peak(free) or free > total:
+        return 0
+    return max(0, min(free - HOST_RESERVE_MB, total if cap is None else cap))
 
 def feasible(row, a, hw, cap=None):
-    return row["ready"] and row["context"] >= a["required"] and row["ram_mb"] <= budget(hw, cap)
+    return (row["ready"] and row.get("device", "cpu") == "cpu"
+            and not row.get("vram_mb", 0) and row["context"] >= a["required"]
+            and row["ram_mb"] <= budget(hw, cap))
 
 def features(a, hw, cap=None):
     return [int(a["task"] == t) for t in TASKS] + [
@@ -194,9 +215,10 @@ def route(request, choose=lambda *_: None, run=execute, probe=hardware, registry
         attempt = {"id":row["id"]}
         event["attempts"].append(attempt)
         current = probe()
-        attempt["available_mb"] = budget(current)
+        attempt.update(available_mb=budget(current), required_mb=row["ram_mb"],
+                       sampled_at=current.get("sampled_at"))
         if not feasible(row,a,current):
-            attempt["error"] = "Memory changed"
+            attempt.update(skipped=True, error="Insufficient RAM at launch")
             continue
         attempt_start = time.perf_counter()
         try:

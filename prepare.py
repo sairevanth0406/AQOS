@@ -14,6 +14,8 @@ def main():
         print("Missing runtime. Install llama-cpp-python.")
     failed = False
     a = c.analyze("What is 2 + 2? Answer with one number.",limit=8)
+    longer = c.analyze("What is 2 + 2? Answer with one number.",
+                       context="The project uses local CPU inference. " * 80, limit=8)
     approved = {}
     for row in c.bank(preflight=True):
         event = {"id":row["id"],"timestamp":time.time()}
@@ -25,14 +27,20 @@ def main():
                     raise ValueError("Artifact hash mismatch")
                 if not runtime:
                     raise RuntimeError("Missing runtime")
-                if not c.feasible(row,a,c.hardware()):
-                    raise RuntimeError("Insufficient resources")
-                event.update(c.execute(row,a))
-                if event["peak_mb"] <= 0 or event.get("first_s") is None:
-                    raise RuntimeError("Incomplete measurements")
+                peaks = []
+                for case in (a, longer):
+                    if not c.feasible(row, case, c.hardware()):
+                        raise RuntimeError("Insufficient resources")
+                    result = c.execute(row, case)
+                    if not c.valid_peak(result["peak_mb"]) or result.get("first_s") is None:
+                        raise RuntimeError("Incomplete measurements")
+                    peaks.append(result["peak_mb"])
+                    row["ram_mb"] = c.calibrated_ram(row["ram_mb"], peaks[-1])
+                    event.update(result)
+                event.update(profile=c.PROFILE, peaks_mb=peaks, peak_mb=max(peaks))
                 if c.identity(row) != row["identity"]:
                     raise RuntimeError("Model changed during validation")
-                approved[row["id"]] = dict(identity=row["identity"], peak_mb=event["peak_mb"])
+                approved[row["id"]] = dict(identity=row["identity"], profile=c.PROFILE, peak_mb=max(peaks))
             except (ValueError,RuntimeError,OSError) as exc:
                 event["error"] = str(exc)
         failed |= "error" in event

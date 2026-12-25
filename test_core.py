@@ -23,6 +23,32 @@ class Routing(unittest.TestCase):
         self.assertEqual(core.rank(self.rows,a,HW,1100)[0]["id"],"q4")
         self.assertFalse(core.rank(self.rows,core.analyze("a"*5000),HW))
 
+    def test_calibrated_capacity(self):
+        row = self.rows[-1]
+        a = core.analyze("hello")
+        exact = dict(HW, free_mb=row["ram_mb"] + 512)
+        self.assertTrue(core.feasible(row, a, exact))
+        self.assertFalse(core.feasible(row, a, dict(exact, free_mb=exact["free_mb"]-1)))
+        self.assertFalse(core.feasible(row, a, HW, row["ram_mb"]-1))
+        for free in (None, -1, float("nan"), 9000, 511):
+            self.assertEqual(core.budget(dict(HW, free_mb=free)), 0)
+        self.assertEqual(core.calibrated_ram(1000, 500), 1000)
+        self.assertEqual(core.calibrated_ram(1000, 1001), 1152)
+        self.assertFalse(core.feasible(dict(row, device="cuda"), a, HW))
+        self.assertFalse(core.feasible(dict(row, vram_mb=1), a, HW))
+
+    def test_recheck_before_launch(self):
+        probes = iter([HW, dict(HW, free_mb=1800), HW])
+        ran = []
+        def run(row, a):
+            ran.append(row["id"])
+            return dict(answer="4")
+        event = core.route(dict(prompt="calculate 2+2"), run=run,
+                           probe=lambda:next(probes), registry=lambda:self.rows)
+        self.assertEqual(ran, ["q8"])
+        self.assertTrue(event["attempts"][0]["skipped"])
+        self.assertEqual(event["attempts"][0]["available_mb"], 1288)
+
     def test_fallback(self):
         def run(row,a):
             if row["id"] == "q8":
@@ -68,7 +94,12 @@ class Routing(unittest.TestCase):
         with patch("core.runtime_version",return_value="fixture"):
             self.assertFalse(core.bank(registry)[0]["ready"])
             self.assertTrue(core.bank(registry,preflight=True)[0]["ready"])
-            record = {"identity":core.identity(row),"peak_mb":2000}
+            record = {"identity":core.identity(row),"peak_mb":2000,"profile":core.PROFILE}
+            (self.path/"approved.json").write_text(json.dumps({"f16":record}))
+            for bad in (dict(record, profile="old"), dict(record, peak_mb=float("inf")),
+                        dict(record, peak_mb=True)):
+                (self.path/"approved.json").write_text(json.dumps({"f16":bad}))
+                self.assertFalse(core.bank(registry)[0]["ready"])
             (self.path/"approved.json").write_text(json.dumps({"f16":record}))
             approved = core.bank(registry)[0]
             self.assertTrue(approved["ready"])
