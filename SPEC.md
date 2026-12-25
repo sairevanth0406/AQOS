@@ -1,5 +1,30 @@
 # AQOS implementation tracker
 
+[Design contract](DESIGN.md) · [HLD, LLD and supporting diagrams](diagrams/README.md)
+
+## Design freeze 1.0
+
+- [x] Preserve the C1–C4 prototype as a baseline and verify all four original GitHub checkpoints.
+- [x] Define interfaces, optimization objective, prior work, experiment splits, baselines and acceptance criteria.
+- [x] Add eight architecture views and automated checks for diagram files, SVG structure and links.
+- [ ] Review rendered diagrams when changing a component. Update the affected views with each design decision.
+
+## Implementation and evidence
+
+- [ ] C5 — Capture reproducible hardware and runtime diagnostics. Confirm the deployment device.
+- [ ] C6 — Provision pinned artifacts offline or through explicit download and verify their identities.
+- [ ] C7 — Smoke-test all three real variants. Record calibrated resource profiles.
+- [ ] C8 — Implement calibrated RAM and optional device-aware feasibility with fresh resource checks.
+- [ ] C9 — Verify selected and executed identities, failures, timeouts and bounded fallback.
+- [ ] C10 — Add tokenizer-based context measurement and richer workload features.
+- [ ] C11 — Review task references and metrics. Freeze grouped train, validation and test partitions.
+- [ ] C12 — Collect repeated real observations including controlled resource pressure and switching.
+- [ ] C13 — Train and validate per-configuration performance predictors.
+- [ ] C14 — Integrate the adaptive optimizer, baseline fallback and rollback.
+- [ ] C15 — Evaluate baselines and ablations. Report uncertainty and negative results.
+- [ ] C16 — Add local SQLite observations and an interactive dashboard. Verify live HTTP.
+- [ ] C17 — Reproduce on the target machine and publish the final report and setup instructions.
+
 Scope follows AQOS Project Concept & System Design, sections 5–13. Choose a prebuilt weight variant for each request. Leave runtime cache defaults untouched. No KV cache strategies, controls, training features or experiments.
 
 ## C1 · Scope and reproducibility

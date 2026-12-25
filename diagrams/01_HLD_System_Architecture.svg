@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1070" viewBox="0 0 1440 1070" role="img" aria-labelledby="title desc"><title id="title">Adaptive precision selection</title><desc id="desc">One local machine   /   One model family   /   Choose a prebuilt weight variant before generation</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475e76"/></marker></defs>
+<rect x="0" y="0" width="1440" height="1070" rx="0" fill="#f5f8fb" stroke="none" stroke-width="2"/>
+<rect x="0" y="0" width="1440" height="152" rx="0" fill="#102b47" stroke="none" stroke-width="2"/>
+<text x="50" y="39" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#85ddce">AQOS     /     HLD     •     DESIGN  1.0</text>
+<text x="48" y="88" font-family="Segoe UI,Arial,sans-serif" font-size="39" font-weight="700" text-anchor="start" fill="white">Adaptive precision selection</text>
+<text x="50" y="126" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#d4e6f5">One local machine   /   One model family   /   Choose a prebuilt weight variant before generation</text>
+<rect x="38" y="178" width="1364" height="240" rx="18" fill="#e6edf4" stroke="none" stroke-width="2"/>
+<text x="64" y="214" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#45627d">01    REQUEST AND RESOURCE SAMPLING</text>
+<rect x="38" y="445" width="1364" height="240" rx="18" fill="#e6edf4" stroke="none" stroke-width="2"/>
+<text x="64" y="481" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#45627d">02    SELECTION AND EXECUTION</text>
+<rect x="38" y="712" width="1364" height="240" rx="18" fill="#e6edf4" stroke="none" stroke-width="2"/>
+<text x="64" y="748" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#45627d">03    MEASUREMENT AND OFFLINE LEARNING</text>
+<rect x="75" y="239" width="366" height="148" rx="12" fill="white" stroke="#c9d6e3" stroke-width="2"/>
+<rect x="90" y="253" width="116" height="25" rx="6" fill="#e3ecff" stroke="none" stroke-width="2"/>
+<text x="98" y="271" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#294a83">EXTEND</text>
+<text x="94" y="311" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#102b47">User interface</text>
+<text x="94" y="341" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Prompt, context, difficulty</text>
+<text x="94" y="367" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Output budget and preferences</text>
+<rect x="537" y="239" width="366" height="148" rx="12" fill="white" stroke="#c9d6e3" stroke-width="2"/>
+<rect x="552" y="253" width="110" height="25" rx="6" fill="#daf4ec" stroke="none" stroke-width="2"/>
+<text x="560" y="271" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#176b60">PROTOTYPE</text>
+<text x="556" y="311" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#102b47">FastAPI service</text>
+<text x="556" y="341" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Validate request and limit load</text>
+<text x="556" y="367" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Return answer or explicit error</text>
+<rect x="999" y="239" width="366" height="148" rx="12" fill="white" stroke="#c9d6e3" stroke-width="2"/>
+<rect x="1014" y="253" width="116" height="25" rx="6" fill="#e3ecff" stroke="none" stroke-width="2"/>
+<text x="1022" y="271" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#294a83">EXTEND</text>
+<text x="1018" y="311" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#102b47">Workload and hardware</text>
+<text x="1018" y="341" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Task, length, RAM and CPU</text>
+<text x="1018" y="367" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Add token counts and live VRAM</text>
+<rect x="75" y="506" width="366" height="148" rx="12" fill="white" stroke="#c9d6e3" stroke-width="2"/>
+<rect x="90" y="520" width="116" height="25" rx="6" fill="#e3ecff" stroke="none" stroke-width="2"/>
+<text x="98" y="538" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#294a83">EXTEND</text>
+<text x="94" y="578" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#102b47">Inference adapter</text>
+<text x="94" y="608" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Load selected GGUF and respond</text>
+<text x="94" y="634" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Recheck memory before each try</text>
+<rect x="537" y="506" width="366" height="148" rx="12" fill="white" stroke="#c9d6e3" stroke-width="2"/>
+<rect x="552" y="520" width="116" height="25" rx="6" fill="#e3ecff" stroke="none" stroke-width="2"/>
+<text x="560" y="538" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#294a83">EXTEND</text>
+<text x="556" y="578" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#102b47">AQOS policy</text>
+<text x="556" y="608" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Heuristic and tree baselines</text>
+<text x="556" y="634" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Predict and score each variant</text>
+<rect x="999" y="506" width="366" height="148" rx="12" fill="white" stroke="#c9d6e3" stroke-width="2"/>
+<rect x="1014" y="520" width="116" height="25" rx="6" fill="#e3ecff" stroke="none" stroke-width="2"/>
+<text x="1022" y="538" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#294a83">EXTEND</text>
+<text x="1018" y="578" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#102b47">Bank and feasibility</text>
+<text x="1018" y="608" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">F16, Q8_0 and Q4_K_M</text>
+<text x="1018" y="634" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Filter by readiness and capacity</text>
+<rect x="75" y="773" width="366" height="148" rx="12" fill="white" stroke="#c9d6e3" stroke-width="2"/>
+<rect x="90" y="787" width="116" height="25" rx="6" fill="#e3ecff" stroke="none" stroke-width="2"/>
+<text x="98" y="805" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#294a83">EXTEND</text>
+<text x="94" y="845" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#102b47">Local observations</text>
+<text x="94" y="875" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Timing, errors and peak memory</text>
+<text x="94" y="901" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">No user prompt or answer in logs</text>
+<rect x="537" y="773" width="366" height="148" rx="12" fill="white" stroke="#c9d6e3" stroke-width="2"/>
+<rect x="552" y="787" width="116" height="25" rx="6" fill="#e3ecff" stroke="none" stroke-width="2"/>
+<text x="560" y="805" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#294a83">EXTEND</text>
+<text x="556" y="845" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#102b47">Offline experiments</text>
+<text x="556" y="875" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Reference answers and repeats</text>
+<text x="556" y="901" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Separate training and evaluation</text>
+<rect x="999" y="773" width="366" height="148" rx="12" fill="white" stroke="#c9d6e3" stroke-width="2"/>
+<rect x="1014" y="787" width="116" height="25" rx="6" fill="#e3ecff" stroke="none" stroke-width="2"/>
+<text x="1022" y="805" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#294a83">EXTEND</text>
+<text x="1018" y="845" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#102b47">Model promotion</text>
+<text x="1018" y="875" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Compare against baselines</text>
+<text x="1018" y="901" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Gate by quality, utility and failures</text>
+<path d="M441 313H534" fill="none" stroke="#475e76" stroke-width="2.5" marker-end="url(#arrow)" />
+<rect x="453.9" y="279" width="70.19999999999999" height="25" rx="5" fill="#f5f8fb" stroke="none" stroke-width="2"/>
+<text x="489" y="297" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="600" text-anchor="middle" fill="#263e5a">submit</text>
+<path d="M903 313H996" fill="none" stroke="#475e76" stroke-width="2.5" marker-end="url(#arrow)" />
+<rect x="911.55" y="279" width="78.89999999999999" height="25" rx="5" fill="#f5f8fb" stroke="none" stroke-width="2"/>
+<text x="951" y="297" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="600" text-anchor="middle" fill="#263e5a">inspect</text>
+<path d="M1182 387V503" fill="none" stroke="#475e76" stroke-width="2.5" marker-end="url(#arrow)" />
+<rect x="1138.2" y="426" width="87.6" height="25" rx="5" fill="#f5f8fb" stroke="none" stroke-width="2"/>
+<text x="1182" y="444" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="600" text-anchor="middle" fill="#263e5a">features</text>
+<path d="M999 580H906" fill="none" stroke="#475e76" stroke-width="2.5" marker-end="url(#arrow)" />
+<rect x="908.2" y="546" width="87.6" height="25" rx="5" fill="#f5f8fb" stroke="none" stroke-width="2"/>
+<text x="952" y="564" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="600" text-anchor="middle" fill="#263e5a">eligible</text>
+<path d="M537 580H444" fill="none" stroke="#475e76" stroke-width="2.5" marker-end="url(#arrow)" />
+<rect x="454.9" y="546" width="70.19999999999999" height="25" rx="5" fill="#f5f8fb" stroke="none" stroke-width="2"/>
+<text x="490" y="564" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="600" text-anchor="middle" fill="#263e5a">ranked</text>
+<path d="M258 654V770" fill="none" stroke="#475e76" stroke-width="2.5" marker-end="url(#arrow)" />
+<rect x="218.55" y="692" width="78.89999999999999" height="25" rx="5" fill="#f5f8fb" stroke="none" stroke-width="2"/>
+<text x="258" y="710" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="600" text-anchor="middle" fill="#263e5a">outcome</text>
+<path d="M441 847H534" fill="none" stroke="#475e76" stroke-width="2.5" marker-end="url(#arrow)" />
+<rect x="454.9" y="812" width="70.19999999999999" height="25" rx="5" fill="#f5f8fb" stroke="none" stroke-width="2"/>
+<text x="490" y="830" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="600" text-anchor="middle" fill="#263e5a">trials</text>
+<path d="M903 847H996" fill="none" stroke="#475e76" stroke-width="2.5" marker-end="url(#arrow)" />
+<rect x="907.2" y="812" width="87.6" height="25" rx="5" fill="#f5f8fb" stroke="none" stroke-width="2"/>
+<text x="951" y="830" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="600" text-anchor="middle" fill="#263e5a">validate</text>
+<path d="M1182 773V731H720V657" fill="none" stroke="#475e76" stroke-width="2.5" marker-end="url(#arrow)" stroke-dasharray="7 6"/>
+<rect x="859.35" y="713" width="183.29999999999998" height="25" rx="5" fill="#f5f8fb" stroke="none" stroke-width="2"/>
+<text x="951" y="731" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="600" text-anchor="middle" fill="#263e5a">approved model only</text>
+<text x="48" y="1024" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="600" text-anchor="start" fill="#415971">Prototype = source exists     /     Extend = partial implementation     /     Planned = target behavior</text>
+<text x="48" y="1052" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#455c72">Solid arrows show the primary flow. Dashed arrows show supporting inputs or feedback. No real-model performance is implied.</text>
+</svg>

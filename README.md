@@ -1,5 +1,7 @@
 # AQOS · Adaptive configuration selection for LLM inference
 
+[Architecture diagrams](diagrams/README.md) · [Design and acceptance criteria](DESIGN.md)
+
 [Track progress in SPEC.md](SPEC.md) · [Inspect the configuration bank](bank.json) · [Review benchmark prompts](workload.json)
 
 AQOS chooses a local model precision for each request. The CPU prototype uses one GGUF family, a 512 MiB system reserve and one generation at a time. It leaves all KV cache behavior to the inference runtime.

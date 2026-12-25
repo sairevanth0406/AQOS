@@ -1,0 +1,53 @@
+# AQOS design contract · 1.0
+
+[Architecture and diagrams](diagrams/README.md) · [Task tracker](SPEC.md)
+
+## Scope and success
+
+For a local request, choose **one feasible prebuilt weight variant before generation**. Optimize measured quality, latency, memory, switching cost and failure risk. Fall back only after a resource change or execution failure. The research question is whether this policy improves held-out utility over simpler choices on the same machine. A negative result is valid. No global optimality or novelty claim is assumed.
+
+Start with one workstation, Qwen2.5-0.5B-Instruct F16, Q8_0 and Q4_K_M GGUF, llama.cpp via Python, and one request at a time. Treat this family as a pilot until the observed quality and timing spread justify a larger study. Leave KV cache behavior entirely to the runtime. Exclude request-time quantization, hosted inference, speculative decoding, pruning and distillation.
+
+## Boundaries
+
+| Owner | Input → output | Invariant |
+|---|---|---|
+| FastAPI | Prompt, context, output limit, difficulty → response and trace | Preserve /status and /generate. Return 422 for invalid input, 429 when busy, 503 when exhausted. Bind to loopback. |
+| Registry | Pinned revision, artifact, digest, runtime → verified row | File presence alone cannot authorize inference. Changed identity invalidates calibration. |
+| Analyzer | Validated request → task, token counts, output cap and difficulty | Separate user hint from derived reasoning demand. No raw prompt in live logs. |
+| Resource probe | Machine → timestamp, available RAM, CPU load, optional VRAM and GPU load | Missing GPU telemetry is unknown. Do not schedule a GPU job without its budget. |
+| Filter | Row, context and snapshot → eligibility and reason | Apply hard limits before scoring. Repeat immediately before allocation. |
+| Policy | Eligible rows and features → ranked candidate IDs and predictions | Never relax hard limits. Use the heuristic without a compatible active fit. |
+| Executor | Row and request → result, measured identity, resource and timing observations | Bound attempts by candidate count. Never return output with mismatched identity. |
+| Evidence store | Attempts and benchmark records → versioned observations | Separate user traces from reviewed reference cases. Keep private data under local/. |
+| Offline trainer | Measured train groups → versioned model and manifest | No online self-training. Never promote from fixtures or final test data. |
+
+The initial backend uses a cold worker. A resident worker needs separate capacity accounting and transition benchmarks. Do not infer residency from the previous request. Preserve JSONL export when adding SQLite. A React/TypeScript dashboard can consume the same API after live inference passes. It must identify simulated data and show missing values explicitly.
+
+## Proposed optimizer
+
+Fit original per-candidate feature and scoring code with standard gradient-boosted estimators for quality, execution time, peak memory, incremental switching time and failure probability. Train resource and quality regressors on valid measurements. Train risk on all actual attempts. Distinguish infeasibility from execution errors. For an unobserved transition, fall back to the baseline or collect measurements. Never interpret missing cost as free.
+
+Use the following initial scoring convention. Freeze scale and weight choices on training and validation before opening the test set.
+
+- All losses are clipped to [0,1]. Quality is the reviewed task score. Risk is predicted failure probability.
+- Latency excludes incremental switching time. Normalize both by 30 seconds. Count loading only once. For cold workers use total worker time as latency and disable the separate switch term.
+- Memory loss is the maximum fraction of usable RAM or applicable VRAM consumed. Start with 512 MiB host reserve. Calibrate additional overhead against observed peaks.
+- Initial relative weights for quality, latency, memory, switching and risk are 1, 0.20, 0.10, 0.20 and 1. Multiply the memory weight by 1 plus current memory pressure (fraction of installed memory in use). Subtract all weighted losses from quality. Break ties by lower footprint then stable ID.
+- Keep evaluation utility fixed across policies. The initial primary endpoint is the existing C3 score (quality minus 0.20 times clipped total seconds / 30 minus 0.10 times clipped peak host MiB / 2048, failure or infeasible request = -1). Include all retries and routing in total seconds. Report GPU memory separately. Do not compare raw objective scores across machines.
+
+## Experimental protocol and acceptance
+
+1. Validate all three digests and run a deterministic smoke prompt through every variant. Require recorded identity, nonempty answer, measured peak memory, load time, time to first content and throughput. Test corrupt files, changed memory, timeouts, exhausted retries and worker cleanup.
+2. Run the 18-case starter set as a pilot only. Estimate runtime and variance before scaling. Target 700 reviewed cases across knowledge, math, code, reasoning, summary, translation and long context. Use deterministic numerical or reference checks, isolated coding tests, ROUGE-L and chrF where appropriate. Never execute generated code on the host.
+3. Partition by related prompt families before collection, stratifying tasks and difficulty. Target 60% train, 20% validation and 20% sealed test. Keep repetitions and pressure levels together. Balance output limits and vary difficulty within each task. Reserve an untouched test set for each study.
+4. Randomize candidate order with a recorded seed and run at least three repetitions under normal, reduced-budget and measured contention conditions. Label simulated caps separately. Record actual resources, failures and skips. Stop under unsafe pressure. Keep cold and resident results separate.
+5. Compare fixed F16, Q8, Q4, resource-only, prompt-only, combined heuristic, existing decision tree and proposed optimizer. Enforce identical safety constraints. Measure first-choice misses separately from final outcomes. Ablate hardware, user difficulty and switching cost.
+6. Report per-task quality, mean utility, p50/p95 end-to-end latency, first content time, throughput, peak RAM/VRAM, switch time, routing overhead, refusal and failure rates. Use paired bootstrap intervals over prompt groups. Report successes and failures with denominators.
+7. Require higher mean validation utility than the best baseline, no lower mean quality than the heuristic, no increased failure rate versus the heuristic and zero identity or capacity policy violations. Only an explicitly approved, compatible candidate may replace the active version. Keep rollback available. Freeze settings before final evaluation and report negative results.
+
+## Provenance and change control
+
+The original AQOS project design and the December 25 integration notes define the requirements. Prior work includes [PAQ](https://openreview.net/pdf?id=YWn5CbBSKj), [HW-Router](https://arxiv.org/abs/2608.14575) and [ACSeL](https://arxiv.org/abs/2611.07570). Use independently written project code, documented dependencies and attributed model artifacts. No external router source is incorporated.
+
+At each checkpoint update SPEC.md, affected diagrams and tests together. Record any changed interface, feature definition, scoring rule or data split as a design revision. Never silently compare incompatible experiment versions.
