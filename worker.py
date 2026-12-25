@@ -37,7 +37,15 @@ def main():
     answer = "".join(parts)
     count = len(model.tokenize(answer.encode(), add_bos=False))
     elapsed = time.perf_counter() - loaded
-    print(json.dumps(dict(answer=answer, tokens=count, load_s=loaded-checked,
+    metrics = {}
+    if sys.platform == "win32":
+        # A Windows venv launcher can be the PID observed by the parent.
+        import psutil
+        proc = psutil.Process()
+        times = proc.cpu_times()
+        metrics.update(worker_peak_bytes=proc.memory_info().peak_wset,
+                       worker_cpu_s=times.user + times.system)
+    print(json.dumps(dict(**metrics, answer=answer, tokens=count, load_s=loaded-checked,
                           verification_s=checked-start, executed_id=config["id"],
                           executed_digest=actual, executed_format=config["format"],
                           first_s=first-start if first else None,

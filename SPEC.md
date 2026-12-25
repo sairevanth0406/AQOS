@@ -16,7 +16,7 @@
 ## Implementation and evidence
 
 - [x] Separate model verification from native import and display download progress. Confirm the Windows pilot installed the CPU package but stopped at native import before downloading.
-- [ ] Resolve Windows Application Control error 4551 with an approved runtime. Recheck import, artifacts and API execution separately. No model inference has passed on this machine yet.
+- [x] Native Windows CPU inference passed on this host with Python 3.12.14 and llama-cpp-python 0.3.19. Error 4551 from the previous host did not reproduce.
 
 - [x] C5 — Capture reproducible hardware and runtime diagnostics with diagnostics.py. CPU is the initial execution target. The first probe found 16,068 MiB installed RAM and no usable NVIDIA telemetry.
 - [ ] Confirm optional GPU hardware, drivers and supported offload before enabling GPU scheduling.
@@ -24,8 +24,8 @@
 - [x] C6 validation — All three Qwen2.5-0.5B-Instruct files passed local GGUF header and pinned SHA-256 verification on 25 December 2026. F16 = 1,266,425,696 bytes, Q8_0 = 675,710,816 bytes, Q4_K_M = 491,400,032 bytes. Weights remain local.
 - [x] C7–C9 preparation — Require smoke approval, invalidate stale approvals, apply provisional RSS headroom, check the artifact digest in the worker and reject mismatched reports. Exercise timeout and identity failures with fixtures.
 - [x] Add one-command CPU pilot, per-stage status, deterministic API identity checks and optional offline benchmark replay. Launcher tests use fixtures.
-- [ ] Confirm a successful real pilot in local/pilots/RUN_ID/summary.json and review api.jsonl before benchmarking.
-- [ ] C7 — Smoke-test all three real variants. Record calibrated resource profiles.
+- [x] Windows CPU pilot local/pilots/1798195969644925600/summary.json passed. Reviewed api.jsonl, all three /generate requests returned 200 with matching selected and executed IDs. All 23 tests passed with AQOS_HTTP_TEST=1.
+- [x] C7 — Verified all three pinned variants and generated 4 for 2 + 2. Windows worker peak working sets were F16 1095 MiB, Q8 653 MiB and Q4 555 MiB. These short-prompt profiles are provisional. Discard memory and CPU measurements from run 1798195384909230400 because they captured the launcher. Rerun from PowerShell with local/pilot-env/Scripts/python.exe pilot.py.
 - [ ] C8 — Implement calibrated RAM and optional device-aware feasibility with fresh resource checks.
 - [ ] C9 — Verify selected and executed identities, failures, timeouts and bounded fallback.
 - [ ] C10 — Add tokenizer-based context measurement and richer workload features.
@@ -63,7 +63,7 @@ Scope follows AQOS Project Concept & System Design, sections 5–13. Choose a pr
 - [ ] Validate production-size variants on target hardware and run repeated full benchmarks with reviewed references.
 - [ ] Review held-out results before deploying a learned selector.
 - [x] Publish C1, C2 and C3 to sairevanth0406/AQOS on main and verify the commits.
-- [x] Install llama-cpp-python 0.3.19 in the pilot environment and provision matching weights. The separate native import check still fails with WinError 4551. C7 remains open.
+- [x] The original pilot host reported WinError 4551. See C7 for the successful run on the current Windows host.
 - [ ] Reconcile local Git history with GitHub when direct Git access is available. Browser uploads create separate commit IDs.
 
 ## Delivery

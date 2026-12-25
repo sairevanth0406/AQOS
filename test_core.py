@@ -37,9 +37,11 @@ class Routing(unittest.TestCase):
 
     def test_worker(self):
         script = self.path/"fake.py"
-        script.write_text('import json,sys; d=json.load(sys.stdin); c=d["config"]; print(json.dumps(dict(answer=d["text"], executed_id=c["id"],executed_format=c["format"],executed_digest=c["sha256"])))')
+        script.write_text('import json,sys; d=json.load(sys.stdin); c=d["config"]; print(json.dumps(dict(answer=d["text"],worker_peak_bytes=536870912,worker_cpu_s=0.1, executed_id=c["id"],executed_format=c["format"],executed_digest=c["sha256"])))')
         with patch("core.psutil.virtual_memory",return_value=type("Mem",(),{"available":2**30})):
             result = core.execute(self.rows[0],core.analyze("hello"),str(script))
+            self.assertGreaterEqual(result["peak_mb"], 512)
+            self.assertGreater(result["cpu_pct"], 0)
         self.assertEqual(result["answer"],"hello")
         self.assertGreater(result["elapsed_s"],0)
 

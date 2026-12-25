@@ -171,6 +171,8 @@ def execute(row, a, worker="worker.py", timeout=180):
     if not result["answer"].strip():
         raise RuntimeError("Empty generation")
     elapsed = time.perf_counter()-start
+    peak = max(peak, result.pop("worker_peak_bytes", 0))
+    cpu = max(cpu, result.pop("worker_cpu_s", 0))
     return dict(result, elapsed_s=elapsed, peak_mb=peak/2**20, cpu_pct=100*cpu/elapsed)
 
 def log(path, data):
