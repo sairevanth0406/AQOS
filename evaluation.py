@@ -103,7 +103,14 @@ def cases(path=Path("pilot_cases.json")):
     seen, groups, prompts = set(), {}, set()
     for c in data:
         key, group, split = c["id"],c["group_id"],c["split"]
-        fingerprint = (normalized(c["prompt"]),normalized(c["context"]))
+        history = c.get("history", [])
+        if (not isinstance(history,list) or len(history)%2 or any(
+                not isinstance(m,dict) or m.get("role") != ("user" if i%2==0 else "assistant")
+                or not isinstance(m.get("content"),str) or not m["content"].strip()
+                for i,m in enumerate(history))):
+            raise ValueError(f"Invalid dialogue: {key}")
+        fingerprint = (normalized(c["prompt"]),normalized(c["context"]),
+                       tuple(normalized(m["content"]) for m in history))
         refs = c["references"]
         if (not key or not group or key in seen or fingerprint in prompts
                 or split not in ("train","validation","test")

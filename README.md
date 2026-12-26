@@ -10,6 +10,8 @@ The [30-case study workload](pilot_cases.json) is independent of the legacy 18-c
 
 AQOS registers multiple GGUF model families and variants. The Windows CPU pilot covers Qwen2.5-0.5B-Instruct and optional SmolLM2-360M-Instruct, with a 512 MiB system reserve and one generation at a time. It leaves all KV cache behavior to the inference runtime.
 
+The [C12.3 candidate dataset](candidate_cases.json) adds a separate 168-prompt draft for independent review. [Study instructions](STUDY.md) cover the opt-in candidate preflight, conversation history and the 28 reserved cases. The original 30-case pilot remains the default.
+
 ## Run from the repository root
 
 ### Start the local application on Windows

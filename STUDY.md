@@ -43,6 +43,27 @@ No policy is activated. Preserve inputs.json, attempts.jsonl, trials.jsonl, summ
 
 This covers 270 slots. It cannot establish GPU or cross-family performance.
 
+## C12.3 candidate review
+
+The 30-case pilot is still the default. Use the following commands from the project root for the opt-in [candidate workload](candidate_cases.json). The first command checks eligibility only. The second runs four real development trials.
+
+~~~powershell
+$python = ".\local\pilot-env\Scripts\python.exe"
+& $python study.py --dataset candidate --devices both --plan
+& $python study.py --dataset candidate --devices both --variants q8 --cases c123-math-01-b c123-context-01-b --repeats 1
+~~~
+
+The draft has 12 two-case groups per task. The two members share a topic, source, operation or lookup target. Dialogue cases include a scripted user turn and acknowledgment. A follow-up can require an earlier turn. Lookup pairs vary passage length and distribute the target across early, middle and late positions. Repeated structure makes these probes useful for controlled comparisons but limits claims about unfamiliar tasks. Difficulty 0 asks the router to infer difficulty.
+
+Only 112 training and 28 validation cases enter the study. The loader filters the 28 reserved cases before case selection, planning, manifest serialization and inference. Even an explicit --cases filter cannot select them. Three repetitions across ten configurations give 4,200 development slots. Keep the original pilot and draft runs separate using dataset, case_hash and schema in inputs.json. Resample by group_id rather than treating paired prompts or repetitions as independent observations.
+
+### Independent review before freeze
+
+1. Assign a reviewer other than the author. For each group record group ID, draft hash, reviewer, date, decision, rationale and any corrected references in the review record.
+2. Solve both cases without looking at the keys. Check sign, capitalization, output literals, translations, summary fidelity, dialogue dependence and evidence location. Do not execute generated programs.
+3. Check near-duplicate templates across splits, including overlap with the original pilot. Move related cases together or replace them. Recheck group balance and verify sufficient context and output budgets.
+4. Resolve disagreements before measuring performance. Keep sealed prompts and keys separate from development. The visible reserved cases are provisional. Replace items seen during tuning. Freeze the approved case hashes, split assignments, scorer and budget version and run the independent set only after policy selection.
+
 ## C12.1 and C12.2 diagnostics
 
 For the targeted eight-slot check, run the following in the CPU orchestration environment.
@@ -68,7 +89,7 @@ strict_quality retains the task-specific v1 rule. quality also accepts a narrow 
 
 ## Measurement contract
 
-- Schema aqos-pilot-2 fixes 30 distinct cases, 23 training and 7 validation, across seven tasks. Cases and candidate order are shuffled with seed 42. One slot is one prompt, repetition, variant and requested device. The paired five-variant run has 900 slots. Infeasible slots are skips. The runner never counts a CPU retry as CUDA.
+- The default aqos-pilot-2 workload has 30 distinct cases, 23 training and 7 validation, across seven tasks. Cases and candidate order are shuffled with seed 42. One slot is one prompt, repetition, variant and requested device. The paired five-variant run has 900 slots. Infeasible slots are skips. The runner never counts a CPU retry as CUDA.
 - Each group stores a common decision snapshot, task hints, context and workload signals. Each attempt gets a fresh admission check. A successful measurement requires matching device, runtime version, file digest, model and variant, plus positive first content time, peak RAM, throughput and content tokens. CUDA also requires positive offload in native logs.
 - Total worker latency includes subprocess creation, file verification, loading, generation and measurement. First content time begins before worker verification. Output throughput uses retokenized content. Windows peak working set comes from inside the actual worker. Other platforms use sampled RSS. All memory values use MiB.
 - CUDA runs sample NVML before startup and during execution roughly every 25 ms plus query overhead. Record sample count, largest gap and read errors. Device peak includes other processes. Delta from the initial sample can be affected by other workloads. Only worker_vram_peak_mb refers to the worker PID. Where the driver hides this value it remains null. Device estimates remain admission inputs only.

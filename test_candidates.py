@@ -1,0 +1,69 @@
+"""Dataset checks do not invoke any model or execute prompt text."""
+from collections import Counter
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+import evaluation
+import study
+
+
+class CandidateTests(unittest.TestCase):
+    def setUp(self):
+        self.path = Path("candidate_cases.json")
+        self.rows = json.loads(self.path.read_text(encoding="utf8"))
+        self.dev = evaluation.cases(self.path)
+
+    def test_groups_and_split_isolation(self):
+        self.assertEqual(len(self.rows),168)
+        self.assertEqual(len(self.dev),140)
+        self.assertEqual(Counter(r["split"] for r in self.rows),
+                         {"train":112,"validation":28,"test":28})
+        groups = Counter(r["group_id"] for r in self.rows)
+        self.assertEqual(len(groups),84)
+        self.assertEqual(set(groups.values()),{2})
+        for task in evaluation.METRICS:
+            self.assertEqual(Counter(r["split"] for r in self.rows if r["task"]==task),
+                             {"train":16,"validation":4,"test":4})
+        reserved = {r["group_id"] for r in self.rows if r["split"]=="test"}
+        self.assertFalse(reserved.intersection(r["group_id"] for r in self.dev))
+        self.assertFalse({r["id"] for r in self.rows}.intersection(r["id"] for r in evaluation.cases()))
+
+    def test_dialogue_and_context(self):
+        analyses = [study.analyze_case(r) for r in self.dev]
+        self.assertTrue(all(a["required"]<=4096 for a in analyses))
+        self.assertEqual(sum(a["signals"]["history_turns"]==2 for a in analyses),30)
+        self.assertEqual(sum(a["context_bytes"]>=2000 for a in analyses),10)
+        self.assertEqual(sum(bool(r["history"]) for r in self.rows),36)
+        for r in self.rows:
+            if r["task"]=="context":
+                target = r["prompt"].split("for ")[1].split(".")[0]
+                matches = [s for s in r["context"].splitlines() if s.startswith(target+" |")]
+                self.assertEqual(len(matches),1)
+                self.assertEqual(matches[0].split("tag ")[1].split()[0],r["references"][0])
+
+    def test_review_keys(self):
+        # Literal expected outputs, independent of any execution of benchmark code.
+        for task,expected in [
+            ("math","72 224 -47 61 112 351 24 18 28 42 90 204 9 -3 21 39 197 586 52 110 7 11 75 56"),
+            ("code","nri ing -5 3 3 3 20 18 CAT aPPLE a-b-c ksed 2 1 14 20 3 4 9 3 18 9 2 2")]:
+            self.assertEqual([r["references"][0] for r in self.rows if r["task"]==task],expected.split())
+        for row in self.rows:
+            for answer in row["references"]:
+                self.assertAlmostEqual(evaluation.score(row,answer),1.)
+
+    def test_malformed_dialogue_and_duplicates(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"candidate.json"
+            for history in ([{"role":"user","content":"hello"}],
+                            [{"role":"system","content":"hello"}]*2, None):
+                self.rows[0]["history"]=history
+                path.write_text(json.dumps(self.rows))
+                with self.assertRaisesRegex(ValueError,"Invalid dialogue"):
+                    evaluation.cases(path)
+            self.rows[0]["history"]=[]
+            self.rows.append(dict(self.rows[0],id="copy"))
+            path.write_text(json.dumps(self.rows))
+            with self.assertRaises(ValueError):
+                evaluation.cases(path)

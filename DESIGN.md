@@ -1,6 +1,10 @@
-# AQOS design contract · 1.9
+# AQOS design contract · 1.10
 
 [Architecture and diagrams](diagrams/README.md) · [Task tracker](SPEC.md)
+
+## Revision 1.10 — Candidate workload
+
+Keep the C12.3 draft separate from the default pilot. The study schema stays at aqos-pilot-2 because scoring and limits are unchanged. The manifest records the source dataset and SHA-256 hash. The experimental unit for splitting and uncertainty is the topic or operation group. Each group has two related prompts. Include dialogue history in both preflight and execution. Exclude reserved groups before selecting a diagnostic subset. Independent review and sealing remain open.
 
 ## Paired study contract
 

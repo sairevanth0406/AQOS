@@ -1,10 +1,11 @@
 # Offline evaluation and deployment gate
 
-Option A freezes all base weights. The 30-case pilot reserves seven cases for validation and excludes any test groups. Final evaluation and deployment below are target behavior.
+Option A freezes all base weights. The default 30-case pilot reserves seven cases for validation. The candidate draft has 112 training and 28 validation prompts. Its 28 reserved prompts are excluded from runs and await review. Final evaluation and deployment below are target behavior.
 
 ```mermaid
 flowchart TD
-    A[Reviewed reference cases] --> B[Group and freeze splits]
+    A[Draft prompt pairs and references] --> R1[Independent review]
+    R1 --> B[Freeze related groups together]
     B --> C[Training groups]
     B --> D[Validation groups]
     B --> E[Sealed test groups]

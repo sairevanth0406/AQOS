@@ -91,13 +91,18 @@ def attempt(candidate,analysis,case,hw,profiles,monitor,execute):
     return result
 
 
+def analyze_case(case):
+    return core.analyze(case["prompt"],case["context"],case["limit"],case["difficulty"],
+                        history=case.get("history", []))
+
+
 def collect(rows,cases,repeats,folder,profiles,monitor,probe=core.hardware,
             execute=core.execute,seed=42):
     rng = random.Random(seed)
     workload = [(c,i) for c in cases if c["split"]!="test" for i in range(repeats)]
     rng.shuffle(workload)
     for index,(case,i) in enumerate(workload,1):
-        a = core.analyze(**{k:case[k] for k in ("prompt","context","difficulty","limit")})
+        a = analyze_case(case)
         hw = probe()
         eligible = [r for r in rows if not reason(r,a,hw,profiles)]
         # Match the existing heuristic's device preference within a variant.
@@ -154,12 +159,14 @@ def main():
     parser.add_argument("--plan",action="store_true",help="Preflight only, without launching workers")
     parser.add_argument("--smoke",action="store_true",help="One training prompt per candidate")
     parser.add_argument("--cases",nargs="+",help="Diagnostic subset of unsealed case IDs")
+    parser.add_argument("--dataset",choices=("pilot","candidate"),default="pilot")
     args = parser.parse_args()
     if args.repeats < 1:
         parser.error("Repeats must be positive")
     targets = ["cpu","cuda"] if args.devices=="both" else [args.devices]
     profiles = devices.profiles()
-    cases = evaluation.cases()
+    case_path = Path("candidate_cases.json" if args.dataset=="candidate" else "pilot_cases.json")
+    cases = evaluation.cases(case_path)
     if args.cases:
         cases = [c for c in cases if c["id"] in args.cases]
         if args.smoke or len(cases)!=len(args.cases):
@@ -183,7 +190,7 @@ def main():
             monitor.sample()
             if not monitor.samples:
                 blockers.append("Cannot measure GPU memory")
-        longest = max((core.analyze(c["prompt"],c["context"],c["limit"]) for c in cases),
+        longest = max((analyze_case(c) for c in cases),
                       key=lambda a:a["required"])
         for r in rows:
             problem = reason(r,longest,hw,profiles)
@@ -199,7 +206,7 @@ def main():
         print(folder,flush=True)
         manifest = dict(schema=SCHEMA,rows=rows,cases=cases,seed=42,profiles=profiles,
                         repeats=args.repeats,planned=count,hardware=hw,
-                        case_hash=hashlib.sha256(Path("pilot_cases.json").read_bytes()).hexdigest())
+                        dataset=args.dataset, case_hash=hashlib.sha256(case_path.read_bytes()).hexdigest())
         (folder/"inputs.json").write_text(json.dumps(manifest,indent=2),encoding="utf8")
         collect(rows,cases,args.repeats,folder,profiles,monitor)
     groups = [json.loads(line) for line in (folder/"trials.jsonl").read_text().splitlines()]
