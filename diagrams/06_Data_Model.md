@@ -42,6 +42,13 @@ erDiagram
         string snapshot_id FK
         string trial_id FK "optional"
         string outcome
+        string requested_device
+        string executed_device
+        int content_tokens
+        float worker_vram_peak_mb "nullable"
+        float gpu_peak_used_mb "device wide"
+        float gpu_delta_mb "change from baseline"
+        int vram_samples
         float elapsed_s
         float peak_mb
     }
@@ -64,6 +71,8 @@ erDiagram
     TRIAL {
         string trial_id PK
         string case_id FK
+        string metric
+        int repeat
         string run_id FK
         float quality
     }

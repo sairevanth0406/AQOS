@@ -54,10 +54,15 @@ Verification for revision 1.7 covered 49 automated tests, browser selection tota
 
 ### Research and delivery
 
+Revision 1.8 verification on 26 December 2026: 58 tests passed, two HTTP tests skipped. The 900-slot fixture covered 69 training groups and 21 validation groups across repeats. No real inference or CUDA measurement is claimed for this run. The local laptop has the three Qwen files only. Keep the paired run on the prepared NVIDIA laptop.
+
 - [x] C10 — Add pre-decision workload signals and measure message content with the loaded tokenizer. Fixture coverage only on this host.
 - [ ] Compare actual token counts across both model families. Chat wrapper overhead remains outside these counts.
 - [x] C11 pilot — Add 30 reference cases across seven tasks, 23 training and seven validation. Validate references, split isolation, numeric signs, exact code output, ROUGE-L and character overlap.
 - [ ] C11 final — Independently review references, expand groups and freeze an untouched final test set. This pilot alone cannot support a generalization claim.
+- [x] C12 engineering: [Paired study](STUDY.md) with fixed CPU/CUDA attempts, identity and offload checks, separate skips, sampled device VRAM and optional process VRAM. Tested 900 simulated slots only.
+- [x] C13 engineering: Encode family, size, format, device, resource snapshot and workload signals for offline predictor evaluation. Preserve the legacy CPU input contract.
+- [ ] Run the 10-slot smoke check on the prepared NVIDIA host, then collect the 900-slot pilot and review missing measurements. This Intel host still reports WinError 4551.
 - [ ] C12 — Collect repeated real observations including controlled resource pressure and switching.
 - [ ] C13 — Train and validate performance predictors using model family, size, precision and workload features.
 - [ ] C14 — Optimize across feasible model, size, precision and supported device combinations. Preserve baseline fallback and rollback.
@@ -92,6 +97,7 @@ Scope follows AQOS Project Concept & System Design, sections 5–13. Choose a fe
 - [ ] Review held-out results before deploying a learned selector.
 - [x] Publish C1, C2 and C3 to sairevanth0406/AQOS on main and verify the commits.
 - [x] The original pilot host reported WinError 4551. See C7 for the successful run on the current Windows host.
+- [x] Synchronize local tracked source from verified GitHub cd06577 without replacing local environments or weights.
 - [ ] Reconcile local Git history with GitHub when direct Git access is available. Browser uploads create separate commit IDs.
 
 ## Delivery

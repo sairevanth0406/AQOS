@@ -1,6 +1,6 @@
 # Local deployment
 
-One loopback API process serializes setup and inference. Chat can use a separate CUDA worker. CPU experiments remain independent. Keep the experiment runner separate from live traffic during measurement.
+One loopback API process serializes setup and inference. Chat can retry on CPU. The paired study pins its requested device and forbids substitution. Stop live traffic during measurement.
 
 ```mermaid
 flowchart TB
@@ -22,6 +22,13 @@ flowchart TB
         W -. Optional .-> G[GPU and VRAM]
         A --> L[(Private local observations)]
         E[Offline experiment runner] --> W
+        Y[Paired study runner] -->|Fixed CPU| W
+        Y -->|Fixed CUDA| Z[CUDA worker]
+        M --> Z
+        Z --> G
+        G --> N[NVML sampler]
+        N --> T
+        Y --> T
         E --> T[(Trials and candidate models)]
         T --> V[Validation gate]
         V --> R

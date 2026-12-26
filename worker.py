@@ -1,7 +1,8 @@
-"""One CPU inference per process for deterministic unloading."""
+"""One CPU or CUDA inference per process for deterministic unloading."""
 import json
 import hashlib
 import sys
+import os
 import time
 from artifacts import checksum
 from pathlib import Path
@@ -59,7 +60,8 @@ def main():
     count = len(model.tokenize(answer.encode(), add_bos=False))
     info.update(measure(model, messages))
     info["measurement_s"] = time.perf_counter() - measured
-    metrics = dict(info, device="cuda" if gpu else "cpu", runtime_version=__version__)
+    metrics = dict(info, device="cuda" if gpu else "cpu", runtime_version=__version__,
+                   worker_pid=os.getpid())
     if sys.platform == "win32":
         # A Windows venv launcher can be the PID observed by the parent.
         import psutil

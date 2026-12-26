@@ -12,15 +12,36 @@ from statistics import mean
 
 import core
 import experiment
+from workload_features import SIGNALS
 
 TARGETS = ("quality", "elapsed_s", "peak_mb", "failure")
 FEATURES = (*core.TASKS, "approx_tokens", "context_bytes", "limit",
             "difficulty", "available_mb", "cpu_pct", "total_mb", "bits", "ram_mb")
 
 
-def vector(group, row):
-    x = [*group["x"], group["hardware"]["total_mb"], row["bits"], row["ram_mb"]]
-    if len(x) != len(FEATURES) or not all(math.isfinite(v) for v in x):
+def feature_names(row):
+    if "target" not in row:
+        return FEATURES
+    return (*FEATURES,*SIGNALS,"parameters_b","cuda","gpu_known","gpu_total_mb",
+            "gpu_free_mb","gpu_pct","estimated_vram_mb",
+            *("family="+v for v in row["family_vocab"]),
+            *("format="+v for v in row["format_vocab"]))
+
+
+def vector(group, row, launch=None):
+    hw = launch or group["hardware"]
+    x = [*group["x"], hw["total_mb"], row["bits"], row["ram_mb"]]
+    if "target" in row:
+        if launch:
+            x[len(core.TASKS)+4:len(core.TASKS)+6] = [core.budget(hw,group["cap"]),hw["cpu_pct"]]
+        gpu = (hw.get("gpu") or [{}])[0]
+        x.extend(group["signals"][key] for key in SIGNALS)
+        x.extend([row["parameters_b"],int(row["target"]=="cuda"),int(bool(gpu)),
+                  gpu.get("total_mb",0),gpu.get("free_mb",0),gpu.get("utilization_pct",0),
+                  row["estimated_vram_mb"]])
+        x.extend(int(row["family"]==v) for v in row["family_vocab"])
+        x.extend(int(row["format"]==v) for v in row["format_vocab"])
+    if len(x) != len(feature_names(row)) or not all(math.isfinite(v) for v in x):
         raise ValueError("Invalid feature vector")
     return x
 
@@ -38,7 +59,7 @@ def observations(groups, rows):
                         or not 0 <= values["quality"] <= 1
                         or min(values["peak_mb"], values["elapsed_s"]) <= 0):
                     raise ValueError("Invalid benchmark measurement")
-            yield key, vector(group, registry[key]), values
+            yield key, vector(group, registry[key],trial.get("launch")), values
 
 
 def fit(training, rows):
@@ -118,7 +139,7 @@ def evaluate(groups, rows):
         results.append(group["trials"].get(key, dict(score=-1, quality=0, error="infeasible")))
     report["optimizer"] = experiment.metrics(results)
     return dict(mode="offline cold replay", bank=core.signature(rows),
-                feature_names=FEATURES, training_groups=len(training),
+                feature_names=feature_names(rows[0]), training_groups=len(training),
                 validation_groups=len(validation), policies=report,
                 constant_targets=[k for k,v in models.items() if isinstance(v,float)],
                 validation_mae={k:mean(v) for k,v in errors.items()},
@@ -132,6 +153,12 @@ def main():
     rows = json.loads((args.run/"inputs.json").read_text(encoding="utf8"))["rows"]
     groups = [json.loads(line) for line in (args.run/"trials.jsonl").read_text(
         encoding="utf8").splitlines()]
+    if any("target" in row for row in rows):
+        config = json.loads((args.run/"inputs.json").read_text(encoding="utf8"))
+        expected = {(c["id"],i) for c in config["cases"] for i in range(config["repeats"])}
+        if (len(groups)!=len(expected) or {(g["id"],g["repeat"]) for g in groups}!=expected
+                or any(set(g["trials"])!={r["id"] for r in rows} for g in groups)):
+            parser.error("Incomplete or duplicated paired study")
     report = evaluate(groups, rows)
     out = args.run/"predictor_report.json"
     out.write_text(json.dumps(report, indent=2, allow_nan=False),encoding="utf8")

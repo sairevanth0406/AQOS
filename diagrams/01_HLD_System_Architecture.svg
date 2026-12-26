@@ -56,8 +56,8 @@
 <rect x="552" y="787" width="116" height="25" rx="6" fill="#e3ecff" stroke="none" stroke-width="2"/>
 <text x="560" y="805" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#294a83">EXTEND</text>
 <text x="556" y="845" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#102b47">Offline experiments</text>
-<text x="556" y="875" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Reference answers and repeats</text>
-<text x="556" y="901" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Separate training and evaluation</text>
+<text x="556" y="875" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Paired CPU and CUDA trials</text>
+<text x="556" y="901" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Track skips and measured VRAM</text>
 <rect x="999" y="773" width="366" height="148" rx="12" fill="white" stroke="#c9d6e3" stroke-width="2"/>
 <rect x="1014" y="787" width="116" height="25" rx="6" fill="#e3ecff" stroke="none" stroke-width="2"/>
 <text x="1022" y="805" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#294a83">EXTEND</text>

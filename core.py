@@ -179,7 +179,7 @@ def stop_worker(child):
         raise WorkerFailure("Worker cleanup failed")
 
 
-def execute(row, a, worker="worker.py", timeout=180, *, gpu_python=None):
+def execute(row, a, worker="worker.py", timeout=180, *, gpu_python=None, sample=None):
     start = time.perf_counter()
     peak = 0
     cpu = 0
@@ -194,6 +194,8 @@ def execute(row, a, worker="worker.py", timeout=180, *, gpu_python=None):
             try:
                 proc = psutil.Process(child.pid)
                 while child.poll() is None:
+                    if sample is not None:
+                        sample()
                     if time.perf_counter()-start >= timeout:
                         raise WorkerFailure("Timeout")
                     if psutil.virtual_memory().available < 256*2**20:

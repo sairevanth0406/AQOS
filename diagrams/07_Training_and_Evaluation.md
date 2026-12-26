@@ -9,8 +9,12 @@ flowchart TD
     B --> D[Validation groups]
     B --> E[Sealed test groups]
     Q[Frozen Qwen and SmolLM2 variants] --> F[Measure feasible variants]
-    C --> F
-    F --> Y[Score with task references]
+    C --> B1[Seeded prompt and device order]
+    B1 --> B2{Eligible at both checks?}
+    B2 -->|Yes| F
+    B2 -->|No| B3[Record skip and exclude from fit]
+    F --> B4[Check identity and collect RAM and VRAM]
+    B4 --> Y[Score with task references]
     Y --> S[Successful executions]
     S --> P[Fit quality, latency and RAM estimators]
     F --> R[Fit failure risk on attempted executions]

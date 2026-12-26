@@ -1,6 +1,10 @@
-# AQOS design contract · 1.7
+# AQOS design contract · 1.8
 
 [Architecture and diagrams](diagrams/README.md) · [Task tracker](SPEC.md)
+
+## Paired study contract
+
+[Schema and acceptance checks](STUDY.md) for revision 1.8. Run fixed device trials without fallback, independently of chat. Preserve the original CPU experiment. The paired replay shares no live weights or policies with chat. Only pre-decision features may enter the predictor.
 
 ## Revision 1.7 — Hardware-aware setup and chat
 
