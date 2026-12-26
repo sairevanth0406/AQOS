@@ -56,7 +56,8 @@ Verification for revision 1.7 covered 49 automated tests, browser selection tota
 
 - [x] C10 — Add pre-decision workload signals and measure message content with the loaded tokenizer. Fixture coverage only on this host.
 - [ ] Compare actual token counts across both model families. Chat wrapper overhead remains outside these counts.
-- [ ] C11 — Review task references and metrics. Freeze grouped train, validation and test partitions.
+- [x] C11 pilot — Add 30 reference cases across seven tasks, 23 training and seven validation. Validate references, split isolation, numeric signs, exact code output, ROUGE-L and character overlap.
+- [ ] C11 final — Independently review references, expand groups and freeze an untouched final test set. This pilot alone cannot support a generalization claim.
 - [ ] C12 — Collect repeated real observations including controlled resource pressure and switching.
 - [ ] C13 — Train and validate performance predictors using model family, size, precision and workload features.
 - [ ] C14 — Optimize across feasible model, size, precision and supported device combinations. Preserve baseline fallback and rollback.

@@ -1,6 +1,6 @@
 # Offline evaluation and deployment gate
 
-Option A keeps Qwen frozen. AQOS fits its own models on benchmark observations. The pilot implements offline validation replay. Final evaluation and deployment below are target behavior.
+Option A freezes all base weights. The 30-case pilot reserves seven cases for validation and excludes any test groups. Final evaluation and deployment below are target behavior.
 
 ```mermaid
 flowchart TD
@@ -8,9 +8,10 @@ flowchart TD
     B --> C[Training groups]
     B --> D[Validation groups]
     B --> E[Sealed test groups]
-    Q[Frozen Qwen GGUF variants] --> F[Measure feasible variants]
+    Q[Frozen Qwen and SmolLM2 variants] --> F[Measure feasible variants]
     C --> F
-    F --> S[Successful executions]
+    F --> Y[Score with task references]
+    Y --> S[Successful executions]
     S --> P[Fit quality, latency and RAM estimators]
     F --> R[Fit failure risk on attempted executions]
     F --> T[Fit decision tree baseline]

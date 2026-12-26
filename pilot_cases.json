@@ -1,0 +1,397 @@
+[
+  {
+    "id": "knowledge-1",
+    "group_id": "knowledge-1",
+    "split": "train",
+    "task": "knowledge",
+    "prompt": "Which planet is known as the Red Planet? Return only the answer.",
+    "context": "",
+    "limit": 12,
+    "difficulty": 0,
+    "references": [
+      "Mars"
+    ]
+  },
+  {
+    "id": "knowledge-2",
+    "group_id": "knowledge-2",
+    "split": "train",
+    "task": "knowledge",
+    "prompt": "What is the chemical symbol for gold? Return only the answer.",
+    "context": "",
+    "limit": 16,
+    "difficulty": 1,
+    "references": [
+      "Au"
+    ]
+  },
+  {
+    "id": "knowledge-3",
+    "group_id": "knowledge-3",
+    "split": "train",
+    "task": "knowledge",
+    "prompt": "Which ocean is the largest on Earth? Return only the answer.",
+    "context": "",
+    "limit": 24,
+    "difficulty": 2,
+    "references": [
+      "Pacific",
+      "Pacific Ocean"
+    ]
+  },
+  {
+    "id": "knowledge-4",
+    "group_id": "knowledge-4",
+    "split": "train",
+    "task": "knowledge",
+    "prompt": "What is the capital of Kenya? Return only the answer.",
+    "context": "",
+    "limit": 12,
+    "difficulty": 3,
+    "references": [
+      "Nairobi"
+    ]
+  },
+  {
+    "id": "knowledge-5",
+    "group_id": "knowledge-5",
+    "split": "validation",
+    "task": "knowledge",
+    "prompt": "What is the largest living land animal? Return only the answer.",
+    "context": "",
+    "limit": 16,
+    "difficulty": 0,
+    "references": [
+      "African elephant",
+      "African bush elephant",
+      "African savanna elephant"
+    ]
+  },
+  {
+    "id": "math-1",
+    "group_id": "math-1",
+    "split": "train",
+    "task": "math",
+    "prompt": "Calculate 341 minus 587. Return only the number.",
+    "context": "",
+    "limit": 16,
+    "difficulty": 1,
+    "references": [
+      "-246"
+    ]
+  },
+  {
+    "id": "math-2",
+    "group_id": "math-2",
+    "split": "train",
+    "task": "math",
+    "prompt": "Calculate 17 times 23. Return only the number.",
+    "context": "",
+    "limit": 24,
+    "difficulty": 2,
+    "references": [
+      "391"
+    ]
+  },
+  {
+    "id": "math-3",
+    "group_id": "math-3",
+    "split": "train",
+    "task": "math",
+    "prompt": "Calculate 15 percent of 240. Return only the number.",
+    "context": "",
+    "limit": 12,
+    "difficulty": 3,
+    "references": [
+      "36"
+    ]
+  },
+  {
+    "id": "math-4",
+    "group_id": "math-4",
+    "split": "train",
+    "task": "math",
+    "prompt": "Solve 3x + 7 = 31 for x. Return only the number.",
+    "context": "",
+    "limit": 16,
+    "difficulty": 0,
+    "references": [
+      "8"
+    ]
+  },
+  {
+    "id": "math-5",
+    "group_id": "math-5",
+    "split": "validation",
+    "task": "math",
+    "prompt": "Calculate the average of 13, 25 and 46. Return only the number.",
+    "context": "",
+    "limit": 24,
+    "difficulty": 1,
+    "references": [
+      "28"
+    ]
+  },
+  {
+    "id": "code-1",
+    "group_id": "code-1",
+    "split": "train",
+    "task": "code",
+    "prompt": "Python output of print('abcde'[1:4])? Return only the answer.",
+    "context": "",
+    "limit": 24,
+    "difficulty": 2,
+    "references": [
+      "bcd"
+    ]
+  },
+  {
+    "id": "code-2",
+    "group_id": "code-2",
+    "split": "train",
+    "task": "code",
+    "prompt": "Python output of print(17 // 3)? Return only the answer.",
+    "context": "",
+    "limit": 12,
+    "difficulty": 3,
+    "references": [
+      "5"
+    ]
+  },
+  {
+    "id": "code-3",
+    "group_id": "code-3",
+    "split": "train",
+    "task": "code",
+    "prompt": "Python output of print(len(set([4,4,5])))? Return only the answer.",
+    "context": "",
+    "limit": 16,
+    "difficulty": 0,
+    "references": [
+      "2"
+    ]
+  },
+  {
+    "id": "code-4",
+    "group_id": "code-4",
+    "split": "validation",
+    "task": "code",
+    "prompt": "Python output of print(sum(i*i for i in range(4)))? Return only the answer.",
+    "context": "",
+    "limit": 24,
+    "difficulty": 1,
+    "references": [
+      "14"
+    ]
+  },
+  {
+    "id": "reasoning-1",
+    "group_id": "reasoning-1",
+    "split": "train",
+    "task": "reasoning",
+    "prompt": "If Ada is older than Ravi and Ravi is older than Lee, who is youngest? Return only the answer.",
+    "context": "",
+    "limit": 12,
+    "difficulty": 3,
+    "references": [
+      "Lee"
+    ]
+  },
+  {
+    "id": "reasoning-2",
+    "group_id": "reasoning-2",
+    "split": "train",
+    "task": "reasoning",
+    "prompt": "If every red bead is round and this bead is red, is it round? Answer yes or no. Return only the answer.",
+    "context": "",
+    "limit": 16,
+    "difficulty": 0,
+    "references": [
+      "yes"
+    ]
+  },
+  {
+    "id": "reasoning-3",
+    "group_id": "reasoning-3",
+    "split": "train",
+    "task": "reasoning",
+    "prompt": "If today is Monday, what day will it be 17 days later? Return only the answer.",
+    "context": "",
+    "limit": 24,
+    "difficulty": 1,
+    "references": [
+      "Thursday"
+    ]
+  },
+  {
+    "id": "reasoning-4",
+    "group_id": "reasoning-4",
+    "split": "validation",
+    "task": "reasoning",
+    "prompt": "If all owls are birds and some birds swim, must some owls swim? Answer yes or no. Return only the answer.",
+    "context": "",
+    "limit": 12,
+    "difficulty": 2,
+    "references": [
+      "no"
+    ]
+  },
+  {
+    "id": "translation-1",
+    "group_id": "translation-1",
+    "split": "train",
+    "task": "translation",
+    "prompt": "Translate 'good morning' into Spanish. Return only the answer.",
+    "context": "",
+    "limit": 16,
+    "difficulty": 0,
+    "references": [
+      "Buenos días"
+    ]
+  },
+  {
+    "id": "translation-2",
+    "group_id": "translation-2",
+    "split": "train",
+    "task": "translation",
+    "prompt": "Translate 'thank you' into German. Return only the answer.",
+    "context": "",
+    "limit": 24,
+    "difficulty": 1,
+    "references": [
+      "Danke",
+      "Vielen Dank"
+    ]
+  },
+  {
+    "id": "translation-3",
+    "group_id": "translation-3",
+    "split": "train",
+    "task": "translation",
+    "prompt": "Translate 'the blue car' into French. Return only the answer.",
+    "context": "",
+    "limit": 12,
+    "difficulty": 2,
+    "references": [
+      "La voiture bleue"
+    ]
+  },
+  {
+    "id": "translation-4",
+    "group_id": "translation-4",
+    "split": "validation",
+    "task": "translation",
+    "prompt": "Translate 'good night' into Italian. Return only the answer.",
+    "context": "",
+    "limit": 16,
+    "difficulty": 3,
+    "references": [
+      "Buona notte",
+      "Buonanotte"
+    ]
+  },
+  {
+    "id": "summary-1",
+    "group_id": "summary-1",
+    "split": "train",
+    "task": "summary",
+    "prompt": "Summarize in at most eight words. A broken pump caused the lab to close on Friday. Repairs start on Saturday.",
+    "context": "",
+    "limit": 32,
+    "difficulty": 1,
+    "references": [
+      "Broken pump closed the lab on Friday"
+    ]
+  },
+  {
+    "id": "summary-2",
+    "group_id": "summary-2",
+    "split": "train",
+    "task": "summary",
+    "prompt": "Summarize in at most eight words. Heavy rain delayed trains. The trains restarted after two hours.",
+    "context": "",
+    "limit": 32,
+    "difficulty": 2,
+    "references": [
+      "Rain delayed trains for two hours"
+    ]
+  },
+  {
+    "id": "summary-3",
+    "group_id": "summary-3",
+    "split": "train",
+    "task": "summary",
+    "prompt": "Summarize in at most eight words. The school replaced plastic cups with steel cups to reduce waste.",
+    "context": "",
+    "limit": 32,
+    "difficulty": 3,
+    "references": [
+      "School switched to steel cups to reduce waste"
+    ]
+  },
+  {
+    "id": "summary-4",
+    "group_id": "summary-4",
+    "split": "validation",
+    "task": "summary",
+    "prompt": "Summarize in at most eight words. Residents planted trees beside the river to prevent soil erosion.",
+    "context": "",
+    "limit": 32,
+    "difficulty": 0,
+    "references": [
+      "Residents planted riverside trees to prevent erosion"
+    ]
+  },
+  {
+    "id": "context-1",
+    "group_id": "context-1",
+    "split": "train",
+    "task": "context",
+    "prompt": "According to the passage, what is the locker code? Return only the answer.",
+    "context": "The locker code is KX72.\nLog 1: routine inspection completed.\nLog 2: routine inspection completed.\nLog 3: routine inspection completed.\nLog 4: routine inspection completed.\nLog 5: routine inspection completed.\nLog 6: routine inspection completed.\nLog 7: routine inspection completed.\nLog 8: routine inspection completed.\nLog 9: routine inspection completed.\nLog 10: routine inspection completed.\nLog 11: routine inspection completed.\nLog 12: routine inspection completed.\nLog 13: routine inspection completed.\nLog 14: routine inspection completed.\nLog 15: routine inspection completed.\nLog 16: routine inspection completed.\nLog 17: routine inspection completed.\nLog 18: routine inspection completed.\nLog 19: routine inspection completed.\nLog 20: routine inspection completed.",
+    "limit": 12,
+    "difficulty": 2,
+    "references": [
+      "KX72"
+    ]
+  },
+  {
+    "id": "context-2",
+    "group_id": "context-2",
+    "split": "train",
+    "task": "context",
+    "prompt": "According to the passage, which station needs repairs? Return only the answer.",
+    "context": "Log 1: routine inspection completed.\nLog 2: routine inspection completed.\nLog 3: routine inspection completed.\nLog 4: routine inspection completed.\nLog 5: routine inspection completed.\nLog 6: routine inspection completed.\nLog 7: routine inspection completed.\nLog 8: routine inspection completed.\nLog 9: routine inspection completed.\nLog 10: routine inspection completed.\nLog 11: routine inspection completed.\nLog 12: routine inspection completed.\nLog 13: routine inspection completed.\nLog 14: routine inspection completed.\nLog 15: routine inspection completed.\nLog 16: routine inspection completed.\nLog 17: routine inspection completed.\nOrion station requires repairs.\nLog 18: routine inspection completed.\nLog 19: routine inspection completed.\nLog 20: routine inspection completed.\nLog 21: routine inspection completed.\nLog 22: routine inspection completed.\nLog 23: routine inspection completed.\nLog 24: routine inspection completed.\nLog 25: routine inspection completed.\nLog 26: routine inspection completed.\nLog 27: routine inspection completed.\nLog 28: routine inspection completed.\nLog 29: routine inspection completed.\nLog 30: routine inspection completed.\nLog 31: routine inspection completed.\nLog 32: routine inspection completed.\nLog 33: routine inspection completed.\nLog 34: routine inspection completed.\nLog 35: routine inspection completed.\nLog 36: routine inspection completed.\nLog 37: routine inspection completed.\nLog 38: routine inspection completed.",
+    "limit": 16,
+    "difficulty": 3,
+    "references": [
+      "Orion"
+    ]
+  },
+  {
+    "id": "context-3",
+    "group_id": "context-3",
+    "split": "train",
+    "task": "context",
+    "prompt": "According to the passage, who leads the audit? Return only the answer.",
+    "context": "Log 1: routine inspection completed.\nLog 2: routine inspection completed.\nLog 3: routine inspection completed.\nLog 4: routine inspection completed.\nLog 5: routine inspection completed.\nLog 6: routine inspection completed.\nLog 7: routine inspection completed.\nLog 8: routine inspection completed.\nLog 9: routine inspection completed.\nLog 10: routine inspection completed.\nLog 11: routine inspection completed.\nLog 12: routine inspection completed.\nLog 13: routine inspection completed.\nLog 14: routine inspection completed.\nLog 15: routine inspection completed.\nLog 16: routine inspection completed.\nLog 17: routine inspection completed.\nLog 18: routine inspection completed.\nLog 19: routine inspection completed.\nLog 20: routine inspection completed.\nLog 21: routine inspection completed.\nLog 22: routine inspection completed.\nLog 23: routine inspection completed.\nLog 24: routine inspection completed.\nLog 25: routine inspection completed.\nLog 26: routine inspection completed.\nLog 27: routine inspection completed.\nLog 28: routine inspection completed.\nLog 29: routine inspection completed.\nLog 30: routine inspection completed.\nLog 31: routine inspection completed.\nLog 32: routine inspection completed.\nLog 33: routine inspection completed.\nLog 34: routine inspection completed.\nLog 35: routine inspection completed.\nLog 36: routine inspection completed.\nLog 37: routine inspection completed.\nLog 38: routine inspection completed.\nLog 39: routine inspection completed.\nLog 40: routine inspection completed.\nLog 41: routine inspection completed.\nLog 42: routine inspection completed.\nLog 43: routine inspection completed.\nLog 44: routine inspection completed.\nLog 45: routine inspection completed.\nLog 46: routine inspection completed.\nLog 47: routine inspection completed.\nLog 48: routine inspection completed.\nLog 49: routine inspection completed.\nLog 50: routine inspection completed.\nLog 51: routine inspection completed.\nLog 52: routine inspection completed.\nLog 53: routine inspection completed.\nLog 54: routine inspection completed.\nLog 55: routine inspection completed.\nLog 56: routine inspection completed.\nLog 57: routine inspection completed.\nLog 58: routine inspection completed.\nMeera leads the audit.",
+    "limit": 24,
+    "difficulty": 0,
+    "references": [
+      "Meera"
+    ]
+  },
+  {
+    "id": "context-4",
+    "group_id": "context-4",
+    "split": "validation",
+    "task": "context",
+    "prompt": "According to the passage, what color is the final badge? Return only the answer.",
+    "context": "Log 1: routine inspection completed.\nLog 2: routine inspection completed.\nLog 3: routine inspection completed.\nLog 4: routine inspection completed.\nLog 5: routine inspection completed.\nLog 6: routine inspection completed.\nLog 7: routine inspection completed.\nLog 8: routine inspection completed.\nLog 9: routine inspection completed.\nLog 10: routine inspection completed.\nLog 11: routine inspection completed.\nLog 12: routine inspection completed.\nLog 13: routine inspection completed.\nLog 14: routine inspection completed.\nLog 15: routine inspection completed.\nLog 16: routine inspection completed.\nLog 17: routine inspection completed.\nLog 18: routine inspection completed.\nLog 19: routine inspection completed.\nLog 20: routine inspection completed.\nLog 21: routine inspection completed.\nLog 22: routine inspection completed.\nLog 23: routine inspection completed.\nLog 24: routine inspection completed.\nLog 25: routine inspection completed.\nLog 26: routine inspection completed.\nLog 27: routine inspection completed.\nLog 28: routine inspection completed.\nLog 29: routine inspection completed.\nLog 30: routine inspection completed.\nLog 31: routine inspection completed.\nThe final badge is violet.\nLog 32: routine inspection completed.\nLog 33: routine inspection completed.\nLog 34: routine inspection completed.\nLog 35: routine inspection completed.\nLog 36: routine inspection completed.\nLog 37: routine inspection completed.\nLog 38: routine inspection completed.\nLog 39: routine inspection completed.\nLog 40: routine inspection completed.\nLog 41: routine inspection completed.\nLog 42: routine inspection completed.\nLog 43: routine inspection completed.\nLog 44: routine inspection completed.\nLog 45: routine inspection completed.\nLog 46: routine inspection completed.\nLog 47: routine inspection completed.\nLog 48: routine inspection completed.\nLog 49: routine inspection completed.\nLog 50: routine inspection completed.\nLog 51: routine inspection completed.\nLog 52: routine inspection completed.\nLog 53: routine inspection completed.\nLog 54: routine inspection completed.\nLog 55: routine inspection completed.\nLog 56: routine inspection completed.\nLog 57: routine inspection completed.\nLog 58: routine inspection completed.\nLog 59: routine inspection completed.\nLog 60: routine inspection completed.\nLog 61: routine inspection completed.\nLog 62: routine inspection completed.\nLog 63: routine inspection completed.\nLog 64: routine inspection completed.\nLog 65: routine inspection completed.\nLog 66: routine inspection completed.",
+    "limit": 12,
+    "difficulty": 1,
+    "references": [
+      "violet"
+    ]
+  }
+]

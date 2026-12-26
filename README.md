@@ -1,5 +1,7 @@
 # AQOS · Adaptive configuration selection for LLM inference
 
+The [30-case study workload](pilot_cases.json) is independent of the legacy 18-case CPU replay. Its [scorer](evaluation.py) compares strict numeric answers, case-sensitive Python output predictions, normalized exact answers, summary ROUGE-L F1 and sentence-level character F2 for translation. Word order matters for summary overlap. Translation uses the best supplied reference after normalization. Short outputs and single references can be misleading. Never interpret this pilot as an unattended final evaluation or code execution benchmark.
+
 [Architecture diagrams](diagrams/README.md) · [Design and acceptance criteria](DESIGN.md)
 
 [Track progress in SPEC.md](SPEC.md) · [Inspect the configuration bank](bank.json) · [Review benchmark prompts](workload.json)
