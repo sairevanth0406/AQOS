@@ -2,7 +2,7 @@
 
 [Design contract](DESIGN.md) · [HLD, LLD and supporting diagrams](diagrams/README.md)
 
-## Design revision 1.7
+## Design revision 1.8
 
 - [x] Option A — Use frozen GGUF weights across model families. Keep Qwen2.5-0.5B-Instruct as the validated Windows baseline. Fit AQOS predictors from locally measured trials, without importing pretrained routers.
 - [x] Implement offline per-variant estimation and replay. Verify on fixtures only. Keep promotion separate from fitting.
@@ -54,7 +54,8 @@ Verification for revision 1.7 covered 49 automated tests, browser selection tota
 
 ### Research and delivery
 
-- [ ] C10 — Add model-specific tokenizer measurements and richer workload features.
+- [x] C10 — Add pre-decision workload signals and measure message content with the loaded tokenizer. Fixture coverage only on this host.
+- [ ] Compare actual token counts across both model families. Chat wrapper overhead remains outside these counts.
 - [ ] C11 — Review task references and metrics. Freeze grouped train, validation and test partitions.
 - [ ] C12 — Collect repeated real observations including controlled resource pressure and switching.
 - [ ] C13 — Train and validate performance predictors using model family, size, precision and workload features.

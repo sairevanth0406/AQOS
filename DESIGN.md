@@ -93,3 +93,7 @@ Use the following initial scoring convention. Freeze scale and weight choices on
 The original AQOS project design and the December 25 integration notes define the requirements. Prior work includes [PAQ](https://openreview.net/pdf?id=YWn5CbBSKj), [HW-Router](https://arxiv.org/abs/2608.14575) and [ACSeL](https://arxiv.org/abs/2611.07570). Use independently written project code, documented dependencies and attributed model artifacts. No external router source is incorporated.
 
 At each checkpoint update SPEC.md, affected diagrams and tests together. Record any changed interface, feature definition, scoring rule or data split as a design revision. Never silently compare incompatible experiment versions.
+
+## Revision 1.8 — Workload measurement
+
+Keep the existing tree vector stable. Record numeric task cues, explicit brevity, history size and user output instructions at request time. Record model-tokenized message content after generation, excluding role wrappers and BOS. This measurement is a diagnostic only. Feeding it to the pre-request predictor would leak post-selection information. Keep conservative admission until chat-template counts are available before execution.

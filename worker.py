@@ -5,6 +5,7 @@ import sys
 import time
 from artifacts import checksum
 from pathlib import Path
+from workload_features import measure
 
 def runtime_info(model, context):
     template = model.metadata.get("tokenizer.chat_template")
@@ -43,8 +44,9 @@ def main():
     parts = []
     first = None
     count = 0
+    messages = request.get("history", []) + [{"role":"user", "content":request["text"]}]
     for chunk in model.create_chat_completion(
-        messages=request.get("history", []) + [{"role":"user", "content":request["text"]}],
+        messages=messages,
         temperature=0, max_tokens=request["limit"], stream=True
     ):
         delta = chunk["choices"][0]["delta"].get("content")
@@ -52,8 +54,11 @@ def main():
             first = first or time.perf_counter()
             parts.append(delta)
     answer = "".join(parts)
-    count = len(model.tokenize(answer.encode(), add_bos=False))
     elapsed = time.perf_counter() - loaded
+    measured = time.perf_counter()
+    count = len(model.tokenize(answer.encode(), add_bos=False))
+    info.update(measure(model, messages))
+    info["measurement_s"] = time.perf_counter() - measured
     metrics = dict(info, device="cuda" if gpu else "cpu", runtime_version=__version__)
     if sys.platform == "win32":
         # A Windows venv launcher can be the PID observed by the parent.
