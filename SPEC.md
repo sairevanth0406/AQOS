@@ -97,6 +97,16 @@ Run 1798298018296425300 used SmolLM2 Q8 on CPU and CUDA for math-3, math-5, code
 
 The 140 development prompts fit the 4,096-token conservative admission check. Ten candidates passed preflight for 4,200 planned slots. This was a plan only. Local run 1798298436154210900 executed two training cases (c123-math-01-b and c123-context-01-b) on Qwen Q8 CPU and CUDA. All four stopped normally and matched the references. Both devices counted 22 history tokens on the follow-up and 1,194 content tokens on the lookup. These are integration checks, not a performance estimate. No reserved prompt was sent to a model. Explicit selection of a reserved ID was rejected. All 68 automated tests passed with HTTP enabled.
 
+#### C12.3c independent review (2026-12-26)
+
+A separate AI reviewer answered all 168 draft prompts without references or split labels, then inspected the keys and assignments. The [review record](candidate_review.json) covers 84 groups. The reviewer accepted 39, recommended revisions to 31 and flagged 14 for split review.
+
+Against the original keys, all 120 discrete answers earned full credit. So did 23 of 24 translations and eight of 24 summaries. An apostrophe reduced one French score to 0.796. ROUGE-L penalized 16 alternative summaries. These comparisons measure agreement with the original references. They provide no estimate of routing or inference performance.
+
+The revised draft adds 58 alternatives, clarifies wording and reorders one mean problem. The pilot and scoring functions are unchanged. All 69 tests passed with HTTP enabled. The Windows plan still covers 140 development prompts across ten configurations and three repetitions (4,200 slots). No new inference was run.
+
+The [split audit](STUDY.md#c123c-review-evidence) found no repeated inputs or groups crossing splits. Shared templates and predictable lookup positions still limit independence. Keep the 28 visible reserved prompts excluded.
+
 #### Revised checkpoints
 
 - [x] C10 engineering — Collect workload signals and model-specific content counts. Real counts were recorded in v1.
@@ -108,7 +118,8 @@ The 140 development prompts fit the 4,096-token conservative admission check. Te
 - [x] C12.2 — Increase per-task output budgets, log finish reasons and distinguish limit stops, normal stops and unknowns. The chat defaults remain unchanged.
 - [x] C12.3a — Draft [168 candidate prompts](candidate_cases.json) in 84 related pairs across seven tasks, separate from the 30-case pilot. Each task has 16 training, four validation and four reserved prompts.
 - [x] C12.3b — Check duplicates, group isolation, history roles, math and code keys, tag lookups and context capacity. Verify the [candidate study path](STUDY.md) without launching a full benchmark.
-- [ ] C12.3c — Independently review all references, wording, shared templates and split assignments. Resolve ambiguous answers, translation alternatives and summary scoring. Record reviewer decisions before freezing a new version.
+- [x] C12.3c — Independently review all references, wording, shared templates and split assignments. Resolve ambiguous answers, translation alternatives and summary scoring. Record reviewer decisions before freezing a new version.
+- [ ] C12.3c follow-up — Rebalance lookup targets, separate related template families and re-review changed groups. Replace all exposed reserved groups before freeze.
 - [ ] C12.3d — Freeze reviewed development groups and seal a genuinely independent holdout. Current reserved references are visible in the draft and excluded from study runs. Replace exposed items where required. Keep C11 final open.
 - [ ] C12.4 — Calibrate larger model families and variants subject to hardware, permissions and storage.
 - [ ] C12.5 — Measure resident workers, cold starts and switching costs separately.

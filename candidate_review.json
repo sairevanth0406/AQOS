@@ -1,0 +1,1176 @@
+{
+  "date": "2026-12-26",
+  "reviewer": "blind_review (independent AI agent, fresh context)",
+  "draft_commit": "2a7477f",
+  "draft_sha256_lf": "f55eb54155650f496007504f55d02056d73752c88371bb7940826e2574fc0454",
+  "groups": {
+    "c123-knowledge-01": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "The reversed capital query is sound. Similarity to pilot Kenya stays in training.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-knowledge-02": {
+      "split": "train",
+      "decision": "revise",
+      "rationale": "Organ names are correct and definite articles should be accepted.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {
+        "c123-knowledge-02-a": {
+          "added": [
+            "the heart"
+          ]
+        },
+        "c123-knowledge-02-b": {
+          "added": [
+            "the lungs"
+          ]
+        }
+      }
+    },
+    "c123-knowledge-03": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Generic instrument names fit. More specific instrument types may also qualify.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-knowledge-04": {
+      "split": "validation",
+      "decision": "accept",
+      "rationale": "Conventional photosynthesis gases. Formula answers CO2 and O2 are possible.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-knowledge-05": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Hexagon and nonagon specify side counts. Digits are required.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-knowledge-06": {
+      "split": "test",
+      "decision": "accept",
+      "rationale": "Full author names remove possible surname ambiguity.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-knowledge-07": {
+      "split": "train",
+      "decision": "revise",
+      "rationale": "Ask for nearest whole Celsius degree at equilibrium to avoid precision disputes.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {
+        "c123-knowledge-07-a": {
+          "prompt": "What is the freezing point of pure water in Celsius at one atmosphere? Round the equilibrium temperature to the nearest whole degree. Give digits. Return only the answer."
+        },
+        "c123-knowledge-07-b": {
+          "prompt": "What is the boiling point of pure water in Celsius at one atmosphere? Round the equilibrium temperature to the nearest whole degree. Give digits. Return only the answer."
+        }
+      }
+    },
+    "c123-knowledge-08": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Closest uses orbital distance and largest gives Jupiter by mass or size.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-knowledge-09": {
+      "split": "validation",
+      "decision": "revise",
+      "rationale": "ISO codes identify the currencies unambiguously.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {
+        "c123-knowledge-09-a": {
+          "added": [
+            "JPY"
+          ]
+        },
+        "c123-knowledge-09-b": {
+          "added": [
+            "INR"
+          ]
+        }
+      }
+    },
+    "c123-knowledge-10": {
+      "split": "train",
+      "decision": "revise",
+      "rationale": "Hyphenation of random access varies.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {
+        "c123-knowledge-10-b": {
+          "added": [
+            "random-access memory"
+          ]
+        }
+      }
+    },
+    "c123-knowledge-11": {
+      "split": "test",
+      "decision": "accept",
+      "rationale": "Continent names are clear under the seven-continent model.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-knowledge-12": {
+      "split": "train",
+      "decision": "revise",
+      "rationale": "Standard SI symbols answer the questions. Match case exactly.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {
+        "c123-knowledge-12-a": {
+          "prompt": "Give the full name of the SI unit of electric current? Return only the answer."
+        },
+        "c123-knowledge-12-b": {
+          "prompt": "Give the full name of the SI unit of force? Return only the answer."
+        }
+      }
+    },
+    "c123-math-01": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Add deliveries to initial stock. B changes both quantities in history.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-math-02": {
+      "split": "train",
+      "decision": "revise",
+      "rationale": "Signed wording permits an explicit positive sign for B.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-math-03": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Multiply rows by chairs per row. B uses a two-digit multiplier.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-math-04": {
+      "split": "validation",
+      "decision": "accept",
+      "rationale": "Both divide evenly. B coincidentally gives the same number as the people.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-math-05": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Apply 0.35 and 0.12 respectively to the supplied bases.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-math-06": {
+      "split": "test",
+      "decision": "flag",
+      "rationale": "Discount arithmetic shares percentage calculation with the pilot and training group 05. Treat as related transfer.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-math-07": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Subtract the constant before dividing by four. B requires a negative sign.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-math-08": {
+      "split": "train",
+      "decision": "revise",
+      "rationale": "Both means equal the first value. Change one triple to prevent copying.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {
+        "c123-math-08-b": {
+          "content": "Find the mean of 66, 39 and 12."
+        }
+      }
+    },
+    "c123-math-09": {
+      "split": "validation",
+      "decision": "accept",
+      "rationale": "Use sixty minutes per hour. Omit unit labels.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-math-10": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Double the sum of adjacent sides. Multiplication would give area.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-math-11": {
+      "split": "test",
+      "decision": "revise",
+      "rationale": "Specify minimum whole boxes and uniform object capacity to make rounding up explicit.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {
+        "c123-math-11-a": {
+          "prompt": "What minimum number of boxes of capacity 8 objects each is needed for 53 objects? Return only the number."
+        },
+        "c123-math-11-b": {
+          "content": "What minimum number of boxes of capacity 12 objects each is needed for 121 objects?"
+        }
+      }
+    },
+    "c123-math-12": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Divide total distance by hours. Both give integral speeds.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-code-01": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "A excludes index five. B takes the final three characters.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-code-02": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Floor division rounds downward even for negative A.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-code-03": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Distinct letters c,o,a and integers 1,2,3 give equal counts.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-code-04": {
+      "split": "validation",
+      "decision": "accept",
+      "rationale": "A includes 2 through 8 by twos. B descends through 9,6,3.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-code-05": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "B inverts each letter. Case folding would hide errors.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-code-06": {
+      "split": "test",
+      "decision": "accept",
+      "rationale": "A inserts hyphens between letters. B reverses desk without separators.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-code-07": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Positive divisors give nonnegative remainders even for B.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-code-08": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Parentheses in B force addition first.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-code-09": {
+      "split": "validation",
+      "decision": "accept",
+      "rationale": "Whitespace splits A into words. Explicit commas preserve two empty fields in B.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-code-10": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Only A lacks the requested key and uses the fallback.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-code-11": {
+      "split": "test",
+      "decision": "accept",
+      "rationale": "A sums multiples of three below ten. B includes odd numbers below six.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-code-12": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Python counts disjoint matches. Overlap would inflate B.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-reasoning-01": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Leo sits between Nia and Bo in arrival order.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-reasoning-02": {
+      "split": "train",
+      "decision": "revise",
+      "rationale": "State there are two drawers side by side and contents travel with them.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {
+        "c123-reasoning-02-a": {
+          "added": [
+            "right side"
+          ],
+          "prompt": "Two drawers sit side by side. A key is in the left drawer. The drawers swap positions with their contents. Which side now holds the key? Return only the answer."
+        },
+        "c123-reasoning-02-b": {
+          "added": [
+            "left side"
+          ],
+          "content": "Two drawers sit side by side. A key is in the left drawer. The drawers swap positions with their contents."
+        }
+      }
+    },
+    "c123-reasoning-03": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Wednesday anchors both offsets. Count today as day zero.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-reasoning-04": {
+      "split": "validation",
+      "decision": "accept",
+      "rationale": "The next and sixth terms require three and five increments from five.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-reasoning-05": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Blue is mandatory and excludes heaviness for every zip.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-reasoning-06": {
+      "split": "test",
+      "decision": "revise",
+      "rationale": "Specify quarter turns for unambiguous intermediate and final headings.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {
+        "c123-reasoning-06-a": {
+          "prompt": "You face north, turn right 90 degrees and then right another 90 degrees. Which direction do you face? Return only the answer."
+        },
+        "c123-reasoning-06-b": {
+          "content": "You face north, turn right 90 degrees and then right another 90 degrees."
+        }
+      }
+    },
+    "c123-reasoning-07": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Add fifty or twenty-five minutes to 10:15. Preserve two-digit minutes.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-reasoning-08": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Ava ranks between Eli and Raj. The prompts select opposite extremes.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-reasoning-09": {
+      "split": "validation",
+      "decision": "revise",
+      "rationale": "Ask which box is empty now. Cannot hold could refer to physical capacity.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {
+        "c123-reasoning-09-a": {
+          "added": [
+            "pink box"
+          ]
+        },
+        "c123-reasoning-09-b": {
+          "added": [
+            "green box"
+          ],
+          "prompt": "Which color box is empty now? Return only the answer."
+        }
+      }
+    },
+    "c123-reasoning-10": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Odd presses toggle and even presses restore the original off state.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-reasoning-11": {
+      "split": "test",
+      "decision": "flag",
+      "rationale": "Must versus could is well posed. Check entailment overlap with pilot owls and training zips before claiming novel reasoning.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-reasoning-12": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Pat is explicitly excluded, leaving Kim as the sole person on duty.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-translation-01": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Both Spanish adjectives agree with feminine singular nouns.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-translation-02": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "Generic masculine animals assumed. Sex is unspecified.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-translation-03": {
+      "split": "train",
+      "decision": "revise",
+      "rationale": "Swiss Standard German uses ss for sharp s.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {
+        "c123-translation-03-b": {
+          "added": [
+            "der grosse Garten"
+          ]
+        }
+      }
+    },
+    "c123-translation-04": {
+      "split": "validation",
+      "decision": "accept",
+      "rationale": "Feminine singular participles describe window states.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-translation-05": {
+      "split": "train",
+      "decision": "revise",
+      "rationale": "Spanish allows an explicit subject and tomar for drinking.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {
+        "c123-translation-05-a": {
+          "added": [
+            "Yo bebo agua",
+            "Tomo agua",
+            "Yo tomo agua"
+          ]
+        },
+        "c123-translation-05-b": {
+          "added": [
+            "Yo bebo leche",
+            "Tomo leche",
+            "Yo tomo leche"
+          ]
+        }
+      }
+    },
+    "c123-translation-06": {
+      "split": "test",
+      "decision": "revise",
+      "rationale": "Gender and register are unspecified. Accept feminine agreement and conversational on.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {
+        "c123-translation-06-a": {
+          "added": [
+            "Nous sommes prêtes",
+            "On est prêts",
+            "On est prêtes"
+          ]
+        },
+        "c123-translation-06-b": {
+          "added": [
+            "Nous sommes là",
+            "On est ici",
+            "On est là"
+          ]
+        }
+      }
+    },
+    "c123-translation-07": {
+      "split": "train",
+      "decision": "revise",
+      "rationale": "Green could indicate ripeness given the paired contrast. Specify color or accept acerba.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {
+        "c123-translation-07-a": {
+          "prompt": "Translate 'the green apple' into Italian (green refers to color). Return only the translation."
+        }
+      }
+    },
+    "c123-translation-08": {
+      "split": "train",
+      "decision": "revise",
+      "rationale": "Both name constructions are idiomatic. Include Swiss spelling.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {
+        "c123-translation-08-a": {
+          "added": [
+            "Mein Name ist Anna",
+            "Ich heisse Anna"
+          ]
+        },
+        "c123-translation-08-b": {
+          "added": [
+            "Mein Name ist Max",
+            "Ich heisse Max"
+          ]
+        }
+      }
+    },
+    "c123-translation-09": {
+      "split": "validation",
+      "decision": "revise",
+      "rationale": "Straight apostrophe alone reduced B to 0.79615. Normalize apostrophes and allow explicit railway wording.",
+      "blind_strict_scores": [
+        1.0,
+        0.79615
+      ],
+      "changes": {
+        "c123-translation-09-a": {
+          "added": [
+            "la gare ferroviaire"
+          ]
+        },
+        "c123-translation-09-b": {
+          "added": [
+            "l'arrêt de bus",
+            "l’arrêt d’autobus",
+            "l'arrêt d'autobus"
+          ]
+        }
+      }
+    },
+    "c123-translation-10": {
+      "split": "train",
+      "decision": "revise",
+      "rationale": "Se encuentra is a natural equivalent for both location questions.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {
+        "c123-translation-10-a": {
+          "added": [
+            "¿Dónde se encuentra la biblioteca?"
+          ]
+        },
+        "c123-translation-10-b": {
+          "added": [
+            "¿Dónde se encuentra el museo?"
+          ]
+        }
+      }
+    },
+    "c123-translation-11": {
+      "split": "test",
+      "decision": "revise",
+      "rationale": "Numeral format is unconstrained. Digit renderings preserve the quantities.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {
+        "c123-translation-11-a": {
+          "added": [
+            "2 libri"
+          ]
+        },
+        "c123-translation-11-b": {
+          "added": [
+            "3 matite"
+          ]
+        }
+      }
+    },
+    "c123-translation-12": {
+      "split": "train",
+      "decision": "accept",
+      "rationale": "German definite adjective ending changes in plural. Assumes nominative.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-summary-01": {
+      "split": "train",
+      "decision": "revise",
+      "rationale": "Equivalent outage wording scored 0.28571. Preserve cause and restoration deadline.",
+      "blind_strict_scores": [
+        0.28571,
+        1.0
+      ],
+      "changes": {
+        "c123-summary-01-a": {
+          "added": [
+            "Cable damage cut internet access at the library."
+          ]
+        },
+        "c123-summary-01-b": {
+          "added": [
+            "Technicians reinstated internet service before midday."
+          ]
+        }
+      }
+    },
+    "c123-summary-02": {
+      "split": "train",
+      "decision": "revise",
+      "rationale": "Both keys are sound. Include surplus and shelter synonyms.",
+      "blind_strict_scores": [
+        0.61538,
+        0.625
+      ],
+      "changes": {
+        "c123-summary-02-a": {
+          "added": [
+            "The bakery had excess bread."
+          ]
+        },
+        "c123-summary-02-b": {
+          "added": [
+            "The bakery gave surplus loaves to a shelter."
+          ]
+        }
+      }
+    },
+    "c123-summary-03": {
+      "split": "train",
+      "decision": "revise",
+      "rationale": "The hall was a route. A dedicated hall entrance is implicit.",
+      "blind_strict_scores": [
+        1.0,
+        0.61538
+      ],
+      "changes": {
+        "c123-summary-03-a": {
+          "added": [
+            "A leak left the museum entrance flooded."
+          ]
+        },
+        "c123-summary-03-b": {
+          "added": [
+            "Visitors used the sculpture hall to enter."
+          ]
+        }
+      }
+    },
+    "c123-summary-04": {
+      "split": "validation",
+      "decision": "revise",
+      "rationale": "Preserve proximity to the pier and safe return by tug.",
+      "blind_strict_scores": [
+        1.0,
+        0.5
+      ],
+      "changes": {
+        "c123-summary-04-a": {
+          "added": [
+            "The ferry suffered power loss near the pier."
+          ]
+        },
+        "c123-summary-04-b": {
+          "added": [
+            "A tugboat brought the ferry safely back."
+          ]
+        }
+      }
+    },
+    "c123-summary-05": {
+      "split": "train",
+      "decision": "revise",
+      "rationale": "Both keys reproduce complete sentences. Allow concise equivalent wording.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {
+        "c123-summary-05-a": {
+          "added": [
+            "The clinic exhausted its supply of paper forms."
+          ]
+        },
+        "c123-summary-05-b": {
+          "added": [
+            "Staff adopted electronic registration."
+          ]
+        }
+      }
+    },
+    "c123-summary-06": {
+      "split": "test",
+      "decision": "revise",
+      "rationale": "Keep heat as the cause and avoid inferring recovery.",
+      "blind_strict_scores": [
+        0.54545,
+        1.0
+      ],
+      "changes": {
+        "c123-summary-06-a": {
+          "added": [
+            "Greenhouse seedlings suffered heat damage."
+          ]
+        },
+        "c123-summary-06-b": {
+          "added": [
+            "Volunteers put up shade cloth."
+          ]
+        }
+      }
+    },
+    "c123-summary-07": {
+      "split": "train",
+      "decision": "revise",
+      "rationale": "Within minutes is more precise than quickly.",
+      "blind_strict_scores": [
+        0.72727,
+        1.0
+      ],
+      "changes": {
+        "c123-summary-07-a": {
+          "added": [
+            "All concert tickets sold within minutes."
+          ]
+        },
+        "c123-summary-07-b": {
+          "added": [
+            "Organizers scheduled another show for Sunday."
+          ]
+        }
+      }
+    },
+    "c123-summary-08": {
+      "split": "train",
+      "decision": "revise",
+      "rationale": "Preserve the single lane and ambulance restriction.",
+      "blind_strict_scores": [
+        1.0,
+        0.76923
+      ],
+      "changes": {
+        "c123-summary-08-a": {
+          "added": [
+            "Snow made the mountain road impassable."
+          ]
+        },
+        "c123-summary-08-b": {
+          "added": [
+            "Crews opened one lane for ambulances."
+          ]
+        }
+      }
+    },
+    "c123-summary-09": {
+      "split": "validation",
+      "decision": "revise",
+      "rationale": "Preserve textbook novelty and free correction despite low lexical overlap.",
+      "blind_strict_scores": [
+        0.30769,
+        0.4
+      ],
+      "changes": {
+        "c123-summary-09-a": {
+          "added": [
+            "The publisher discovered mistakes in a new textbook."
+          ]
+        },
+        "c123-summary-09-b": {
+          "added": [
+            "The publisher released a corrected edition for free."
+          ]
+        }
+      }
+    },
+    "c123-summary-10": {
+      "split": "train",
+      "decision": "revise",
+      "rationale": "Retain the sharp increase and distinguish sleep from shutdown.",
+      "blind_strict_scores": [
+        0.66667,
+        0.66667
+      ],
+      "changes": {
+        "c123-summary-10-a": {
+          "added": [
+            "The team spotted a surge in energy consumption."
+          ]
+        },
+        "c123-summary-10-b": {
+          "added": [
+            "The team scheduled overnight sleep mode for computers."
+          ]
+        }
+      }
+    },
+    "c123-summary-11": {
+      "split": "test",
+      "decision": "revise",
+      "rationale": "Food was at risk. Spoilage was never established.",
+      "blind_strict_scores": [
+        0.5,
+        0.61538
+      ],
+      "changes": {
+        "c123-summary-11-a": {
+          "added": [
+            "A malfunctioning freezer put food supplies at risk."
+          ]
+        },
+        "c123-summary-11-b": {
+          "added": [
+            "Workers relocated the food to refrigerated trucks."
+          ]
+        }
+      }
+    },
+    "c123-summary-12": {
+      "split": "train",
+      "decision": "revise",
+      "rationale": "Specify chicks as the endpoint of closure to avoid ambiguity.",
+      "blind_strict_scores": [
+        0.72727,
+        0.53333
+      ],
+      "changes": {
+        "c123-summary-12-a": {
+          "added": [
+            "Birds made nests on the footbridge."
+          ]
+        },
+        "c123-summary-12-b": {
+          "added": [
+            "The council shut the footbridge until chicks could fly."
+          ]
+        }
+      }
+    },
+    "c123-context-01": {
+      "split": "train",
+      "decision": "flag",
+      "rationale": "Both PARCEL-00 rows at Pune give tag 16863. The ID suffix is separate from the five digits. Both test targets end in 61 and all 30 targets are training only. Balance target positions across splits.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-context-02": {
+      "split": "train",
+      "decision": "flag",
+      "rationale": "Both SENSOR-30 rows at Lima give tag 56718. The ID suffix is separate from the five digits. Both test targets end in 61 and all 30 targets are training only. Balance target positions across splits.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-context-03": {
+      "split": "train",
+      "decision": "flag",
+      "rationale": "Both TICKET-61 rows at Pune give tag 80905. The ID suffix is separate from the five digits. Both test targets end in 61 and all 30 targets are training only. Balance target positions across splits.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-context-04": {
+      "split": "validation",
+      "decision": "flag",
+      "rationale": "Both BATCH-00 rows at Pune give tag 85048. The ID suffix is separate from the five digits. Both test targets end in 61 and all 30 targets are training only. Balance target positions across splits.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-context-05": {
+      "split": "train",
+      "decision": "flag",
+      "rationale": "Both SAMPLE-30 rows at Pune give tag 89559. The ID suffix is separate from the five digits. Both test targets end in 61 and all 30 targets are training only. Balance target positions across splits.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-context-06": {
+      "split": "test",
+      "decision": "flag",
+      "rationale": "Both SHIPMENT-61 rows at Pune give tag 10975. The ID suffix is separate from the five digits. Both test targets end in 61 and all 30 targets are training only. Balance target positions across splits.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-context-07": {
+      "split": "train",
+      "decision": "flag",
+      "rationale": "Both STATION-00 rows at Rome give tag 86821. The ID suffix is separate from the five digits. Both test targets end in 61 and all 30 targets are training only. Balance target positions across splits.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-context-08": {
+      "split": "train",
+      "decision": "flag",
+      "rationale": "Both CRATE-30 rows at Rome give tag 75444. The ID suffix is separate from the five digits. Both test targets end in 61 and all 30 targets are training only. Balance target positions across splits.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-context-09": {
+      "split": "validation",
+      "decision": "flag",
+      "rationale": "Both ASSET-61 rows at Pune give tag 69546. The ID suffix is separate from the five digits. Both test targets end in 61 and all 30 targets are training only. Balance target positions across splits.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-context-10": {
+      "split": "train",
+      "decision": "flag",
+      "rationale": "Both ORDER-00 rows at Lima give tag 64057. The ID suffix is separate from the five digits. Both test targets end in 61 and all 30 targets are training only. Balance target positions across splits.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-context-11": {
+      "split": "test",
+      "decision": "flag",
+      "rationale": "Both UNIT-30 rows at Lima give tag 19179. The ID suffix is separate from the five digits. Both test targets end in 61 and all 30 targets are training only. Balance target positions across splits.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    },
+    "c123-context-12": {
+      "split": "train",
+      "decision": "flag",
+      "rationale": "Both RECORD-61 rows at Pune give tag 43126. The ID suffix is separate from the five digits. Both test targets end in 61 and all 30 targets are training only. Balance target positions across splits.",
+      "blind_strict_scores": [
+        1.0,
+        1.0
+      ],
+      "changes": {}
+    }
+  },
+  "revised_sha256_lf": "f102355e3ad26e6e342ec80211da66d661bb6be673518f463497533e8590ce68",
+  "audit": {
+    "groups": 84,
+    "cases": 168,
+    "splits": {
+      "train": 112,
+      "validation": 28,
+      "test": 28
+    },
+    "repeated_inputs": 0,
+    "shared_pilot_inputs": 0,
+    "cross_split_template_pairs": {
+      "code": 96,
+      "context": 144,
+      "summary": 72,
+      "translation": 21
+    },
+    "pilot_template_pairs": {
+      "knowledge": 1,
+      "math": 1
+    },
+    "largest_required": 3117
+  }
+}

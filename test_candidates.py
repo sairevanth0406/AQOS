@@ -7,6 +7,7 @@ import unittest
 
 import evaluation
 import study
+import review_audit
 
 
 class CandidateTests(unittest.TestCase):
@@ -29,6 +30,25 @@ class CandidateTests(unittest.TestCase):
         reserved = {r["group_id"] for r in self.rows if r["split"]=="test"}
         self.assertFalse(reserved.intersection(r["group_id"] for r in self.dev))
         self.assertFalse({r["id"] for r in self.rows}.intersection(r["id"] for r in evaluation.cases()))
+
+    def test_review_record(self):
+        review = json.loads(Path("candidate_review.json").read_text(encoding="utf8"))
+        self.assertEqual(review["revised_sha256_lf"], review_audit.digest(self.path))
+        self.assertEqual(review["audit"], review_audit.audit(self.rows, evaluation.cases()))
+        self.assertEqual(set(review["groups"]), {r["group_id"] for r in self.rows})
+        for row in self.rows:
+            group = review["groups"][row["group_id"]]
+            self.assertEqual(group["split"], row["split"])
+            self.assertIn(group["decision"], {"accept", "revise", "flag"})
+            self.assertTrue(group["rationale"])
+            self.assertEqual(len(group["blind_strict_scores"]), 2)
+            for ref in group["changes"].get(row["id"], {}).get("added", []):
+                self.assertIn(ref, row["references"])
+                if row["task"] == "summary":
+                    self.assertLessEqual(len(ref.split()), 10)
+        first = self.rows[0]
+        with self.assertRaisesRegex(ValueError, "Split overlap"):
+            review_audit.audit([first, dict(first, split="other")], [])
 
     def test_dialogue_and_context(self):
         analyses = [study.analyze_case(r) for r in self.dev]

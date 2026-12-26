@@ -57,6 +57,16 @@ The draft has 12 two-case groups per task. The two members share a topic, source
 
 Only 112 training and 28 validation cases enter the study. The loader filters the 28 reserved cases before case selection, planning, manifest serialization and inference. Even an explicit --cases filter cannot select them. Three repetitions across ten configurations give 4,200 development slots. Keep the original pilot and draft runs separate using dataset, case_hash and schema in inputs.json. Resample by group_id rather than treating paired prompts or repetitions as independent observations.
 
+### C12.3c review evidence
+
+Run `python review_audit.py` from the repository root. Compare the output with the audit and revised SHA-256 in [candidate_review.json](candidate_review.json). Hashes use UTF-8 with LF endings. Decisions and paired A/B strict scores refer to the original draft at 2a7477f. Changes record applied edits. The reviewer received prompts, context and history before seeing references and splits.
+
+We accepted equivalent translations and concise summary alternatives. Use the existing maximum over references. ROUGE-L still measures lexical overlap and cannot establish factual accuracy. The SI questions now request full names because normalization folds case. The apple prompt specifies color. Numeric scoring already accepts +61 for math-02-b.
+
+The exact screen compares normalized user instructions and context. The template screen uses same-task SequenceMatcher ratios of at least 0.85 after folding case, replacing digit runs and stripping the standard answer instruction. It excludes context to expose repeated instructions. The revised draft has 333 cross-split matches (144 lookup, 96 code, 72 summary and 21 translation), down from 337. The two pilot matches concern capitals and percentages in training. Similarity counts are screening signals. They can miss shared concepts such as percentage discounts and logical entailment.
+
+Keep all 14 flagged groups provisional. Review math-06 and reasoning-11 alongside pilot examples. Both reserved lookup groups target suffix 61 and all suffix 30 groups are in training. Vary target positions independently of split and ID, then recheck short and long pairs. Group related operations before redistributing or replacing examples, including code-03 where both outputs are 3. Recheck balance and obtain fresh review before freezing. The largest revised admission estimate is 3,117 of 4,096 tokens.
+
 ### Independent review before freeze
 
 1. Assign a reviewer other than the author. For each group record group ID, draft hash, reviewer, date, decision, rationale and any corrected references in the review record.

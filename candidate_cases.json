@@ -38,7 +38,8 @@
     "context": "",
     "history": [],
     "references": [
-      "heart"
+      "heart",
+      "the heart"
     ]
   },
   {
@@ -52,7 +53,8 @@
     "context": "",
     "history": [],
     "references": [
-      "lungs"
+      "lungs",
+      "the lungs"
     ]
   },
   {
@@ -176,7 +178,7 @@
     "task": "knowledge",
     "difficulty": 0,
     "limit": 32,
-    "prompt": "What is the freezing point of pure water in Celsius at one atmosphere? Give digits. Return only the answer.",
+    "prompt": "What is the freezing point of pure water in Celsius at one atmosphere? Round the equilibrium temperature to the nearest whole degree. Give digits. Return only the answer.",
     "context": "",
     "history": [],
     "references": [
@@ -190,7 +192,7 @@
     "task": "knowledge",
     "difficulty": 0,
     "limit": 32,
-    "prompt": "What is the boiling point of pure water in Celsius at one atmosphere? Give digits. Return only the answer.",
+    "prompt": "What is the boiling point of pure water in Celsius at one atmosphere? Round the equilibrium temperature to the nearest whole degree. Give digits. Return only the answer.",
     "context": "",
     "history": [],
     "references": [
@@ -237,7 +239,8 @@
     "history": [],
     "references": [
       "yen",
-      "Japanese yen"
+      "Japanese yen",
+      "JPY"
     ]
   },
   {
@@ -252,7 +255,8 @@
     "history": [],
     "references": [
       "rupee",
-      "Indian rupee"
+      "Indian rupee",
+      "INR"
     ]
   },
   {
@@ -280,7 +284,8 @@
     "context": "",
     "history": [],
     "references": [
-      "random access memory"
+      "random access memory",
+      "random-access memory"
     ]
   },
   {
@@ -318,7 +323,7 @@
     "task": "knowledge",
     "difficulty": 0,
     "limit": 32,
-    "prompt": "What is the SI unit of electric current? Return only the answer.",
+    "prompt": "Give the full name of the SI unit of electric current? Return only the answer.",
     "context": "",
     "history": [],
     "references": [
@@ -332,7 +337,7 @@
     "task": "knowledge",
     "difficulty": 0,
     "limit": 32,
-    "prompt": "What is the SI unit of force? Return only the answer.",
+    "prompt": "Give the full name of the SI unit of force? Return only the answer.",
     "context": "",
     "history": [],
     "references": [
@@ -624,7 +629,7 @@
     "history": [
       {
         "role": "user",
-        "content": "Find the mean of 39, 66 and 12."
+        "content": "Find the mean of 66, 39 and 12."
       },
       {
         "role": "assistant",
@@ -716,7 +721,7 @@
     "task": "math",
     "difficulty": 0,
     "limit": 96,
-    "prompt": "How many boxes of capacity 8 are needed for 53 objects? Return only the number.",
+    "prompt": "What minimum number of boxes of capacity 8 objects each is needed for 53 objects? Return only the number.",
     "context": "",
     "history": [],
     "references": [
@@ -735,7 +740,7 @@
     "history": [
       {
         "role": "user",
-        "content": "How many boxes of capacity 12 are needed for 121 objects?"
+        "content": "What minimum number of boxes of capacity 12 objects each is needed for 121 objects?"
       },
       {
         "role": "assistant",
@@ -1271,11 +1276,12 @@
     "task": "reasoning",
     "difficulty": 0,
     "limit": 64,
-    "prompt": "A key is in the left drawer. The drawers swap positions. Which side now holds the key? Return only the answer.",
+    "prompt": "Two drawers sit side by side. A key is in the left drawer. The drawers swap positions with their contents. Which side now holds the key? Return only the answer.",
     "context": "",
     "history": [],
     "references": [
-      "right"
+      "right",
+      "right side"
     ]
   },
   {
@@ -1290,7 +1296,7 @@
     "history": [
       {
         "role": "user",
-        "content": "A key is in the left drawer. The drawers swap positions."
+        "content": "Two drawers sit side by side. A key is in the left drawer. The drawers swap positions with their contents."
       },
       {
         "role": "assistant",
@@ -1298,7 +1304,8 @@
       }
     ],
     "references": [
-      "left"
+      "left",
+      "left side"
     ]
   },
   {
@@ -1419,7 +1426,7 @@
     "task": "reasoning",
     "difficulty": 0,
     "limit": 64,
-    "prompt": "You face north, turn right and then turn right again. Which direction do you face? Return only the answer.",
+    "prompt": "You face north, turn right 90 degrees and then right another 90 degrees. Which direction do you face? Return only the answer.",
     "context": "",
     "history": [],
     "references": [
@@ -1438,7 +1445,7 @@
     "history": [
       {
         "role": "user",
-        "content": "You face north, turn right and then turn right again."
+        "content": "You face north, turn right 90 degrees and then right another 90 degrees."
       },
       {
         "role": "assistant",
@@ -1534,7 +1541,8 @@
     "context": "",
     "history": [],
     "references": [
-      "pink"
+      "pink",
+      "pink box"
     ]
   },
   {
@@ -1544,7 +1552,7 @@
     "task": "reasoning",
     "difficulty": 0,
     "limit": 64,
-    "prompt": "Which color box cannot hold it? Return only the answer.",
+    "prompt": "Which color box is empty now? Return only the answer.",
     "context": "",
     "history": [
       {
@@ -1557,7 +1565,8 @@
       }
     ],
     "references": [
-      "green"
+      "green",
+      "green box"
     ]
   },
   {
@@ -1752,7 +1761,8 @@
     "context": "",
     "history": [],
     "references": [
-      "der große Garten"
+      "der große Garten",
+      "der grosse Garten"
     ]
   },
   {
@@ -1794,7 +1804,10 @@
     "context": "",
     "history": [],
     "references": [
-      "Bebo agua"
+      "Bebo agua",
+      "Yo bebo agua",
+      "Tomo agua",
+      "Yo tomo agua"
     ]
   },
   {
@@ -1808,7 +1821,10 @@
     "context": "",
     "history": [],
     "references": [
-      "Bebo leche"
+      "Bebo leche",
+      "Yo bebo leche",
+      "Tomo leche",
+      "Yo tomo leche"
     ]
   },
   {
@@ -1822,7 +1838,10 @@
     "context": "",
     "history": [],
     "references": [
-      "Nous sommes prêts"
+      "Nous sommes prêts",
+      "Nous sommes prêtes",
+      "On est prêts",
+      "On est prêtes"
     ]
   },
   {
@@ -1836,7 +1855,10 @@
     "context": "",
     "history": [],
     "references": [
-      "Nous sommes ici"
+      "Nous sommes ici",
+      "Nous sommes là",
+      "On est ici",
+      "On est là"
     ]
   },
   {
@@ -1846,7 +1868,7 @@
     "task": "translation",
     "difficulty": 0,
     "limit": 64,
-    "prompt": "Translate 'the green apple' into Italian. Return only the translation.",
+    "prompt": "Translate 'the green apple' into Italian (green refers to color). Return only the translation.",
     "context": "",
     "history": [],
     "references": [
@@ -1878,7 +1900,9 @@
     "context": "",
     "history": [],
     "references": [
-      "Ich heiße Anna"
+      "Ich heiße Anna",
+      "Mein Name ist Anna",
+      "Ich heisse Anna"
     ]
   },
   {
@@ -1892,7 +1916,9 @@
     "context": "",
     "history": [],
     "references": [
-      "Ich heiße Max"
+      "Ich heiße Max",
+      "Mein Name ist Max",
+      "Ich heisse Max"
     ]
   },
   {
@@ -1906,7 +1932,8 @@
     "context": "",
     "history": [],
     "references": [
-      "la gare"
+      "la gare",
+      "la gare ferroviaire"
     ]
   },
   {
@@ -1920,7 +1947,10 @@
     "context": "",
     "history": [],
     "references": [
-      "l’arrêt de bus"
+      "l’arrêt de bus",
+      "l'arrêt de bus",
+      "l’arrêt d’autobus",
+      "l'arrêt d'autobus"
     ]
   },
   {
@@ -1934,7 +1964,8 @@
     "context": "",
     "history": [],
     "references": [
-      "¿Dónde está la biblioteca?"
+      "¿Dónde está la biblioteca?",
+      "¿Dónde se encuentra la biblioteca?"
     ]
   },
   {
@@ -1948,7 +1979,8 @@
     "context": "",
     "history": [],
     "references": [
-      "¿Dónde está el museo?"
+      "¿Dónde está el museo?",
+      "¿Dónde se encuentra el museo?"
     ]
   },
   {
@@ -1962,7 +1994,8 @@
     "context": "",
     "history": [],
     "references": [
-      "due libri"
+      "due libri",
+      "2 libri"
     ]
   },
   {
@@ -1976,7 +2009,8 @@
     "context": "",
     "history": [],
     "references": [
-      "tre matite"
+      "tre matite",
+      "3 matite"
     ]
   },
   {
@@ -2018,7 +2052,8 @@
     "context": "A damaged cable interrupted internet access at the library. Technicians restored service before noon.",
     "history": [],
     "references": [
-      "Cable damage disrupted library internet."
+      "Cable damage disrupted library internet.",
+      "Cable damage cut internet access at the library."
     ]
   },
   {
@@ -2032,7 +2067,8 @@
     "context": "A damaged cable interrupted internet access at the library. Technicians restored service before noon.",
     "history": [],
     "references": [
-      "Technicians restored service before noon."
+      "Technicians restored service before noon.",
+      "Technicians reinstated internet service before midday."
     ]
   },
   {
@@ -2046,7 +2082,8 @@
     "context": "The bakery had more bread than customers needed. It donated the extra loaves to a shelter.",
     "history": [],
     "references": [
-      "The bakery had surplus bread."
+      "The bakery had surplus bread.",
+      "The bakery had excess bread."
     ]
   },
   {
@@ -2060,7 +2097,8 @@
     "context": "The bakery had more bread than customers needed. It donated the extra loaves to a shelter.",
     "history": [],
     "references": [
-      "The bakery donated extra bread to a shelter."
+      "The bakery donated extra bread to a shelter.",
+      "The bakery gave surplus loaves to a shelter."
     ]
   },
   {
@@ -2074,7 +2112,8 @@
     "context": "A leak flooded the museum entrance. Visitors entered through the sculpture hall instead.",
     "history": [],
     "references": [
-      "A leak flooded the museum entrance."
+      "A leak flooded the museum entrance.",
+      "A leak left the museum entrance flooded."
     ]
   },
   {
@@ -2088,7 +2127,8 @@
     "context": "A leak flooded the museum entrance. Visitors entered through the sculpture hall instead.",
     "history": [],
     "references": [
-      "Visitors used the sculpture hall entrance."
+      "Visitors used the sculpture hall entrance.",
+      "Visitors used the sculpture hall to enter."
     ]
   },
   {
@@ -2102,7 +2142,8 @@
     "context": "The ferry lost power near the pier. A tugboat brought it safely back.",
     "history": [],
     "references": [
-      "The ferry lost power near the pier."
+      "The ferry lost power near the pier.",
+      "The ferry suffered power loss near the pier."
     ]
   },
   {
@@ -2116,7 +2157,8 @@
     "context": "The ferry lost power near the pier. A tugboat brought it safely back.",
     "history": [],
     "references": [
-      "A tugboat returned the ferry safely."
+      "A tugboat returned the ferry safely.",
+      "A tugboat brought the ferry safely back."
     ]
   },
   {
@@ -2130,7 +2172,8 @@
     "context": "The clinic ran out of paper forms. Staff switched to digital registration.",
     "history": [],
     "references": [
-      "The clinic ran out of paper forms."
+      "The clinic ran out of paper forms.",
+      "The clinic exhausted its supply of paper forms."
     ]
   },
   {
@@ -2144,7 +2187,8 @@
     "context": "The clinic ran out of paper forms. Staff switched to digital registration.",
     "history": [],
     "references": [
-      "Staff switched to digital registration."
+      "Staff switched to digital registration.",
+      "Staff adopted electronic registration."
     ]
   },
   {
@@ -2158,7 +2202,8 @@
     "context": "The heat damaged seedlings in the greenhouse. Volunteers installed shade cloth.",
     "history": [],
     "references": [
-      "Heat damaged greenhouse seedlings."
+      "Heat damaged greenhouse seedlings.",
+      "Greenhouse seedlings suffered heat damage."
     ]
   },
   {
@@ -2172,7 +2217,8 @@
     "context": "The heat damaged seedlings in the greenhouse. Volunteers installed shade cloth.",
     "history": [],
     "references": [
-      "Volunteers installed shade cloth."
+      "Volunteers installed shade cloth.",
+      "Volunteers put up shade cloth."
     ]
   },
   {
@@ -2186,7 +2232,8 @@
     "context": "The concert sold out within minutes. Organizers added a Sunday performance.",
     "history": [],
     "references": [
-      "The concert sold out quickly."
+      "The concert sold out quickly.",
+      "All concert tickets sold within minutes."
     ]
   },
   {
@@ -2200,7 +2247,8 @@
     "context": "The concert sold out within minutes. Organizers added a Sunday performance.",
     "history": [],
     "references": [
-      "Organizers added a Sunday performance."
+      "Organizers added a Sunday performance.",
+      "Organizers scheduled another show for Sunday."
     ]
   },
   {
@@ -2214,7 +2262,8 @@
     "context": "Snow blocked the mountain road. Crews cleared a single lane for ambulances.",
     "history": [],
     "references": [
-      "Snow blocked the mountain road."
+      "Snow blocked the mountain road.",
+      "Snow made the mountain road impassable."
     ]
   },
   {
@@ -2228,7 +2277,8 @@
     "context": "Snow blocked the mountain road. Crews cleared a single lane for ambulances.",
     "history": [],
     "references": [
-      "Crews cleared one lane for ambulances."
+      "Crews cleared one lane for ambulances.",
+      "Crews opened one lane for ambulances."
     ]
   },
   {
@@ -2242,7 +2292,8 @@
     "context": "A publisher spotted errors in a new textbook. It issued a corrected edition at no charge.",
     "history": [],
     "references": [
-      "The publisher found textbook errors."
+      "The publisher found textbook errors.",
+      "The publisher discovered mistakes in a new textbook."
     ]
   },
   {
@@ -2256,7 +2307,8 @@
     "context": "A publisher spotted errors in a new textbook. It issued a corrected edition at no charge.",
     "history": [],
     "references": [
-      "The publisher supplied a free corrected edition."
+      "The publisher supplied a free corrected edition.",
+      "The publisher released a corrected edition for free."
     ]
   },
   {
@@ -2270,7 +2322,8 @@
     "context": "The team noticed a sharp rise in energy use. It set computers to sleep overnight.",
     "history": [],
     "references": [
-      "The team noticed rising energy use."
+      "The team noticed rising energy use.",
+      "The team spotted a surge in energy consumption."
     ]
   },
   {
@@ -2284,7 +2337,8 @@
     "context": "The team noticed a sharp rise in energy use. It set computers to sleep overnight.",
     "history": [],
     "references": [
-      "Computers were set to sleep overnight."
+      "Computers were set to sleep overnight.",
+      "The team scheduled overnight sleep mode for computers."
     ]
   },
   {
@@ -2298,7 +2352,8 @@
     "context": "A broken freezer threatened the food supply. Workers moved the food into refrigerated trucks.",
     "history": [],
     "references": [
-      "Freezer failure threatened food supplies."
+      "Freezer failure threatened food supplies.",
+      "A malfunctioning freezer put food supplies at risk."
     ]
   },
   {
@@ -2312,7 +2367,8 @@
     "context": "A broken freezer threatened the food supply. Workers moved the food into refrigerated trucks.",
     "history": [],
     "references": [
-      "Workers transferred food to refrigerated trucks."
+      "Workers transferred food to refrigerated trucks.",
+      "Workers relocated the food to refrigerated trucks."
     ]
   },
   {
@@ -2326,7 +2382,8 @@
     "context": "Birds built nests on the footbridge. The council closed it until the chicks fledged.",
     "history": [],
     "references": [
-      "Birds nested on the footbridge."
+      "Birds nested on the footbridge.",
+      "Birds made nests on the footbridge."
     ]
   },
   {
@@ -2340,7 +2397,8 @@
     "context": "Birds built nests on the footbridge. The council closed it until the chicks fledged.",
     "history": [],
     "references": [
-      "The council closed the bridge until fledging."
+      "The council closed the bridge until fledging.",
+      "The council shut the footbridge until chicks could fly."
     ]
   },
   {
