@@ -16,7 +16,7 @@ import experiment
 import vram
 
 
-SCHEMA = "aqos-pilot-1"
+SCHEMA = "aqos-pilot-2"
 DEFAULTS = ("f16","q8","q4","smollm2-360m-q4","smollm2-360m-q8")
 
 
@@ -75,9 +75,10 @@ def attempt(candidate,analysis,case,hw,profiles,monitor,execute):
         if not all(core.valid_peak(measured.get(k)) for k in
                    ("elapsed_s","peak_mb","content_tokens","tokens_s","first_s")):
             raise core.WorkerFailure("Incomplete measurements")
-        quality = evaluation.score(case,measured.pop("answer"))
+        grades = evaluation.assess(case, measured.pop("answer"), measured.get("truncated"))
         result.update(measured)
-        result.update(quality=quality,score=experiment.score(quality,measured["elapsed_s"],measured["peak_mb"]))
+        result.update(grades)
+        result["score"] = experiment.score(grades["quality"],measured["elapsed_s"],measured["peak_mb"])
     except core.WorkerFailure as exc:
         if str(exc)=="Worker cleanup failed":
             raise
@@ -118,7 +119,7 @@ def collect(rows,cases,repeats,folder,profiles,monitor,probe=core.hardware,
             else:
                 trial = attempt(candidate,a,case,probe(),profiles,monitor,execute)
             group["trials"][key] = trial
-            core.log(folder/"attempts.jsonl",dict(case=case["id"],repeat=i,candidate=key,**trial))
+            core.log(folder/"attempts.jsonl",dict(schema=SCHEMA,case=case["id"],repeat=i,candidate=key, budget=case["limit"],**trial))
         core.log(folder/"trials.jsonl",group)
         print(f"{index}/{len(workload)} {case['id']}",flush=True)
 
@@ -131,7 +132,10 @@ def report(groups,rows):
         skipped = sum(bool(t.get("skipped")) for t in trials)
         stats = dict(success=len(valid),skipped=skipped,failed=len(trials)-skipped-len(valid),
                      reasons=dict(Counter(t["error"] for t in trials if "error" in t)))
-        for field in ("elapsed_s","first_s","tokens_s","quality","peak_mb","gpu_peak_used_mb",
+        stats.update(truncated=sum(t.get("truncated") is True for t in valid),
+                     unknown_finish=sum(t.get("truncated") is None for t in valid),
+                     wrapped_matches=sum(t.get("scoring_method")=="wrapped" for t in valid))
+        for field in ("elapsed_s","first_s","tokens_s","quality","strict_quality","peak_mb","gpu_peak_used_mb",
                       "gpu_delta_mb","worker_vram_peak_mb"):
             values = sorted(t[field] for t in valid if t.get(field) is not None)
             if values:
@@ -149,12 +153,17 @@ def main():
     parser.add_argument("--repeats",type=int,default=3)
     parser.add_argument("--plan",action="store_true",help="Preflight only, without launching workers")
     parser.add_argument("--smoke",action="store_true",help="One training prompt per candidate")
+    parser.add_argument("--cases",nargs="+",help="Diagnostic subset of unsealed case IDs")
     args = parser.parse_args()
     if args.repeats < 1:
         parser.error("Repeats must be positive")
     targets = ["cpu","cuda"] if args.devices=="both" else [args.devices]
     profiles = devices.profiles()
     cases = evaluation.cases()
+    if args.cases:
+        cases = [c for c in cases if c["id"] in args.cases]
+        if args.smoke or len(cases)!=len(args.cases):
+            parser.error("Choose unique available cases without --smoke")
     if args.smoke:
         cases = [next(c for c in cases if c["split"]=="train")]
         args.repeats = 1

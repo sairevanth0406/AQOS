@@ -287,7 +287,7 @@ def route(request, choose=lambda *_: None, run=execute, probe=hardware, registry
         attempt["elapsed_s"] = time.perf_counter()-attempt_start
         answer = result["answer"]
         result = {k:v for k,v in result.items() if k in (
-            "device", "content_tokens", "history_tokens", "current_tokens", "measurement_s", "gpu_error", "runtime_version", "executed_model_id", "architecture", "chat_format", "trained_context", "template_sha256",
+            "finish_reason", "truncated", "output_limit", "device", "content_tokens", "history_tokens", "current_tokens", "measurement_s", "gpu_error", "runtime_version", "executed_model_id", "architecture", "chat_format", "trained_context", "template_sha256",
             "executed_id", "executed_digest", "executed_format", "tokens", "load_s",
             "verification_s", "first_s", "generation_s", "tokens_s", "elapsed_s", "peak_mb", "cpu_pct")}
         event.update(selected=row["id"], selected_model=row["model_id"],

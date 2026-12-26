@@ -42,6 +42,7 @@ def main():
     after = path.stat()
     if (before.st_size,before.st_mtime_ns,before.st_ino) != (after.st_size,after.st_mtime_ns,after.st_ino):
         raise ValueError("Artifact changed during loading")
+    finish_reason = None
     parts = []
     first = None
     count = 0
@@ -50,7 +51,9 @@ def main():
         messages=messages,
         temperature=0, max_tokens=request["limit"], stream=True
     ):
-        delta = chunk["choices"][0]["delta"].get("content")
+        choice = chunk["choices"][0]
+        finish_reason = choice.get("finish_reason") or finish_reason
+        delta = choice["delta"].get("content")
         if delta:
             first = first or time.perf_counter()
             parts.append(delta)
@@ -61,7 +64,9 @@ def main():
     info.update(measure(model, messages))
     info["measurement_s"] = time.perf_counter() - measured
     metrics = dict(info, device="cuda" if gpu else "cpu", runtime_version=__version__,
-                   worker_pid=os.getpid())
+                   worker_pid=os.getpid(), finish_reason=finish_reason,
+                   truncated=None if finish_reason not in ("length","stop") else finish_reason=="length",
+                   output_limit=request["limit"])
     if sys.platform == "win32":
         # A Windows venv launcher can be the PID observed by the parent.
         import psutil

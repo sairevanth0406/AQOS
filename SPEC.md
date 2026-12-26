@@ -2,7 +2,7 @@
 
 [Design contract](DESIGN.md) · [HLD, LLD and supporting diagrams](diagrams/README.md)
 
-## Design revision 1.8
+## Design revision 1.9
 
 - [x] Option A — Use frozen GGUF weights across model families. Keep Qwen2.5-0.5B-Instruct as the validated Windows baseline. Fit AQOS predictors from locally measured trials, without importing pretrained routers.
 - [x] Implement offline per-variant estimation and replay. Verify on fixtures only. Keep promotion separate from fitting.
@@ -54,17 +54,55 @@ Verification for revision 1.7 covered 49 automated tests, browser selection tota
 
 ### Research and delivery
 
-Revision 1.8 verification on 26 December 2026: 58 tests passed, two HTTP tests skipped. The 900-slot fixture covered 69 training groups and 21 validation groups across repeats. No real inference or CUDA measurement is claimed for this run. The local laptop has the three Qwen files only. Keep the paired run on the prepared NVIDIA laptop.
+#### C12 baseline evidence · aqos-pilot-1
 
-- [x] C10 — Add pre-decision workload signals and measure message content with the loaded tokenizer. Fixture coverage only on this host.
-- [ ] Compare actual token counts across both model families. Chat wrapper overhead remains outside these counts.
-- [x] C11 pilot — Add 30 reference cases across seven tasks, 23 training and seven validation. Validate references, split isolation, numeric signs, exact code output, ROUGE-L and character overlap.
-- [ ] C11 final — Independently review references, expand groups and freeze an untouched final test set. This pilot alone cannot support a generalization claim.
-- [x] C12 engineering: [Paired study](STUDY.md) with fixed CPU/CUDA attempts, identity and offload checks, separate skips, sampled device VRAM and optional process VRAM. Tested 900 simulated slots only.
-- [x] C13 engineering: Encode family, size, format, device, resource snapshot and workload signals for offline predictor evaluation. Preserve the legacy CPU input contract.
-- [ ] Run the 10-slot smoke check on the prepared NVIDIA host, then collect the 900-slot pilot and review missing measurements. This Intel host still reports WinError 4551.
-- [ ] C12 — Collect repeated real observations including controlled resource pressure and switching.
-- [ ] C13 — Train and validate performance predictors using model family, size, precision and workload features.
+The earlier 900-slot fixture checked software behavior. The following results are from real Windows inference on the RTX 3050 laptop at commit 1be0062. Local run directories are excluded from Git.
+
+- [x] Smoke run 1798293246472589700 completed 10/10 executions with nine reference matches. Qwen Q4 CUDA missed the reference.
+- [x] Run 1798293383514049800 covered 30 prompts × 3 repetitions × 5 variants × 2 devices in 49.6 minutes. Of 900 slots, 899 succeeded, none failed and one was skipped. The runner marked the comparison incomplete. Qwen Q8 CUDA skipped validation case context-4, repeat index 2, at 89% GPU load. Preserve the skip and exclude its unmatched CPU result from paired estimates.
+
+| Successful trials | Runs | Mean latency (s) | P95 (s) | First content (s) | Mean tokens/s | Mean peak RAM (MiB) | Mean quality |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| CPU 0.3.19 | 450 | 3.04 | 5.40 | 1.79 | 14.78 | 686 | 0.2425 |
+| CUDA 0.3.4 | 449 | 3.27 | 6.09 | 1.98 | 36.11 | 982 | 0.2321 |
+
+Across 449 matched pairs, CUDA generation was faster in all 449 but end-to-end latency was lower in only 91. Mean loading took 1.06 s on CUDA and 0.52 s on CPU. The prompt-level bootstrap interval for CUDA minus CPU latency included zero (approximately −0.05 to +0.45 s). Runtime versions differ. These cold starts with roughly 10.5 output tokens per response cannot establish general device superiority. NVML returned 55,334 samples with zero read errors and 1,587 MiB maximum device usage. Per-worker VRAM was unavailable.
+
+All 150 math and 120 code trials scored zero under strict v1 rules. Separate checks found correct arithmetic embedded in prose, wrong answers and incomplete output. The original logs omit answers and finish reasons, so the relative causes cannot be reconstructed. Do not rescore v1 from guesses.
+
+#### Preliminary C13 replay · same v1 run
+
+Training used 23 prompts and validation used seven, with three repetitions each. The 21 validation decisions are not independent prompts. Higher utility is better.
+
+| Policy | Quality | Utility | Mean seconds |
+|---|---:|---:|---:|
+| Existing heuristic | 0.1144 | 0.0444 | 3.17 |
+| Learned tree | 0.1360 | 0.0964 | 1.92 |
+| Offline optimizer | 0.1352 | 0.0942 | 2.33 |
+| Fixed SmolLM2 Q8 CPU | 0.2091 | 0.1636 | 2.41 |
+
+The optimizer chose SmolLM2 Q4 CPU 18 times and Qwen Q4 CPU three times. It beat the heuristic but missed the best fixed baseline. No promotion. Mean absolute errors were 0.252 quality points, 0.379 seconds and 17 MiB of peak host RAM. Failure was a constant target with no observed execution failures.
+
+#### C12.1–C12.2 validation · aqos-pilot-2
+
+Run 1798298018296425300 used SmolLM2 Q8 on CPU and CUDA for math-3, math-5, code-3 and code-4, one repetition each. All eight executions stopped normally. Strict matches were 0/8. Extracted matches were 2/8, both math-3. Separate one-token probes reported length stops on both devices. Longer code responses still included wrong values or program text. This diagnostic subset is not a new full pilot or a quality improvement estimate. All 64 automated tests passed with HTTP enabled.
+
+#### Revised checkpoints
+
+- [x] C10 engineering — Collect workload signals and model-specific content counts. Real counts were recorded in v1.
+- [ ] C10 validation — Compare tokenizers and quantify template overhead before routing.
+- [x] C11 pilot — 30 cases across seven tasks with disjoint training and validation groups.
+- [ ] C11 final — Review references and freeze an untouched test split alongside C12.3.
+- [x] C12 engineering — [Paired study](STUDY.md) with fixed device identities, skips and sampled VRAM.
+- [x] C12.1 — Preserve strict scores and separately recognize explicit numeric conclusions and literal output wrappers. No generated program execution. Version quality labels as aqos-pilot-2.
+- [x] C12.2 — Increase per-task output budgets, log finish reasons and distinguish limit stops, normal stops and unknowns. The chat defaults remain unchanged.
+- [ ] C12.3 — Expand toward 150–300 reviewed prompts. Include multi-turn and long contexts, group related prompts and seal independent test cases.
+- [ ] C12.4 — Calibrate larger model families and variants subject to hardware, permissions and storage.
+- [ ] C12.5 — Measure resident workers, cold starts and switching costs separately.
+- [ ] C12.6 — Run controlled CPU, RAM and GPU contention experiments, separating simulated caps from measured load.
+- [ ] C12.7 — Repeat the expanded paired study under a frozen metric and budget version. Audit omissions, stop reasons and disagreement between strict and extracted scores. Keep v1 separate.
+- [x] C13 engineering — Offline model and device predictors and preliminary v1 replay.
+- [ ] C13 final — Retrain and validate on reviewed data. Assess failure prediction only if failure examples exist.
 - [ ] C14 — Optimize across feasible model, size, precision and supported device combinations. Preserve baseline fallback and rollback.
 - [ ] C15 — Evaluate baselines and ablations. Report uncertainty and negative results.
 - [ ] C16 — Add local SQLite observations and an interactive dashboard. Verify live HTTP.

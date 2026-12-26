@@ -42,7 +42,7 @@ def chrf(a,b):
     return 5*p*r/(orders*(4*p+r)) if p else 0.
 
 
-def score(case,answer):
+def strict_score(case,answer):
     metric = METRICS[case["task"]]
     def single(ref):
         if metric=="numeric":
@@ -57,6 +57,45 @@ def score(case,answer):
             return chrf(a,b)
         return float(a==b)
     return max(single(ref) for ref in case["references"])
+
+
+def extract(task, answer):
+    """Recognize a narrow set of complete answer forms, never execute code."""
+    text = answer.strip().replace("−", "-") if task == "math" else answer.strip()
+    if task == "math":
+        # Require a final answer marker. Do not search all numbers for a match.
+        match = re.fullmatch(
+            rf"(?:(?:the )?(?:final answer|answer|result|solution)(?: is|:)|"
+            rf"x\s*=|[-+*/().,\d\s%]+(?:=| is)|"
+            rf"(?:the )?[-+.,\d\s]+(?:percent of|times|minus|plus|divided by) [-+.,\d\s]+ is|"
+            rf"the average of [-+.,\d\s]+(?:and [-+.,\d\s]+)? is)"
+            rf"\s*({NUMBER.pattern})[.!]?", text, re.I)
+        return match[1] if match else None
+    if task == "code":
+        # Compare literal output, preserving case and internal spacing.
+        text = re.sub(r"^(?:(?:the )?(?:expected )?output(?: of \x60[^\x60\n]+\x60(?: in Python)?)?"
+                      r"(?: is:?|:)|(?:it|this) prints)\s*",
+                      "", text, count=1, flags=re.I)
+        block = re.fullmatch(r"\x60{3}(?:text|plaintext|output)?\s*\n(.+?)\n\x60{3}", text, re.S)
+        inline = re.fullmatch(r"\x60([^\x60\n]+)\x60\.?", text)
+        if block or inline:
+            return (block or inline)[1]
+        return text if "\x60" not in text else None
+
+
+def assess(case, answer, truncated=False):
+    strict = strict_score(case, answer)
+    quality = strict
+    method = "strict"
+    if case["task"] in ("math", "code") and not strict and not truncated:
+        value = extract(case["task"], answer)
+        if value is not None and strict_score(case, value):
+            quality, method = 1.0, "wrapped"
+    return dict(quality=quality, strict_quality=strict, scoring_method=method)
+
+
+def score(case, answer):
+    return assess(case, answer)["quality"]
 
 
 def cases(path=Path("pilot_cases.json")):

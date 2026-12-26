@@ -14,7 +14,8 @@ flowchart TD
     B2 -->|Yes| F
     B2 -->|No| B3[Record skip and exclude from fit]
     F --> B4[Check identity and collect RAM and VRAM]
-    B4 --> Y[Score with task references]
+    B4 --> Z[Record budget and runtime stop reason]
+    Z --> Y[Keep strict and extracted scores separately]
     Y --> S[Successful executions]
     S --> P[Fit quality, latency and RAM estimators]
     F --> R[Fit failure risk on attempted executions]

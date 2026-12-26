@@ -77,6 +77,23 @@ class StudyTests(unittest.TestCase):
             self.assertTrue(t["skipped"])
             run.assert_not_called()
 
+    def test_grade_and_stop_summary(self):
+        row = self.rows[0]
+        case = next(c for c in self.cases if c["id"]=="math-3")
+        groups = []
+        for flag in (True, False, None):
+            result = dict(generation(study.artifact(row),"15 percent of 240 is 36"),
+                          device="cpu",runtime_version="cpu-v",peak_mb=500,elapsed_s=1,
+                          first_s=.2,content_tokens=10,tokens_s=5,truncated=flag)
+            trial = study.attempt(row,self.a,case,self.hw,self.profiles,vram.Monitor(),
+                                  Mock(return_value=result))
+            self.assertNotIn("answer",trial)
+            self.assertEqual(trial["strict_quality"],0)
+            self.assertEqual(trial["quality"],0 if flag else 1)
+            groups.append({"trials":{row["id"]:trial}})
+        stats = study.report(groups,[row])[row["id"]]
+        self.assertEqual((stats["truncated"],stats["unknown_finish"],stats["wrapped_matches"]),(1,1,2))
+
     def test_invalid_inventory(self):
         with self.assertRaisesRegex(ValueError,"Not installed: missing"):
             study.candidates([],["missing"],["cpu"],{})

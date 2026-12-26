@@ -156,7 +156,7 @@ def main():
     if any("target" in row for row in rows):
         config = json.loads((args.run/"inputs.json").read_text(encoding="utf8"))
         expected = {(c["id"],i) for c in config["cases"] for i in range(config["repeats"])}
-        if (len(groups)!=len(expected) or {(g["id"],g["repeat"]) for g in groups}!=expected
+        if (any(g.get("schema") != config["schema"] for g in groups) or len(groups)!=len(expected) or {(g["id"],g["repeat"]) for g in groups}!=expected
                 or any(set(g["trials"])!={r["id"] for r in rows} for g in groups)):
             parser.error("Incomplete or duplicated paired study")
     report = evaluate(groups, rows)

@@ -1,10 +1,10 @@
-# AQOS design contract · 1.8
+# AQOS design contract · 1.9
 
 [Architecture and diagrams](diagrams/README.md) · [Task tracker](SPEC.md)
 
 ## Paired study contract
 
-[Schema and acceptance checks](STUDY.md) for revision 1.8. Run fixed device trials without fallback, independently of chat. Preserve the original CPU experiment. The paired replay shares no live weights or policies with chat. Only pre-decision features may enter the predictor.
+[Schema and acceptance checks](STUDY.md) for revision 1.9. The v2 pilot separates strict task scores from extracted correctness, raises output budgets and records runtime stop reasons. Treat versions as distinct studies. Keep completion data out of routing features. Run fixed device trials without fallback, independently of chat. Preserve the original CPU experiment. The paired replay shares no live weights or policies with chat. Only pre-decision features may enter the predictor.
 
 ## Revision 1.7 — Hardware-aware setup and chat
 
