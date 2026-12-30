@@ -30,6 +30,20 @@ class StudyTests(unittest.TestCase):
         self.cases = evaluation.cases()
         self.a = core.analyze("Calculate 2+2")
 
+    def test_expanded_inventory(self):
+        base = core.bank("bank.json") + artifacts.catalog()
+        rows = study.candidates(base, study.EXPANDED, ["cpu", "cuda"], self.profiles)
+        self.assertEqual(len(self.rows), 10)
+        self.assertEqual(len({r["id"] for r in rows}), 16)
+        self.assertEqual(len({r["model_id"] for r in rows}), 4)
+        self.assertEqual({r["parameters_b"] for r in rows}, {.36, .5, 1.5, 1.7})
+        for r in rows:
+            self.assertEqual(r["family_vocab"], ["Qwen2.5", "SmolLM2"])
+            self.assertIn(r["feature_family"], r["family_vocab"])
+        self.assertEqual(study.artifact(rows[0])["family"], base[0]["family"])
+        with self.assertRaisesRegex(ValueError, "Not installed"):
+            study.candidates(base[:-1], study.EXPANDED, ["cpu"], self.profiles)
+
     def test_full_fixture(self):
         def fake(row, a, gpu_python, sample):
             device = "cuda" if gpu_python else "cpu"
@@ -111,6 +125,11 @@ class StudyTests(unittest.TestCase):
         self.assertEqual(x["cpu_pct"],77)
         self.assertEqual(x["gpu_free_mb"],4500)
         self.assertEqual(x["cuda"],1)
+        self.assertEqual(x["family=Qwen2.5"], 1)
+        legacy = dict(row, family_vocab=[row["family"], "SmolLM2"])
+        del legacy["feature_family"]
+        old = dict(zip(predictors.feature_names(legacy), predictors.vector(g, legacy)))
+        self.assertEqual(old["family=Qwen2.5-0.5B-Instruct"], 1)
         self.assertEqual(g["x"][-1],self.hw["cpu_pct"])
 
     def test_metric_scopes(self):

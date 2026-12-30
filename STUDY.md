@@ -59,6 +59,30 @@ $id = "qwen25-15b-q4"
 
 The selected CPU check measures short and longer cold generations. CUDA checks actual offload and uses a conservative allowance of file MiB rounded down plus 1,024 MiB, with another 512 MiB required free. Inspect both profiles and the four training attempts for device, identity, finish reason, omissions and errors. NVML device usage includes other processes. Keep calibration separate from estimates of quality and speed. The default study still uses five variants. Only the explicit expanded plan includes the sixth.
 
+### C12.4b expanded inventory
+
+The explicit `--expanded` option selects the original five variants, Qwen2.5 1.5B Q4 and SmolLM2 1.7B Q4 and Q8. It cannot be combined with `--variants`. Missing or ineligible configurations block preflight. The default five-variant study remains available for historical comparison.
+
+The two files from [the pinned SmolLM2 conversion](https://huggingface.co/bartowski/SmolLM2-1.7B-Instruct-GGUF/tree/1f03464768bfcc0319fc50da8ff5fb20b6417ba2) require 2,876,024,768 bytes combined. The installer checks SHA-256 and exact sizes against catalog.json. Use the same setup and stop on any error. The diagnostic command executes eight training slots. The last command only plans the expanded study.
+
+~~~powershell
+$python = ".\local\pilot-env\Scripts\python.exe"
+$ids = @("smollm2-1.7b-q4", "smollm2-1.7b-q8")
+foreach ($id in $ids) {
+    & $python artifacts.py --id $id --download
+    if ($LASTEXITCODE) { throw "Artifact verification failed for $id" }
+}
+& $python prepare.py --variants @ids
+if ($LASTEXITCODE) { throw "CPU calibration failed" }
+& $python devices.py --variants @ids
+if ($LASTEXITCODE) { throw "CUDA calibration failed" }
+& $python study.py --dataset candidate --devices both --variants @ids --cases c123-math-01-b c123-context-01-b --repeats 1
+if ($LASTEXITCODE) { throw "Diagnostic run failed" }
+& $python study.py --dataset candidate --devices both --expanded --plan
+~~~
+
+Inspect attempts for skips and device mismatches even when the process exits successfully. For new study manifests the predictor uses feature_family to combine the two Qwen sizes under Qwen2.5 while preserving parameters_b. Older manifests retain their original family encoding. Refit predictors on the new inventory and keep historical runs separate.
+
 ## C12.3 candidate review
 
 The 30-case pilot is still the default. Use the following commands from the project root for the opt-in [candidate workload](candidate_cases.json). The first command checks eligibility only. The second runs four real development trials.

@@ -39,7 +39,9 @@ def vector(group, row, launch=None):
         x.extend([row["parameters_b"],int(row["target"]=="cuda"),int(bool(gpu)),
                   gpu.get("total_mb",0),gpu.get("free_mb",0),gpu.get("utilization_pct",0),
                   row["estimated_vram_mb"]])
-        x.extend(int(row["family"]==v) for v in row["family_vocab"])
+        # Historical manifests recorded the registry family directly.
+        family = row.get("feature_family", row["family"])
+        x.extend(int(family == v) for v in row["family_vocab"])
         x.extend(int(row["format"]==v) for v in row["format_vocab"])
     if len(x) != len(feature_names(row)) or not all(math.isfinite(v) for v in x):
         raise ValueError("Invalid feature vector")

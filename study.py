@@ -20,6 +20,14 @@ SCHEMA = "aqos-pilot-2"
 DEFAULTS = ("f16","q8","q4","smollm2-360m-q4","smollm2-360m-q8")
 
 
+EXPANDED = (*DEFAULTS, "qwen25-15b-q4", "smollm2-1.7b-q4", "smollm2-1.7b-q8")
+
+
+def feature_family(row):
+    # Keep the pinned registry identity intact. Size already has its own feature.
+    return "Qwen2.5" if row["family"] == "Qwen2.5-0.5B-Instruct" else row["family"]
+
+
 def verify_development(cases, lock, scorer):
     """Pin the ordered development records, including keys, histories and budgets."""
     payload = json.dumps(cases, sort_keys=True, separators=(",", ":")).encode()
@@ -41,10 +49,10 @@ def candidates(rows, ids, targets, profiles):
     if missing:
         raise ValueError("Not installed: "+", ".join(sorted(missing))+". Check --variants.")
     selected = [indexed[k] for k in ids]
-    families = sorted({r["family"] for r in selected})
+    families = sorted({feature_family(r) for r in selected})
     formats = sorted({r["format"] for r in selected})
     return [dict(r, id=r["id"]+"@"+device, artifact_id=r["id"],
-                 target=device, family_vocab=families, format_vocab=formats,
+                 target=device, feature_family=feature_family(r), family_vocab=families, format_vocab=formats,
                  estimated_vram_mb=profiles.get(r["id"],{}).get("vram_mb")
                  if device=="cuda" else 0)
             for r in selected for device in targets]
@@ -167,7 +175,10 @@ def report(groups,rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--devices",choices=["cpu","cuda","both"],default="cpu")
-    parser.add_argument("--variants",nargs="+",default=list(DEFAULTS))
+    inventory = parser.add_mutually_exclusive_group()
+    inventory.add_argument("--variants", nargs="+", default=DEFAULTS)
+    inventory.add_argument("--expanded", dest="variants", action="store_const",
+                           const=EXPANDED, help="Use the eight C12.4b variants")
     parser.add_argument("--repeats",type=int,default=3)
     parser.add_argument("--plan",action="store_true",help="Preflight only, without launching workers")
     parser.add_argument("--smoke",action="store_true",help="One training prompt per candidate")

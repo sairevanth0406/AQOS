@@ -130,7 +130,7 @@ The [aggregate receipt](holdout_receipt.json) records zero duplicate inputs and 
 
 The holdout is sealed operationally by keeping it outside Git and all development loaders. Local users with filesystem access can still read it. See the [custody procedure](STUDY.md#c123d-development-freeze). Freeze policy and evaluation settings before the final run. No AQOS inference used the new cases. The private verifier passed, 72 automated tests passed with HTTP enabled and the plan confirmed ten configurations for 4,200 development slots. No full experiment was run.
 
-#### C12.4 larger model calibration (2026-12-30, in progress)
+#### C12.4a larger model calibration (2026-12-30)
 
 The first expansion uses the existing pinned qwen25-15b-q4 entry. The Windows installer verified all 1,117,320,736 bytes and the SHA-256 digest against catalog.json. Chat selections and the five-variant study defaults are unchanged. The [targeted calibration commands](STUDY.md#c124-targeted-calibration-on-windows) preserve unrelated valid profiles and reject unknown IDs. An existing CUDA profile for another variant cannot satisfy a targeted request.
 
@@ -144,6 +144,23 @@ Training-only run 1798628529299181000 used one cold trial per device per case. A
 | c123-context-01-b | 19.03 | 7.41 | 1,624.3 |
 
 NVML includes other GPU users. These diagnostics establish compatibility only. The expanded preflight admitted six variants across two families and two devices for 140 development cases and three repetitions (5,040 planned slots). The full experiment remains pending. All 74 HTTP-enabled suite tests passed. The private holdout stayed closed.
+
+#### C12.4b expanded inventory (2026-12-30)
+
+The [expanded study](STUDY.md#c124b-expanded-inventory) adds SmolLM2 1.7B Q4_K_M and Q8_0 from [the pinned conversion](https://huggingface.co/bartowski/SmolLM2-1.7B-Instruct-GGUF/tree/1f03464768bfcc0319fc50da8ff5fb20b6417ba2). Both files passed size and SHA-256 checks. They used 2,876,024,768 of 6,529,564,800 available model-budget bytes. This pairs two precisions at a larger size within the second family. Defer Qwen 1.5B Q8 to limit additional memory pressure and Llama 3.2 pending license review. No new family or chat preference was added.
+
+Both variants passed short and longer CPU and CUDA execution checks. Both answered the short CPU arithmetic probe correctly and missed it with repeated context. The largest training worker peaks were 2,692.4 and 2,692.6 MiB. Use 3,100 MiB for each host floor after 15% headroom and rounding, plus 512 MiB reserve. CUDA allowances are 2,030 and 2,760 MiB respectively plus 512 MiB. The NVML peaks below include other applications.
+
+| Training diagnostic | CPU seconds | CUDA seconds | Full matches | Peak GPU used MiB |
+|---|---:|---:|---:|---:|
+| Q4 math-01-b | 8.68 | 5.91 | 2/2 | 2,309 |
+| Q4 context-01-b | 26.87 | 7.07 | 0/2 | 2,341 |
+| Q8 math-01-b | 7.51 | 8.27 | 0/2 | 3,039 |
+| Q8 context-01-b | 43.68 | 9.51 | 0/2 | 3,078 |
+
+Complete runs 1798629107922822700 (Q4) and 1798629900534802200 (Q8) each used one cold trial per device and case. All eight stopped normally. An initial Q8 calibration hit the RAM guard. After calibration succeeded, run 1798629868110119100 completed only the CUDA lookup (score zero) and skipped three slots for host budget. Retain that incomplete run separately. Do not rank models from two prompts. Measure memory pressure under C12.6.
+
+The final Windows preflight admitted all 16 configurations with 4,384 MiB host budget. Use --dataset candidate --devices both --expanded for C12.7 (140 development prompts x 8 variants x 2 devices x 3 repetitions = 6,720 slots). This is a plan only. Default inventory remains five variants. New predictor inputs encode two families and four parameter sizes separately. All 75 HTTP-enabled suite tests passed. No holdout cases were used.
 
 #### Revised checkpoints
 
@@ -160,7 +177,7 @@ NVML includes other GPU users. These diagnostics establish compatibility only. T
 - [x] C12.3c follow-up — Rebalance lookup targets, separate related template families and re-review changed groups. C12.3d supersedes the exposed groups.
 - [x] C12.3d — Freeze 140 development cases and verify a separate 28-case private holdout. Reserve final scoring for C15.
 - [x] C12.4a - Verify Qwen2.5 1.5B Q4 on CPU and CUDA and preflight the six-variant study.
-- [ ] C12.4b - Evaluate additional larger families or precisions against available RAM, storage and permissions. Record exclusions and finalize the study inventory.
+- [x] C12.4b - Evaluate additional larger families or precisions against available RAM, storage and permissions. Record exclusions and finalize the study inventory.
 - [ ] C12.5 — Measure resident workers, cold starts and switching costs separately.
 - [ ] C12.6 — Run controlled CPU, RAM and GPU contention experiments, separating simulated caps from measured load.
 - [ ] C12.7 — Repeat the expanded paired study under a frozen metric and budget version. Audit omissions, stop reasons and disagreement between strict and extracted scores. Keep v1 separate.

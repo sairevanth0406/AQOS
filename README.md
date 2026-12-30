@@ -57,6 +57,8 @@ Chat uses validated profiles from local/gpu-profiles.json when a single NVIDIA G
 
 For a larger model, follow the [targeted calibration procedure](STUDY.md#c124-targeted-calibration-on-windows). Use the same installed IDs with both calibration commands to preserve unrelated valid profiles.
 
+The [expanded inventory](STUDY.md#c124b-expanded-inventory) adds SmolLM2 1.7B Q4 and Q8. Both passed Windows CPU and CUDA execution checks. Run `study.py --dataset candidate --devices both --expanded --plan` with the pilot Python environment to check all 16 configurations without inference. The five-variant default remains unchanged.
+
 ### First real CPU pilot on Windows
 
 If Windows Application Control blocks a DLL (WinError 4551), keep security settings in place. Check the installation independently with `local\pilot-env\Scripts\python.exe pilot.py --check-runtime`. Request a policy review or an approved runtime from your administrator. To download and verify the three GGUF files independently, run `python artifacts.py --download`. A progress percentage only tracks transfer. Wait for the final verification message. No inference is attempted by that command.
