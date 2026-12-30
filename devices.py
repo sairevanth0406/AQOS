@@ -63,7 +63,12 @@ def calibrate(selected=None, progress=print):
     if not PYTHON.is_file():
         raise RuntimeError("Install the separate GPU environment first")
     records = profiles() if selected is not None else {}
-    for row in core.bank():
+    rows = core.bank()
+    if selected is not None and (not selected or not set(selected) <= {r["id"] for r in rows}):
+        progress("Select installed variant IDs for CUDA calibration")
+        return False
+    passed = set()
+    for row in rows:
         if selected is not None and row["id"] not in selected:
             continue
         records.pop(row["id"], None)
@@ -89,13 +94,17 @@ def calibrate(selected=None, progress=print):
                 break
             print(row["id"], result["device"], result["runtime_version"], round(result["elapsed_s"],2))
         else:
+            passed.add(row["id"])
             records[row["id"]] = dict(identity=row["identity"], name=devices[0]["name"],
                 vram_mb=estimate, runtime=result["runtime_version"])
     tmp = PROFILES.with_suffix(".tmp")
     tmp.write_text(json.dumps(records,indent=2),encoding="utf8")
     tmp.replace(PROFILES)
-    return bool(records)
+    return bool(passed) if selected is None else set(selected) <= passed
 
 
 if __name__ == "__main__":
-    raise SystemExit(int(not calibrate()))
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--variants", nargs="+", help="Only calibrate these CPU-approved IDs")
+    raise SystemExit(int(not calibrate(parser.parse_args().variants)))

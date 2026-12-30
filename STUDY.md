@@ -43,6 +43,22 @@ No policy is activated. Preserve inputs.json, attempts.jsonl, trials.jsonl, summ
 
 This covers 270 slots. It cannot establish GPU or cross-family performance.
 
+## C12.4 targeted calibration on Windows
+
+Use the pilot Python environment from the repository root. Check storage and available RAM before downloading. The first expansion is the optional Qwen2.5 1.5B Q4_K_M catalog entry (1,117,320,736 bytes). Run these commands in order and stop on any nonzero exit. CUDA requires the separate GPU environment. No step changes the saved chat selection or promotes a policy.
+
+~~~powershell
+$python = ".\local\pilot-env\Scripts\python.exe"
+$id = "qwen25-15b-q4"
+& $python artifacts.py --id $id --download
+& $python prepare.py --variants $id
+& $python devices.py --variants $id
+& $python study.py --dataset candidate --devices both --variants $id --cases c123-math-01-b c123-context-01-b --repeats 1
+& $python study.py --dataset candidate --devices both --variants f16 q8 q4 smollm2-360m-q4 smollm2-360m-q8 $id --plan
+~~~
+
+The selected CPU check measures short and longer cold generations. CUDA checks actual offload and uses a conservative allowance of file MiB rounded down plus 1,024 MiB, with another 512 MiB required free. Inspect both profiles and the four training attempts for device, identity, finish reason, omissions and errors. NVML device usage includes other processes. Keep calibration separate from estimates of quality and speed. The default study still uses five variants. Only the explicit expanded plan includes the sixth.
+
 ## C12.3 candidate review
 
 The 30-case pilot is still the default. Use the following commands from the project root for the opt-in [candidate workload](candidate_cases.json). The first command checks eligibility only. The second runs four real development trials.

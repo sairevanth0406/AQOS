@@ -41,6 +41,23 @@ class Onboarding(unittest.TestCase):
                 ob.provision(rows[1:],print)
             self.assertEqual(ob.preferences(),["a"])
 
+    def test_targeted_calibration_rejects_unknown_ids(self):
+        with patch("core.bank", return_value=[]), patch("core.hardware", return_value={}), \
+                patch("core.log"), patch("devices.PYTHON", Path(__file__)):
+            self.assertFalse(ob.prepare.calibrate(["missing"], lambda _: None))
+            self.assertFalse(ob.devices.calibrate(["missing"], lambda _: None))
+
+    def test_old_gpu_profile_cannot_pass_new_calibration(self):
+        import json
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "profiles.json"
+            saved = {"baseline": {"runtime": "existing"}}
+            with patch("devices.PYTHON", Path(__file__)), patch("devices.PROFILES", path), \
+                    patch("devices.profiles", return_value=saved.copy()), \
+                    patch("core.bank", return_value=[dict(id="larger", ready=False)]):
+                self.assertFalse(ob.devices.calibrate(["larger"]))
+            self.assertEqual(json.loads(path.read_text()), saved)
+
     def test_gpu_version_matches_saved_profiles(self):
         import devices
         with tempfile.TemporaryDirectory() as tmp:

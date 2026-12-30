@@ -12,6 +12,10 @@ def calibrate(selected=None, progress=print):
     runtime = importlib.util.find_spec("llama_cpp") is not None
     if not runtime:
         print("Missing runtime. Install llama-cpp-python.")
+    rows = c.bank(preflight=True)
+    if selected is not None and (not selected or not set(selected) <= {r["id"] for r in rows}):
+        progress("Select installed variant IDs for CPU calibration")
+        return False
     failed = False
     a = c.analyze("What is 2 + 2? Answer with one number.",limit=8)
     longer = c.analyze("What is 2 + 2? Answer with one number.",
@@ -19,7 +23,7 @@ def calibrate(selected=None, progress=print):
     approved = {}
     if selected is not None and (c.LOCAL/"approved.json").exists():
         approved = json.loads((c.LOCAL/"approved.json").read_text(encoding="utf8"))
-    for row in c.bank(preflight=True):
+    for row in rows:
         if selected is not None and row["id"] not in selected:
             continue
         approved.pop(row["id"], None)
@@ -65,4 +69,7 @@ def calibrate(selected=None, progress=print):
     return not failed
 
 if __name__=="__main__":
-    raise SystemExit(int(not calibrate()))
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--variants", nargs="+", help="Only calibrate these installed IDs")
+    raise SystemExit(int(not calibrate(parser.parse_args().variants)))

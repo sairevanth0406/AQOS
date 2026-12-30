@@ -31,7 +31,7 @@ py -3.12 -m venv local/pilot-env
 ```
 
 1. Review the CPU, RAM, graphics and storage scan. Rescan after changing workloads. Select recommended restores the suggested set. Clear and individual checkboxes let you choose a subset or alternatives.
-2. Check the total before clicking Download and prepare. Existing files are verified and reused. Keep the server running during setup. The optional [Qwen 1.5B Q4](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/tree/91cad51170dc346986eccefdc2dd33a9da36ead9) needs 1,117,320,736 bytes. Its 2,400 MiB host admission floor is provisional.
+2. Check the total before clicking Download and prepare. Existing files are verified and reused. Keep the server running during setup. The locally calibrated optional [Qwen 1.5B Q4](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/tree/91cad51170dc346986eccefdc2dd33a9da36ead9) needs 1,117,320,736 bytes. The Windows calibration retained its 2,400 MiB host admission floor.
 3. Chat routes only among saved, ready variants. Manage models changes the set without deleting files. New chat clears the tab conversation. Reloading also clears history. The page sends up to 20 recent pairs, and the server may omit older pairs for context capacity.
 4. On subsequent launches, AQOS rescans and enters chat when saved selections remain ready. Preferences are local to this installation, shared by browser tabs. No model downloads occur on launch.
 
@@ -54,6 +54,8 @@ uv pip install --python local/gpu-env/Scripts/python.exe --only-binary :all: --i
 ```
 
 Chat uses validated profiles from local/gpu-profiles.json when a single NVIDIA GPU has sufficient free VRAM and load below 80%. Missing profiles or telemetry leave CPU execution available. CUDA 0.3.4 and CPU 0.3.19 use different runtime versions. VRAM allowances are estimates. Speed and accuracy gains have not been established. See [the design](DESIGN.md) for exact rules.
+
+For a larger model, follow the [targeted calibration procedure](STUDY.md#c124-targeted-calibration-on-windows). Use the same installed IDs with both calibration commands to preserve unrelated valid profiles.
 
 ### First real CPU pilot on Windows
 

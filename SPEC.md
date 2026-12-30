@@ -42,7 +42,7 @@ Disk capacity determines what can be installed. RAM, device support, context cap
 ### Hardware recommendations and local chat
 
 - [x] C9.6 — Scan OS, CPU, available RAM, model storage, NVIDIA load and free VRAM on launch and rescan. Treat missing GPU telemetry as CPU only.
-- [x] C9.7 — Six catalog choices with GGUF precision, size, RAM estimate, context and pinned source. Qwen2.5-1.5B-Instruct Q4 is optional and untested locally.
+- [x] C9.7 — Six catalog choices with GGUF precision, size, RAM estimate, context and pinned source. Qwen2.5-1.5B-Instruct Q4 was untested at C9.7. See C12.4 for local results.
 - [x] C9.8 — Suggest up to three compatible variants within the combined disk budget. Favor precision and family diversity and verified device compatibility. This is a heuristic.
 - [x] C9.9 — First-run picker supports suggested and individual selections. Browser check confirmed 0 MB for the installed suggestions and 1,118 MB for the uninstalled model.
 - [x] C9.10 — A single background installer verifies selected weights, reports progress and runs missing calibration checks. Existing files are preserved. Network download coverage comes from C9.3. The browser check did not download another model.
@@ -130,6 +130,21 @@ The [aggregate receipt](holdout_receipt.json) records zero duplicate inputs and 
 
 The holdout is sealed operationally by keeping it outside Git and all development loaders. Local users with filesystem access can still read it. See the [custody procedure](STUDY.md#c123d-development-freeze). Freeze policy and evaluation settings before the final run. No AQOS inference used the new cases. The private verifier passed, 72 automated tests passed with HTTP enabled and the plan confirmed ten configurations for 4,200 development slots. No full experiment was run.
 
+#### C12.4 larger model calibration (2026-12-30, in progress)
+
+The first expansion uses the existing pinned qwen25-15b-q4 entry. The Windows installer verified all 1,117,320,736 bytes and the SHA-256 digest against catalog.json. Chat selections and the five-variant study defaults are unchanged. The [targeted calibration commands](STUDY.md#c124-targeted-calibration-on-windows) preserve unrelated valid profiles and reject unknown IDs. An existing CUDA profile for another variant cannot satisfy a targeted request.
+
+On the RTX 3050 6 GB laptop, CPU 0.3.19 passed both arithmetic probes with peak working sets of 1,751.4 and 1,815.6 MiB. Retain the 2,400 MiB host floor plus the 512 MiB reserve. CUDA 0.3.4 confirmed offload on both probes. The estimated GPU allowance is 2,089 MiB plus 512 MiB reserve. Keep the application context at 4,096 tokens.
+
+Training-only run 1798628529299181000 used one cold trial per device per case. All four stopped normally and earned full credit. No skips or failures occurred.
+
+| Training case | CPU seconds | CUDA seconds | NVML device peak MiB |
+|---|---:|---:|---:|
+| c123-math-01-b | 6.73 | 6.70 | 1,602.5 |
+| c123-context-01-b | 19.03 | 7.41 | 1,624.3 |
+
+NVML includes other GPU users. These diagnostics establish compatibility only. The expanded preflight admitted six variants across two families and two devices for 140 development cases and three repetitions (5,040 planned slots). The full experiment remains pending. All 74 HTTP-enabled suite tests passed. The private holdout stayed closed.
+
 #### Revised checkpoints
 
 - [x] C10 engineering — Collect workload signals and model-specific content counts. Real counts were recorded in v1.
@@ -144,7 +159,8 @@ The holdout is sealed operationally by keeping it outside Git and all developmen
 - [x] C12.3c — Independently review all references, wording, shared templates and split assignments. Resolve ambiguous answers, translation alternatives and summary scoring. Record reviewer decisions before freezing a new version.
 - [x] C12.3c follow-up — Rebalance lookup targets, separate related template families and re-review changed groups. C12.3d supersedes the exposed groups.
 - [x] C12.3d — Freeze 140 development cases and verify a separate 28-case private holdout. Reserve final scoring for C15.
-- [ ] C12.4 — Calibrate larger model families and variants subject to hardware, permissions and storage.
+- [x] C12.4a - Verify Qwen2.5 1.5B Q4 on CPU and CUDA and preflight the six-variant study.
+- [ ] C12.4b - Evaluate additional larger families or precisions against available RAM, storage and permissions. Record exclusions and finalize the study inventory.
 - [ ] C12.5 — Measure resident workers, cold starts and switching costs separately.
 - [ ] C12.6 — Run controlled CPU, RAM and GPU contention experiments, separating simulated caps from measured load.
 - [ ] C12.7 — Repeat the expanded paired study under a frozen metric and budget version. Audit omissions, stop reasons and disagreement between strict and extracted scores. Keep v1 separate.
