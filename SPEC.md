@@ -5,7 +5,8 @@
 ## Repository organization
 
 - [x] Group the runtime, benchmarks, tests, configuration, data, web page and guides by purpose. Update module commands, worker startup, test imports and [navigation](README.md). Preserve the frozen scorer and its default pilot path.
-- [ ] Run the reorganized suite on a Python host and verify CPU and CUDA startup in the prepared environments.
+- [x] Reorganized offline suite on host Python with C12.5 tooling (77 passed, two HTTP skips).
+- [ ] Verify CPU and CUDA startup in the prepared environments.
 
 ## Design revision 1.10
 
@@ -183,6 +184,7 @@ The final Windows preflight admitted all 16 configurations with 4,384 MiB host b
 - [x] C12.3d — Freeze 140 development cases and verify a separate 28-case private holdout. Reserve final scoring for C15.
 - [x] C12.4a - Verify Qwen2.5 1.5B Q4 on CPU and CUDA and preflight the six-variant study.
 - [x] C12.4b - Evaluate additional larger families or precisions against available RAM, storage and permissions. Record exclusions and finalize the study inventory.
+- [x] C12.5 tooling - Two requests per worker, directional transitions and separate release timing. Fixture checks only. See [experiment instructions](docs/EXPERIMENTS.md).
 - [ ] C12.5 — Measure resident workers, cold starts and switching costs separately.
 - [ ] C12.6 — Run controlled CPU, RAM and GPU contention experiments, separating simulated caps from measured load.
 - [ ] C12.7 — Repeat the expanded paired study under a frozen metric and budget version. Audit omissions, stop reasons and disagreement between strict and extracted scores. Keep v1 separate.

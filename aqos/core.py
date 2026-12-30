@@ -179,11 +179,16 @@ def stop_worker(child):
         raise WorkerFailure("Worker cleanup failed")
 
 
-def execute(row, a, worker=None, timeout=180, *, gpu_python=None, sample=None):
+def execute(row, a, worker=None, timeout=180, *, gpu_python=None, sample=None, followup=None):
     start = time.perf_counter()
     peak = 0
     cpu = 0
-    payload = json.dumps(dict(config=row, gpu=gpu_python is not None, text=a["text"], history=a.get("history", []), limit=a["limit"])).encode()
+    def message(item):
+        return dict(text=item["text"], history=item.get("history", []), limit=item["limit"])
+    request = dict(config=row, gpu=gpu_python is not None, **message(a))
+    if followup is not None:
+        request["followup"] = message(followup)
+    payload = json.dumps(request).encode()
     # Files avoid deadlock if native runtime logs or output fill pipe buffers.
     import tempfile
     with tempfile.TemporaryFile() as src, tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
@@ -226,6 +231,13 @@ def execute(row, a, worker=None, timeout=180, *, gpu_python=None, sample=None):
             except ValueError:
                 raise WorkerFailure("Malformed worker response") from None
     verify_generation(row, result)
+    if followup is not None:
+        verify_generation(row, result.get("warm"))
+        cold = result.pop("cold_done")
+        end = result.pop("warm_done")
+        if not start < cold < end <= time.perf_counter():
+            raise WorkerFailure("Inconsistent worker clock")
+        result.update(cold_s=cold-start, release_s=time.perf_counter()-end)
     if gpu_python is not None and result.get("device") != "cuda":
         raise WorkerFailure("GPU device mismatch")
     for key in ("worker_peak_bytes", "worker_cpu_s", "tokens", "first_s", "generation_s",

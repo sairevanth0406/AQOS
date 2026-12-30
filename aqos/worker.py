@@ -1,4 +1,4 @@
-"""One CPU or CUDA inference per process for deterministic unloading."""
+"""Single-use worker with an optional second benchmark request."""
 import json
 import hashlib
 import sys
@@ -42,6 +42,21 @@ def main():
     after = path.stat()
     if (before.st_size,before.st_mtime_ns,before.st_ino) != (after.st_size,after.st_mtime_ns,after.st_ino):
         raise ValueError("Artifact changed during loading")
+    def infer(payload, begin, verified, ready):
+        return generate(model, payload, config, gpu, __version__, actual,
+                        info.copy(), begin, verified, ready)
+
+    result = infer(request, start, checked, loaded)
+    if "followup" in request:
+        result["cold_done"] = time.perf_counter()
+        now = time.perf_counter()
+        result["warm"] = infer(request["followup"], now, now, now)
+        result["warm_elapsed_s"] = time.perf_counter() - now
+        result["warm_done"] = time.perf_counter()
+    print(json.dumps(result))
+
+
+def generate(model, request, config, gpu, version, actual, info, start, checked, loaded):
     finish_reason = None
     parts = []
     first = None
@@ -63,7 +78,7 @@ def main():
     count = len(model.tokenize(answer.encode(), add_bos=False))
     info.update(measure(model, messages))
     info["measurement_s"] = time.perf_counter() - measured
-    metrics = dict(info, device="cuda" if gpu else "cpu", runtime_version=__version__,
+    metrics = dict(info, device="cuda" if gpu else "cpu", runtime_version=version,
                    worker_pid=os.getpid(), finish_reason=finish_reason,
                    truncated=None if finish_reason not in ("length","stop") else finish_reason=="length",
                    output_limit=request["limit"])
@@ -74,12 +89,12 @@ def main():
         times = proc.cpu_times()
         metrics.update(worker_peak_bytes=proc.memory_info().peak_wset,
                        worker_cpu_s=times.user + times.system)
-    print(json.dumps(dict(**metrics, answer=answer, tokens=count, load_s=loaded-checked,
+    return dict(**metrics, answer=answer, tokens=count, load_s=loaded-checked,
                           verification_s=checked-start, executed_id=config["id"],
                           executed_model_id=config["model_id"],
                           executed_digest=actual, executed_format=config["format"],
                           first_s=first-start if first else None,
-                          generation_s=elapsed, tokens_s=count/max(elapsed, 1e-6))))
+                          generation_s=elapsed, tokens_s=count/max(elapsed, 1e-6))
 
 if __name__ == "__main__":
     main()

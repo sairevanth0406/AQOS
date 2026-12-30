@@ -20,3 +20,5 @@
 - [08 · Configuration lifecycle](08_Configuration_Lifecycle.md)
 
 The SVGs are editable vector files. The other views render as Mermaid on GitHub. These diagrams describe the design target. Check SPEC.md for evidence of implemented and tested behavior. Update the affected views in the same checkpoint as each architecture decision.
+
+- [09 Research experiments](09_Research_Experiments.md)

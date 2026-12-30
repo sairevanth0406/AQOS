@@ -52,3 +52,5 @@ See [setup and operation](docs/USAGE.md) for dependency installation, optional C
 - **CPU baseline** — The [18-case workload](data/workload.json) is separate from the paired study. See [benchmark and retrain](docs/USAGE.md#benchmark-and-retrain) for replay and promotion rules.
 
 AQOS uses frozen inference weights and trains its own routing predictors. Offline predictor reports do not activate a live policy. Fixture results alone cannot establish performance gains.
+
+[Switching and load experiments](docs/EXPERIMENTS.md)
