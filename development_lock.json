@@ -1,0 +1,20 @@
+{
+  "version": "c123d-dev-1",
+  "source_commit": "f1550b9",
+  "schema": "aqos-pilot-2",
+  "development_sha256": "458343368446e2eff93b92de39bf41bb160843440a4c7bc1a0727adc29a558fb",
+  "evaluation_sha256_lf": "65841950be4a997e4a77f30ce01c7693da1a99ae50659fd3496d4f8c9fa0119e",
+  "limits": {
+    "code": 128,
+    "context": 48,
+    "knowledge": 32,
+    "math": 96,
+    "reasoning": 64,
+    "summary": 96,
+    "translation": 64
+  },
+  "splits": {
+    "train": 112,
+    "validation": 28
+  }
+}

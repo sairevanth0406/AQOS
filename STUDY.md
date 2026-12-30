@@ -57,7 +57,15 @@ The draft has 12 two-case groups per task. The two members share a topic, source
 
 Only 112 training and 28 validation cases enter the study. The loader filters the 28 reserved cases before case selection, planning, manifest serialization and inference. Even an explicit --cases filter cannot select them. Three repetitions across ten configurations give 4,200 development slots. Keep the original pilot and draft runs separate using dataset, case_hash and schema in inputs.json. Resample by group_id rather than treating paired prompts or repetitions as independent observations.
 
-### C12.3c review evidence
+### C12.3d development freeze
+
+Use the candidate command above. It verifies [c123d-dev-1](development_lock.json) before filtering cases or running smoke tests. The digest covers the ordered 140 records serialized as compact sorted-key JSON with ASCII escapes. This pins group membership, dialogue, references, splits and output limits. The scorer digest uses UTF-8 with LF endings. Candidate manifests record both digests and the freeze version alongside the raw source hash. Keep aqos-pilot-2 unchanged for this comparison. Version and re-review intentional changes.
+
+The 28 public test rows are permanently retired. They remain in the historical source for reproducibility. Never report their scores as generalization evidence. The private holdout belongs outside the development loader and is excluded from Git. Run `python holdout_check.py` on the custodian machine to verify the local file against its aggregate receipt without revealing cases. Public tests use synthetic fixtures and require no private data.
+
+Keep private cases and keys out of prompts for tuning, feature design, logs, training, model selection and reports. Before final scoring, record the policy, model identities, runtime, utility weights, metrics, repetitions and exclusion rules. Use an isolated final evaluator only after that decision. Do not tune on the results or reuse an exposed set for a later policy. The receipt detects drift and does not enforce access control. Restrict local file access and keep a private backup.
+
+### C12.3c review evidence (historical)
 
 For the current draft, run `python review_audit.py` and compare its development and full results with [candidate_followup.json](candidate_followup.json). The original ledger below describes commit bf208ba. The current screen flags 139 pairs involving provisional cases and zero between training and validation. Shared operations can still escape this text screen. Review related concepts manually before freeze.
 

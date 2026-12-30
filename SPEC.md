@@ -120,20 +120,30 @@ Training vs validation produced zero matches. All 139 remaining matches involve 
 
 A separate blind AI solver answered 38 cases. All 34 non-summary answers received full credit. Two summaries matched exactly and two faithful paraphrases scored 0.75 and 0.625. No scorer changes. The final lookup checks verify every key and preserve ten long development cases. All 70 tests passed with HTTP enabled. The Windows plan admitted ten configurations for 4,200 slots. No benchmark ran.
 
+#### C12.3d development freeze and private holdout (2026-12-30)
+
+The [development lock](development_lock.json) pins the 112 training and 28 validation cases from f1550b9, including keys, order, histories, budgets and split assignments. Candidate runs check the full development digest and aqos-pilot-2 scorer before filtering and store the freeze identity in the manifest. The 30-case pilot remains the default. The 28 public test rows are retired permanently.
+
+A fresh AI author supplied 28 replacement cases in 14 pairs, four per task. The set includes six follow-ups and two long contexts. A separate blind AI reviewer flagged one ambiguous reasoning item. The author revised it and another blind reviewer verified the pair. Final agreement was 22 full scores and six equivalent responses with partial lexical scores (four summaries and two translations). Keep this metric limitation in final reporting. Reviewers found two shared reasoning skills and no repeated problem templates.
+
+The [aggregate receipt](holdout_receipt.json) records zero duplicate inputs and zero same-task instruction matches at 0.85 against all 198 public cases. The largest estimated requirement was 2,480 tokens. The combined split is 112/28/28 (66.7/16.7/16.7 percent), retaining the reviewed pairs rather than targeting the approximate 60/20/20 design split. Report uncertainty by group. Four examples per task cannot establish precise task-specific performance.
+
+The holdout is sealed operationally by keeping it outside Git and all development loaders. Local users with filesystem access can still read it. See the [custody procedure](STUDY.md#c123d-development-freeze). Freeze policy and evaluation settings before the final run. No AQOS inference used the new cases. The private verifier passed, 72 automated tests passed with HTTP enabled and the plan confirmed ten configurations for 4,200 development slots. No full experiment was run.
+
 #### Revised checkpoints
 
 - [x] C10 engineering — Collect workload signals and model-specific content counts. Real counts were recorded in v1.
 - [ ] C10 validation — Compare tokenizers and quantify template overhead before routing.
 - [x] C11 pilot — 30 cases across seven tasks with disjoint training and validation groups.
-- [ ] C11 final — Review references and freeze an untouched test split alongside C12.3.
+- [x] C11 final — Review references and freeze an untouched test split alongside C12.3.
 - [x] C12 engineering — [Paired study](STUDY.md) with fixed device identities, skips and sampled VRAM.
 - [x] C12.1 — Preserve strict scores and separately recognize explicit numeric conclusions and literal output wrappers. No generated program execution. Version quality labels as aqos-pilot-2.
 - [x] C12.2 — Increase per-task output budgets, log finish reasons and distinguish limit stops, normal stops and unknowns. The chat defaults remain unchanged.
 - [x] C12.3a — Draft [168 candidate prompts](candidate_cases.json) in 84 related pairs across seven tasks, separate from the 30-case pilot. Each task has 16 training, four validation and four reserved prompts.
 - [x] C12.3b — Check duplicates, group isolation, history roles, math and code keys, tag lookups and context capacity. Verify the [candidate study path](STUDY.md) without launching a full benchmark.
 - [x] C12.3c — Independently review all references, wording, shared templates and split assignments. Resolve ambiguous answers, translation alternatives and summary scoring. Record reviewer decisions before freezing a new version.
-- [x] C12.3c follow-up — Rebalance lookup targets, separate related template families and re-review changed groups. Replacement of all exposed groups remains a C12.3d gate.
-- [ ] C12.3d — Freeze reviewed development groups and seal a genuinely independent holdout. Current reserved references are visible in the draft and excluded from study runs. Replace all 28 exposed prompts with independently authored pairs and repeat the overlap review. Keep C11 final open.
+- [x] C12.3c follow-up — Rebalance lookup targets, separate related template families and re-review changed groups. C12.3d supersedes the exposed groups.
+- [x] C12.3d — Freeze 140 development cases and verify a separate 28-case private holdout. Reserve final scoring for C15.
 - [ ] C12.4 — Calibrate larger model families and variants subject to hardware, permissions and storage.
 - [ ] C12.5 — Measure resident workers, cold starts and switching costs separately.
 - [ ] C12.6 — Run controlled CPU, RAM and GPU contention experiments, separating simulated caps from measured load.

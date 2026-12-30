@@ -20,6 +20,19 @@ SCHEMA = "aqos-pilot-2"
 DEFAULTS = ("f16","q8","q4","smollm2-360m-q4","smollm2-360m-q8")
 
 
+def verify_development(cases, lock, scorer):
+    """Pin the ordered development records, including keys, histories and budgets."""
+    payload = json.dumps(cases, sort_keys=True, separators=(",", ":")).encode()
+    digest = hashlib.sha256(payload).hexdigest()
+    if (lock["schema"] != SCHEMA or digest != lock["development_sha256"]
+            or hashlib.sha256(scorer.encode()).hexdigest() != lock["evaluation_sha256_lf"]
+            or Counter(c["split"] for c in cases) != lock["splits"]
+            or any(c["limit"] != lock["limits"][c["task"]] for c in cases)):
+        raise ValueError("Frozen development cases, scorer or budgets changed")
+    return dict(version=lock["version"], development_sha256=digest,
+                evaluation_sha256_lf=lock["evaluation_sha256_lf"])
+
+
 def candidates(rows, ids, targets, profiles):
     indexed = {r["id"]:r for r in rows}
     if len(set(ids)) != len(ids):
@@ -167,6 +180,14 @@ def main():
     profiles = devices.profiles()
     case_path = Path("candidate_cases.json" if args.dataset=="candidate" else "pilot_cases.json")
     cases = evaluation.cases(case_path)
+    freeze = {}
+    if args.dataset == "candidate":
+        lock = json.loads(Path("development_lock.json").read_text(encoding="utf8"))
+        scorer = Path(evaluation.__file__).read_text(encoding="utf8")
+        try:
+            freeze = verify_development(cases, lock, scorer)
+        except ValueError as exc:
+            parser.error(str(exc))
     if args.cases:
         cases = [c for c in cases if c["id"] in args.cases]
         if args.smoke or len(cases)!=len(args.cases):
@@ -206,7 +227,7 @@ def main():
         print(folder,flush=True)
         manifest = dict(schema=SCHEMA,rows=rows,cases=cases,seed=42,profiles=profiles,
                         repeats=args.repeats,planned=count,hardware=hw,
-                        dataset=args.dataset, case_hash=hashlib.sha256(case_path.read_bytes()).hexdigest())
+                        dataset=args.dataset, **freeze, case_hash=hashlib.sha256(case_path.read_bytes()).hexdigest())
         (folder/"inputs.json").write_text(json.dumps(manifest,indent=2),encoding="utf8")
         collect(rows,cases,args.repeats,folder,profiles,monitor)
     groups = [json.loads(line) for line in (folder/"trials.jsonl").read_text().splitlines()]

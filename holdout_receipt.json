@@ -1,0 +1,14 @@
+{
+  "version": "c123d-dev-1",
+  "development_sha256": "458343368446e2eff93b92de39bf41bb160843440a4c7bc1a0727adc29a558fb",
+  "evaluation_sha256_lf": "65841950be4a997e4a77f30ce01c7693da1a99ae50659fd3496d4f8c9fa0119e",
+  "sha256": "38dc916f2690a584168b8632410a138c9228a381b58a55727d0e86b91a8a72ee",
+  "cases": 28,
+  "groups": 14,
+  "largest_required": 2480,
+  "followups": 6,
+  "long_contexts": 2,
+  "public_cases_screened": 198,
+  "template_matches": 0,
+  "duplicate_inputs": 0
+}
