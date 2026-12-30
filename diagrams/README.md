@@ -1,6 +1,6 @@
 # AQOS architecture
 
-[Design contract](../DESIGN.md) · [Implementation status](../SPEC.md)
+[Design contract](../docs/DESIGN.md) · [Implementation status](../SPEC.md)
 
 ## High-level design
 

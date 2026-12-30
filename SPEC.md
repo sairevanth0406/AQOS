@@ -1,6 +1,11 @@
 # AQOS implementation tracker
 
-[Design contract](DESIGN.md) · [HLD, LLD and supporting diagrams](diagrams/README.md)
+[Design contract](docs/DESIGN.md) · [HLD, LLD and supporting diagrams](diagrams/README.md)
+
+## Repository organization
+
+- [x] Group the runtime, benchmarks, tests, configuration, data, web page and guides by purpose. Update module commands, worker startup, test imports and [navigation](README.md). Preserve the frozen scorer and its default pilot path.
+- [ ] Run the reorganized suite on a Python host and verify CPU and CUDA startup in the prepared environments.
 
 ## Design revision 1.10
 
@@ -18,21 +23,21 @@
 - [x] Separate model verification from native import and display download progress. Confirm the Windows pilot installed the CPU package but stopped at native import before downloading.
 - [x] Native Windows CPU inference passed on this host with Python 3.12.14 and llama-cpp-python 0.3.19. Error 4551 from the previous host did not reproduce.
 
-- [x] C5 — Capture reproducible hardware and runtime diagnostics with diagnostics.py. CPU is the initial execution target. The first probe found 16,068 MiB installed RAM and no usable NVIDIA telemetry.
+- [x] C5 — Capture reproducible hardware and runtime diagnostics with aqos/diagnostics.py. CPU is the initial execution target. The first probe found 16,068 MiB installed RAM and no usable NVIDIA telemetry.
 - [x] RTX 3050 Laptop 6 GB, driver 580.97. Separate CUDA 12.1 wheel confirmed layer offload on five installed variants. See C9.13.
 - [x] C6 — Implement the offline verifier and optional pinned installer. Test digest mismatch, missing files and existing-file protection.
 - [x] C6 validation — All three Qwen2.5-0.5B-Instruct files passed local GGUF header and pinned SHA-256 verification on 25 December 2026. F16 = 1,266,425,696 bytes, Q8_0 = 675,710,816 bytes, Q4_K_M = 491,400,032 bytes. Weights remain local.
 - [x] C7–C9 preparation — Require smoke approval, invalidate stale approvals, apply provisional RSS headroom, check the artifact digest in the worker and reject mismatched reports. Exercise timeout and identity failures with fixtures.
 - [x] Add one-command CPU pilot, per-stage status, deterministic API identity checks and optional offline benchmark replay. Launcher tests use fixtures.
 - [x] Windows CPU pilot local/pilots/1798195969644925600/summary.json passed. Reviewed api.jsonl, all three /generate requests returned 200 with matching selected and executed IDs. All 23 tests passed with AQOS_HTTP_TEST=1.
-- [x] C7 — Verified all three pinned variants and generated 4 for 2 + 2. Windows worker peak working sets were F16 1095 MiB, Q8 653 MiB and Q4 555 MiB. These short-prompt profiles are provisional. Discard memory and CPU measurements from run 1798195384909230400 because they captured the launcher. Rerun from PowerShell with local/pilot-env/Scripts/python.exe pilot.py.
+- [x] C7 — Verified all three pinned variants and generated 4 for 2 + 2. Windows worker peak working sets were F16 1095 MiB, Q8 653 MiB and Q4 555 MiB. These short-prompt profiles are provisional. Discard memory and CPU measurements from run 1798195384909230400 because they captured the launcher. Rerun from PowerShell with local/pilot-env/Scripts/python.exe -m benchmarks.pilot.
 - [x] C8 — CPU admission uses versioned short and long profiles, fresh RAM checks and a 512 MiB host reserve. Windows run 1798196634817932500 passed all three API checks. F16, Q8 and Q4 peaks were 1133.4, 691.9 and 592.9 MiB. Registry floors of 1900, 1300 and 1000 MiB still govern. All 25 tests passed including simulated pressure and HTTP integration. The CPU baseline is retained separately from C9.13 chat.
 - [x] C9 — Windows pilot 1798196879189334400 verified Q4, Q8 and F16 through /generate. A separate forced 0.5 s F16 deadline triggered a fresh RAM check and verified Q8 fallback (4 for 2 + 2). All 31 tests passed with HTTP enabled, including mismatch rejection, timeout cleanup and exhausted attempts.
 ### Multi-model expansion
 
 Disk capacity determines what can be installed. RAM, device support, context capacity and calibration determine what can execute. Never approve a model based on its filename. Leave runtime KV cache settings unchanged.
 
-- [x] C9.1 — Load a dynamic multi-model registry from bank.json and local/registry.d/*.json. Track model ID, family, parameter count in billions and unique variant ID. Reject conflicting metadata, duplicate artifacts and changes to baseline pins. Expose unregistered GGUF files separately through /status and registry.py.
+- [x] C9.1 — Load a dynamic multi-model registry from config/bank.json and local/registry.d/*.json. Track model ID, family, parameter count in billions and unique variant ID. Reject conflicting metadata, duplicate artifacts and changes to baseline pins. Expose unregistered GGUF files separately through /status and aqos/registry.py.
   - All 34 automated tests passed with HTTP enabled. Synthetic fixtures cover a second model family, shared Q4 precision and a Q5 variant. Windows pilot 1798197769014446800 verified the three original Qwen variants after recalibration. SmolLM2 runtime evidence follows in C9.4.
 - [x] C9.2 — Measure available disk space, installed bytes and temporary staging needs. Apply a configurable storage budget. Preserve existing files.
 - [x] C9.3 — Verified five GGUFs across two repositories. Optional bartowski/SmolLM2-360M-Instruct-GGUF Q4_K_M and Q8_0 use exact sizes and SHA-256 pins at revision 7be6f65f1db715fe5dc5a4634c0d459b4eed42ec. 39 tests passed. Weights remain local.
@@ -99,17 +104,17 @@ The 140 development prompts fit the 4,096-token conservative admission check. Te
 
 #### C12.3c independent review (2026-12-26)
 
-A separate AI reviewer answered all 168 draft prompts without references or split labels, then inspected the keys and assignments. The [review record](candidate_review.json) covers 84 groups. The reviewer accepted 39, recommended revisions to 31 and flagged 14 for split review.
+A separate AI reviewer answered all 168 draft prompts without references or split labels, then inspected the keys and assignments. The [review record](data/candidate_review.json) covers 84 groups. The reviewer accepted 39, recommended revisions to 31 and flagged 14 for split review.
 
 Against the original keys, all 120 discrete answers earned full credit. So did 23 of 24 translations and eight of 24 summaries. An apostrophe reduced one French score to 0.796. ROUGE-L penalized 16 alternative summaries. These comparisons measure agreement with the original references. They provide no estimate of routing or inference performance.
 
 The revised draft adds 58 alternatives, clarifies wording and reorders one mean problem. The pilot and scoring functions are unchanged. All 69 tests passed with HTTP enabled. The Windows plan still covers 140 development prompts across ten configurations and three repetitions (4,200 slots). No new inference was run.
 
-The [split audit](STUDY.md#c123c-review-evidence) found no repeated inputs or groups crossing splits. Shared templates and predictable lookup positions still limit independence. Keep the 28 visible reserved prompts excluded.
+The [split audit](docs/STUDY.md#c123c-review-evidence-historical) found no repeated inputs or groups crossing splits. Shared templates and predictable lookup positions still limit independence. Keep the 28 visible reserved prompts excluded.
 
 #### C12.3c follow-up (2026-12-30)
 
-The [follow-up audit and review](candidate_followup.json) covers 19 revised groups. Lookup IDs now occur at varied positions in shuffled records. Validation uses reordered fields, expression evaluation, contextual translation requests and focused summaries. Code-03 now has distinct outputs. Group membership stays fixed at 112 training, 28 validation and 28 provisional test cases.
+The [follow-up audit and review](data/candidate_followup.json) covers 19 revised groups. Lookup IDs now occur at varied positions in shuffled records. Validation uses reordered fields, expression evaluation, contextual translation requests and focused summaries. Code-03 now has distinct outputs. Group membership stays fixed at 112 training, 28 validation and 28 provisional test cases.
 
 | Instruction similarity screen | Previous | Current |
 |---|---:|---:|
@@ -122,17 +127,17 @@ A separate blind AI solver answered 38 cases. All 34 non-summary answers receive
 
 #### C12.3d development freeze and private holdout (2026-12-30)
 
-The [development lock](development_lock.json) pins the 112 training and 28 validation cases from f1550b9, including keys, order, histories, budgets and split assignments. Candidate runs check the full development digest and aqos-pilot-2 scorer before filtering and store the freeze identity in the manifest. The 30-case pilot remains the default. The 28 public test rows are retired permanently.
+The [development lock](data/development_lock.json) pins the 112 training and 28 validation cases from f1550b9, including keys, order, histories, budgets and split assignments. Candidate runs check the full development digest and aqos-pilot-2 scorer before filtering and store the freeze identity in the manifest. The 30-case pilot remains the default. The 28 public test rows are retired permanently.
 
 A fresh AI author supplied 28 replacement cases in 14 pairs, four per task. The set includes six follow-ups and two long contexts. A separate blind AI reviewer flagged one ambiguous reasoning item. The author revised it and another blind reviewer verified the pair. Final agreement was 22 full scores and six equivalent responses with partial lexical scores (four summaries and two translations). Keep this metric limitation in final reporting. Reviewers found two shared reasoning skills and no repeated problem templates.
 
-The [aggregate receipt](holdout_receipt.json) records zero duplicate inputs and zero same-task instruction matches at 0.85 against all 198 public cases. The largest estimated requirement was 2,480 tokens. The combined split is 112/28/28 (66.7/16.7/16.7 percent), retaining the reviewed pairs rather than targeting the approximate 60/20/20 design split. Report uncertainty by group. Four examples per task cannot establish precise task-specific performance.
+The [aggregate receipt](data/holdout_receipt.json) records zero duplicate inputs and zero same-task instruction matches at 0.85 against all 198 public cases. The largest estimated requirement was 2,480 tokens. The combined split is 112/28/28 (66.7/16.7/16.7 percent), retaining the reviewed pairs rather than targeting the approximate 60/20/20 design split. Report uncertainty by group. Four examples per task cannot establish precise task-specific performance.
 
-The holdout is sealed operationally by keeping it outside Git and all development loaders. Local users with filesystem access can still read it. See the [custody procedure](STUDY.md#c123d-development-freeze). Freeze policy and evaluation settings before the final run. No AQOS inference used the new cases. The private verifier passed, 72 automated tests passed with HTTP enabled and the plan confirmed ten configurations for 4,200 development slots. No full experiment was run.
+The holdout is sealed operationally by keeping it outside Git and all development loaders. Local users with filesystem access can still read it. See the [custody procedure](docs/STUDY.md#c123d-development-freeze). Freeze policy and evaluation settings before the final run. No AQOS inference used the new cases. The private verifier passed, 72 automated tests passed with HTTP enabled and the plan confirmed ten configurations for 4,200 development slots. No full experiment was run.
 
 #### C12.4a larger model calibration (2026-12-30)
 
-The first expansion uses the existing pinned qwen25-15b-q4 entry. The Windows installer verified all 1,117,320,736 bytes and the SHA-256 digest against catalog.json. Chat selections and the five-variant study defaults are unchanged. The [targeted calibration commands](STUDY.md#c124-targeted-calibration-on-windows) preserve unrelated valid profiles and reject unknown IDs. An existing CUDA profile for another variant cannot satisfy a targeted request.
+The first expansion uses the existing pinned qwen25-15b-q4 entry. The Windows installer verified all 1,117,320,736 bytes and the SHA-256 digest against config/catalog.json. Chat selections and the five-variant study defaults are unchanged. The [targeted calibration commands](docs/STUDY.md#c124-targeted-calibration-on-windows) preserve unrelated valid profiles and reject unknown IDs. An existing CUDA profile for another variant cannot satisfy a targeted request.
 
 On the RTX 3050 6 GB laptop, CPU 0.3.19 passed both arithmetic probes with peak working sets of 1,751.4 and 1,815.6 MiB. Retain the 2,400 MiB host floor plus the 512 MiB reserve. CUDA 0.3.4 confirmed offload on both probes. The estimated GPU allowance is 2,089 MiB plus 512 MiB reserve. Keep the application context at 4,096 tokens.
 
@@ -147,7 +152,7 @@ NVML includes other GPU users. These diagnostics establish compatibility only. T
 
 #### C12.4b expanded inventory (2026-12-30)
 
-The [expanded study](STUDY.md#c124b-expanded-inventory) adds SmolLM2 1.7B Q4_K_M and Q8_0 from [the pinned conversion](https://huggingface.co/bartowski/SmolLM2-1.7B-Instruct-GGUF/tree/1f03464768bfcc0319fc50da8ff5fb20b6417ba2). Both files passed size and SHA-256 checks. They used 2,876,024,768 of 6,529,564,800 available model-budget bytes. This pairs two precisions at a larger size within the second family. Defer Qwen 1.5B Q8 to limit additional memory pressure and Llama 3.2 pending license review. No new family or chat preference was added.
+The [expanded study](docs/STUDY.md#c124b-expanded-inventory) adds SmolLM2 1.7B Q4_K_M and Q8_0 from [the pinned conversion](https://huggingface.co/bartowski/SmolLM2-1.7B-Instruct-GGUF/tree/1f03464768bfcc0319fc50da8ff5fb20b6417ba2). Both files passed size and SHA-256 checks. They used 2,876,024,768 of 6,529,564,800 available model-budget bytes. This pairs two precisions at a larger size within the second family. Defer Qwen 1.5B Q8 to limit additional memory pressure and Llama 3.2 pending license review. No new family or chat preference was added.
 
 Both variants passed short and longer CPU and CUDA execution checks. Both answered the short CPU arithmetic probe correctly and missed it with repeated context. The largest training worker peaks were 2,692.4 and 2,692.6 MiB. Use 3,100 MiB for each host floor after 15% headroom and rounding, plus 512 MiB reserve. CUDA allowances are 2,030 and 2,760 MiB respectively plus 512 MiB. The NVML peaks below include other applications.
 
@@ -168,11 +173,11 @@ The final Windows preflight admitted all 16 configurations with 4,384 MiB host b
 - [ ] C10 validation — Compare tokenizers and quantify template overhead before routing.
 - [x] C11 pilot — 30 cases across seven tasks with disjoint training and validation groups.
 - [x] C11 final — Review references and freeze an untouched test split alongside C12.3.
-- [x] C12 engineering — [Paired study](STUDY.md) with fixed device identities, skips and sampled VRAM.
+- [x] C12 engineering — [Paired study](docs/STUDY.md) with fixed device identities, skips and sampled VRAM.
 - [x] C12.1 — Preserve strict scores and separately recognize explicit numeric conclusions and literal output wrappers. No generated program execution. Version quality labels as aqos-pilot-2.
 - [x] C12.2 — Increase per-task output budgets, log finish reasons and distinguish limit stops, normal stops and unknowns. The chat defaults remain unchanged.
-- [x] C12.3a — Draft [168 candidate prompts](candidate_cases.json) in 84 related pairs across seven tasks, separate from the 30-case pilot. Each task has 16 training, four validation and four reserved prompts.
-- [x] C12.3b — Check duplicates, group isolation, history roles, math and code keys, tag lookups and context capacity. Verify the [candidate study path](STUDY.md) without launching a full benchmark.
+- [x] C12.3a — Draft [168 candidate prompts](data/candidate_cases.json) in 84 related pairs across seven tasks, separate from the 30-case pilot. Each task has 16 training, four validation and four reserved prompts.
+- [x] C12.3b — Check duplicates, group isolation, history roles, math and code keys, tag lookups and context capacity. Verify the [candidate study path](docs/STUDY.md) without launching a full benchmark.
 - [x] C12.3c — Independently review all references, wording, shared templates and split assignments. Resolve ambiguous answers, translation alternatives and summary scoring. Record reviewer decisions before freezing a new version.
 - [x] C12.3c follow-up — Rebalance lookup targets, separate related template families and re-review changed groups. C12.3d supersedes the exposed groups.
 - [x] C12.3d — Freeze 140 development cases and verify a separate 28-case private holdout. Reserve final scoring for C15.
