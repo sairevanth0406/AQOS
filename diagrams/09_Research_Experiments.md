@@ -2,6 +2,11 @@
 
 ```mermaid
 flowchart TD
+    P[Contention probe] --> Q{Headroom and load band?}
+    Q -->|No| S[Skip trial]
+    Q -->|Yes| R[Apply bounded host load or observe GPU]
+    R --> T[Recheck resources and sample trial]
+    T --> U[Release helper and record result]
     A[Choose ordered pair] --> B{Admission passes?}
     B -->|No| C[Record skip and break transition]
     B -->|Yes| D[Verify and load worker]

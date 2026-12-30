@@ -186,6 +186,7 @@ The final Windows preflight admitted all 16 configurations with 4,384 MiB host b
 - [x] C12.4b - Evaluate additional larger families or precisions against available RAM, storage and permissions. Record exclusions and finalize the study inventory.
 - [x] C12.5 tooling - Two requests per worker, directional transitions and separate release timing. Fixture checks only. See [experiment instructions](docs/EXPERIMENTS.md).
 - [ ] C12.5 — Measure resident workers, cold starts and switching costs separately.
+- [x] C12.6 tooling - Bounded CPU and RAM probes and externally supplied GPU load with measured admission bands. Hardware runs pending.
 - [ ] C12.6 — Run controlled CPU, RAM and GPU contention experiments, separating simulated caps from measured load.
 - [ ] C12.7 — Repeat the expanded paired study under a frozen metric and budget version. Audit omissions, stop reasons and disagreement between strict and extracted scores. Keep v1 separate.
 - [x] C13 engineering — Offline model and device predictors and preliminary v1 replay.
