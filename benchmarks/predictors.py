@@ -121,7 +121,7 @@ def rank(models, group, rows):
     return sorted(options, key=lambda r: (-r["utility"], r["ram_mb"], r["id"]))
 
 
-def evaluate(groups, rows):
+def evaluate(groups, rows, *, export_config=None, root=None):
     training, validation = experiment.partition(groups)
     models = fit(training, rows)
     errors = {k: [] for k in TARGETS}
@@ -150,17 +150,23 @@ def evaluate(groups, rows):
     report["optimizer"] = experiment.metrics(results)
     for name, values in comparisons.items():
         report["adaptive_"+name] = experiment.metrics(values)
-    return dict(mode="offline cold replay", bank=core.signature(rows),
+    result = dict(mode="offline cold replay", bank=core.signature(rows),
                 feature_names=feature_names(rows[0]), training_groups=len(training),
                 validation_groups=len(validation), policies=report,
                 constant_targets=[k for k,v in models.items() if isinstance(v,float)],
                 validation_mae={k:mean(v) for k,v in errors.items()},
                 choices=choices)
+    if export_config is not None:
+        from benchmarks import bundle
+        result["bundle_id"] = bundle.export(export_config,groups,models,result,root)
+        result["eligible_profiles"] = bundle.eligible(result,rows)
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run",type=Path,help="Directory produced by python -m benchmarks.experiment")
+    parser.add_argument("--export",action="store_true",help="Save portable local predictors for complete v2 studies")
     args = parser.parse_args()
     rows = json.loads((args.run/"inputs.json").read_text(encoding="utf8"))["rows"]
     groups = [json.loads(line) for line in (args.run/"trials.jsonl").read_text(
@@ -171,7 +177,12 @@ def main():
         if (any(g.get("schema") != config["schema"] for g in groups) or len(groups)!=len(expected) or {(g["id"],g["repeat"]) for g in groups}!=expected
                 or any(set(g["trials"])!={r["id"] for r in rows} for g in groups)):
             parser.error("Incomplete or duplicated paired study")
-    report = evaluate(groups, rows)
+    if args.export and not all("target" in r for r in rows):
+        parser.error("Export requires a paired v2 study")
+    report = evaluate(groups, rows, export_config=config if args.export else None,
+                      root=core.LOCAL/"predictors")
+    if args.export:
+        print("Bundle", report["bundle_id"], "Eligible profiles", report["eligible_profiles"])
     out = args.run/"predictor_report.json"
     out.write_text(json.dumps(report, indent=2, allow_nan=False),encoding="utf8")
     print(out)

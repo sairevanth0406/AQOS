@@ -27,6 +27,9 @@ flowchart TD
     G --> H[Compare policies on validation]
     G --> A1[Rank under three preference profiles]
     A1 --> H
+    A1 --> B5{Complete study and export parity?}
+    B5 -->|Yes| B6[Versioned local JSON with eligible profiles]
+    B5 -->|No| B7[Reject export]
     A1 --> A2[Hypothetical resident replay]
     A3[Measured warm and release timings] --> A2
     A2 --> A4[Separate sensitivity report]

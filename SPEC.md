@@ -190,6 +190,7 @@ The final Windows preflight admitted all 16 configurations with 4,384 MiB host b
 - [ ] C12.6 — Run controlled CPU, RAM and GPU contention experiments, separating simulated caps from measured load.
 - [ ] C12.7 — Repeat the expanded paired study under a frozen metric and budget version. Audit omissions, stop reasons and disagreement between strict and extracted scores. Keep v1 separate.
 - [x] C13 engineering — Offline model and device predictors and preliminary v1 replay.
+- [x] C13 persistence - Versioned local JSON trees, export parity on 900 fixture observations, validation eligibility and file integrity checks. No real policy approved.
 - [ ] C13 final — Retrain and validate on reviewed data. Assess failure prediction only if failure examples exist.
 - [x] Offline regression after C14 framework - 84 passed, 2 HTTP skips on host Python. The optional HTTP run stalled and was stopped. Real hardware experiments and live verification remain open.
 - [x] C14 offline framework - Compare three adaptive profiles against the original replay. Use a separate fixed-resident sensitivity report. See [experiments](docs/EXPERIMENTS.md).

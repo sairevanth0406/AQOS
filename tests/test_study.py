@@ -53,7 +53,9 @@ class StudyTests(unittest.TestCase):
                         first_s=.2,content_tokens=10,tokens_s=8)
         with tempfile.TemporaryDirectory() as root, redirect_stdout(io.StringIO()):
             folder = Path(root)
-            study.collect(self.rows,self.cases,3,folder,self.profiles,vram.Monitor(),
+            monitor = Mock()
+            monitor.report.return_value = dict(vram_samples=2, vram_warning=None)
+            study.collect(self.rows,self.cases,3,folder,self.profiles,monitor,
                           lambda:self.hw,fake)
             lines = (folder/"attempts.jsonl").read_text().splitlines()
             groups = [json.loads(s) for s in (folder/"trials.jsonl").read_text().splitlines()]
@@ -69,7 +71,20 @@ class StudyTests(unittest.TestCase):
                             predictors.vector(groups[0],self.rows[1]))
         self.assertNotEqual(predictors.vector(groups[0],self.rows[4]),
                             predictors.vector(groups[0],self.rows[6]))
-        result = predictors.evaluate(groups,self.rows)
+        from benchmarks import bundle
+        config = dict(schema=study.SCHEMA, rows=self.rows, profiles=self.profiles,
+                      cases=self.cases, repeats=3, case_hash="fixture")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            result = predictors.evaluate(groups,self.rows,export_config=config,root=root)
+            key = result["bundle_id"]
+            self.assertEqual(bundle.load(root,key)["schema"],study.SCHEMA)
+            self.assertEqual(result["eligible_profiles"],[])
+            (root/(key+".json")).write_text("{}")
+            with self.assertRaisesRegex(ValueError,"changed"):
+                bundle.load(root,key)
+            with self.assertRaises(ValueError):
+                bundle.load(root,"../bad")
         self.assertEqual(result["validation_groups"],21)
         self.assertEqual(result["training_groups"],69)
         self.assertNotIn("content_tokens",result["feature_names"])
