@@ -59,13 +59,19 @@ Only 112 training and 28 validation cases enter the study. The loader filters th
 
 ### C12.3c review evidence
 
+For the current draft, run `python review_audit.py` and compare its development and full results with [candidate_followup.json](candidate_followup.json). The original ledger below describes commit bf208ba. The current screen flags 139 pairs involving provisional cases and zero between training and validation. Shared operations can still escape this text screen. Review related concepts manually before freeze.
+
+Present each lookup independently with fresh history. Its paired lengths share the same answer to isolate the effect of distractors. Never include the shorter answer in the longer request. Resample by group. The blind solver saw the validation rows before restoration of the checked status field. The final regression suite checks positions, IDs and tags directly. Keep the 28 exposed placeholders out of study runs and replace them all at C12.3d.
+
+#### Historical review at bf208ba
+
 Run `python review_audit.py` from the repository root. Compare the output with the audit and revised SHA-256 in [candidate_review.json](candidate_review.json). Hashes use UTF-8 with LF endings. Decisions and paired A/B strict scores refer to the original draft at 2a7477f. Changes record applied edits. The reviewer received prompts, context and history before seeing references and splits.
 
 We accepted equivalent translations and concise summary alternatives. Use the existing maximum over references. ROUGE-L still measures lexical overlap and cannot establish factual accuracy. The SI questions now request full names because normalization folds case. The apple prompt specifies color. Numeric scoring already accepts +61 for math-02-b.
 
 The exact screen compares normalized user instructions and context. The template screen uses same-task SequenceMatcher ratios of at least 0.85 after folding case, replacing digit runs and stripping the standard answer instruction. It excludes context to expose repeated instructions. The revised draft has 333 cross-split matches (144 lookup, 96 code, 72 summary and 21 translation), down from 337. The two pilot matches concern capitals and percentages in training. Similarity counts are screening signals. They can miss shared concepts such as percentage discounts and logical entailment.
 
-Keep all 14 flagged groups provisional. Review math-06 and reasoning-11 alongside pilot examples. Both reserved lookup groups target suffix 61 and all suffix 30 groups are in training. Vary target positions independently of split and ID, then recheck short and long pairs. Group related operations before redistributing or replacing examples, including code-03 where both outputs are 3. Recheck balance and obtain fresh review before freezing. The largest revised admission estimate is 3,117 of 4,096 tokens.
+At bf208ba the reviewer requested the following actions. Keep all 14 flagged groups provisional. Review math-06 and reasoning-11 alongside pilot examples. Both reserved lookup groups target suffix 61 and all suffix 30 groups are in training. Vary target positions independently of split and ID, then recheck short and long pairs. Group related operations before redistributing or replacing examples, including code-03 where both outputs are 3. Recheck balance and obtain fresh review before freezing. The largest revised admission estimate is 3,117 of 4,096 tokens.
 
 ### Independent review before freeze
 

@@ -1,0 +1,276 @@
+{
+  "date": "2026-12-30",
+  "reviewer": "followreview (separate blind AI solver), author adjudication",
+  "parent": "bf208ba",
+  "parent_sha256_lf": "f102355e3ad26e6e342ec80211da66d661bb6be673518f463497533e8590ce68",
+  "sha256_lf": "08f818d71abcda546924e4d8f6152713defa5b10c92c694568cc057f80524feb",
+  "audit": {
+    "groups": 84,
+    "cases": 168,
+    "splits": {
+      "train": 112,
+      "validation": 28,
+      "test": 28
+    },
+    "repeated_inputs": 0,
+    "shared_pilot_inputs": 0,
+    "cross_split_template_pairs": {
+      "code": 36,
+      "context": 64,
+      "summary": 32,
+      "translation": 7
+    },
+    "pilot_template_pairs": {
+      "knowledge": 1,
+      "math": 1
+    },
+    "largest_required": 3117
+  },
+  "development": {
+    "groups": 70,
+    "cases": 140,
+    "splits": {
+      "train": 112,
+      "validation": 28
+    },
+    "repeated_inputs": 0,
+    "shared_pilot_inputs": 0,
+    "cross_split_template_pairs": {},
+    "pilot_template_pairs": {
+      "knowledge": 1,
+      "math": 1
+    },
+    "largest_required": 3054
+  },
+  "review": {
+    "c123-code-03": {
+      "decision": "accept",
+      "blind_answers": [
+        "3",
+        "4"
+      ],
+      "scores": [
+        1.0,
+        1.0
+      ],
+      "rationale": "Independent literal values agree with the keys."
+    },
+    "c123-code-04": {
+      "decision": "accept",
+      "blind_answers": [
+        "20",
+        "18"
+      ],
+      "scores": [
+        1.0,
+        1.0
+      ],
+      "rationale": "Independent literal values agree with the keys."
+    },
+    "c123-code-09": {
+      "decision": "accept",
+      "blind_answers": [
+        "3",
+        "4"
+      ],
+      "scores": [
+        1.0,
+        1.0
+      ],
+      "rationale": "Independent literal values agree with the keys."
+    },
+    "c123-context-01": {
+      "decision": "accept",
+      "blind_answers": [
+        "16863",
+        "16863"
+      ],
+      "scores": [
+        1.0,
+        1.0
+      ],
+      "rationale": "Paired lookup retains the tag across lengths. Serve separately and verify each row independently."
+    },
+    "c123-context-02": {
+      "decision": "accept",
+      "blind_answers": [
+        "56718",
+        "56718"
+      ],
+      "scores": [
+        1.0,
+        1.0
+      ],
+      "rationale": "Paired lookup retains the tag across lengths. Serve separately and verify each row independently."
+    },
+    "c123-context-03": {
+      "decision": "accept",
+      "blind_answers": [
+        "80905",
+        "80905"
+      ],
+      "scores": [
+        1.0,
+        1.0
+      ],
+      "rationale": "Paired lookup retains the tag across lengths. Serve separately and verify each row independently."
+    },
+    "c123-context-04": {
+      "decision": "accept",
+      "blind_answers": [
+        "85048",
+        "85048"
+      ],
+      "scores": [
+        1.0,
+        1.0
+      ],
+      "rationale": "Paired lookup retains the tag across lengths. Serve separately and verify each row independently."
+    },
+    "c123-context-05": {
+      "decision": "accept",
+      "blind_answers": [
+        "89559",
+        "89559"
+      ],
+      "scores": [
+        1.0,
+        1.0
+      ],
+      "rationale": "Paired lookup retains the tag across lengths. Serve separately and verify each row independently."
+    },
+    "c123-context-06": {
+      "decision": "accept",
+      "blind_answers": [
+        "10975",
+        "10975"
+      ],
+      "scores": [
+        1.0,
+        1.0
+      ],
+      "rationale": "Paired lookup retains the tag across lengths. Serve separately and verify each row independently."
+    },
+    "c123-context-07": {
+      "decision": "accept",
+      "blind_answers": [
+        "86821",
+        "86821"
+      ],
+      "scores": [
+        1.0,
+        1.0
+      ],
+      "rationale": "Paired lookup retains the tag across lengths. Serve separately and verify each row independently."
+    },
+    "c123-context-08": {
+      "decision": "accept",
+      "blind_answers": [
+        "75444",
+        "75444"
+      ],
+      "scores": [
+        1.0,
+        1.0
+      ],
+      "rationale": "Paired lookup retains the tag across lengths. Serve separately and verify each row independently."
+    },
+    "c123-context-09": {
+      "decision": "accept",
+      "blind_answers": [
+        "69546",
+        "69546"
+      ],
+      "scores": [
+        1.0,
+        1.0
+      ],
+      "rationale": "Paired lookup retains the tag across lengths. Serve separately and verify each row independently."
+    },
+    "c123-context-10": {
+      "decision": "accept",
+      "blind_answers": [
+        "64057",
+        "64057"
+      ],
+      "scores": [
+        1.0,
+        1.0
+      ],
+      "rationale": "Paired lookup retains the tag across lengths. Serve separately and verify each row independently."
+    },
+    "c123-context-11": {
+      "decision": "accept",
+      "blind_answers": [
+        "19179",
+        "19179"
+      ],
+      "scores": [
+        1.0,
+        1.0
+      ],
+      "rationale": "Paired lookup retains the tag across lengths. Serve separately and verify each row independently."
+    },
+    "c123-context-12": {
+      "decision": "accept",
+      "blind_answers": [
+        "43126",
+        "43126"
+      ],
+      "scores": [
+        1.0,
+        1.0
+      ],
+      "rationale": "Paired lookup retains the tag across lengths. Serve separately and verify each row independently."
+    },
+    "c123-summary-04": {
+      "decision": "accept",
+      "blind_answers": [
+        "The ferry lost power near the pier.",
+        "A tugboat brought the ferry safely back."
+      ],
+      "scores": [
+        1.0,
+        1.0
+      ],
+      "rationale": "Both answers preserve the source facts in ten words or fewer. Allow equivalent wording in interpretation."
+    },
+    "c123-summary-09": {
+      "decision": "accept",
+      "blind_answers": [
+        "The publisher found errors in a new textbook.",
+        "The publisher offered a corrected edition at no charge."
+      ],
+      "scores": [
+        0.75,
+        0.625
+      ],
+      "rationale": "Both answers preserve the source facts in ten words or fewer. Allow equivalent wording in interpretation."
+    },
+    "c123-translation-04": {
+      "decision": "accept",
+      "blind_answers": [
+        "la finestra aperta",
+        "la finestra chiusa"
+      ],
+      "scores": [
+        1.0,
+        1.0
+      ],
+      "rationale": "Both translations match available references including article. French label variants retained."
+    },
+    "c123-translation-09": {
+      "decision": "accept",
+      "blind_answers": [
+        "la gare",
+        "l'arrêt de bus"
+      ],
+      "scores": [
+        1.0,
+        1.0
+      ],
+      "rationale": "Both translations match available references including article. French label variants retained."
+    }
+  },
+  "note": "Validation lookup rows regained their original checked status after blind review. Target IDs, order and tags unchanged. Regression checks verify final rows."
+}

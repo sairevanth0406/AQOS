@@ -53,6 +53,6 @@ def audit(rows, pilot):
 
 if __name__=="__main__":
     path = Path("candidate_cases.json")
-    evaluation.cases(path)
+    development = audit(evaluation.cases(path), evaluation.cases())
     report = audit(json.loads(path.read_text(encoding="utf8")), evaluation.cases())
-    print(json.dumps(dict(sha256_lf=digest(path), **report), indent=2))
+    print(json.dumps(dict(sha256_lf=digest(path), development=development, **report), indent=2))

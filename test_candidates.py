@@ -33,8 +33,15 @@ class CandidateTests(unittest.TestCase):
 
     def test_review_record(self):
         review = json.loads(Path("candidate_review.json").read_text(encoding="utf8"))
-        self.assertEqual(review["revised_sha256_lf"], review_audit.digest(self.path))
-        self.assertEqual(review["audit"], review_audit.audit(self.rows, evaluation.cases()))
+        follow = json.loads(Path("candidate_followup.json").read_text(encoding="utf8"))
+        self.assertEqual(review["revised_sha256_lf"], follow["parent_sha256_lf"])
+        self.assertEqual(follow["sha256_lf"], review_audit.digest(self.path))
+        self.assertEqual(follow["development"], review_audit.audit(self.dev, evaluation.cases()))
+        self.assertEqual(follow["development"]["cross_split_template_pairs"], {})
+        self.assertEqual(set(follow["review"]), {r["group_id"] for r in self.rows
+                         if r["task"] == "context" or r["group_id"] == "c123-code-03"
+                         or (r["split"] == "validation" and r["task"] in ("code", "translation", "summary"))})
+        self.assertEqual(follow["audit"], review_audit.audit(self.rows, evaluation.cases()))
         self.assertEqual(set(review["groups"]), {r["group_id"] for r in self.rows})
         for row in self.rows:
             group = review["groups"][row["group_id"]]
@@ -56,18 +63,36 @@ class CandidateTests(unittest.TestCase):
         self.assertEqual(sum(a["signals"]["history_turns"]==2 for a in analyses),30)
         self.assertEqual(sum(a["context_bytes"]>=2000 for a in analyses),10)
         self.assertEqual(sum(bool(r["history"]) for r in self.rows),36)
+    def test_lookup_positions_and_keys(self):
+        import re
+        positions = {}
+        suffixes = {}
         for r in self.rows:
-            if r["task"]=="context":
-                target = r["prompt"].split("for ")[1].split(".")[0]
-                matches = [s for s in r["context"].splitlines() if s.startswith(target+" |")]
-                self.assertEqual(len(matches),1)
-                self.assertEqual(matches[0].split("tag ")[1].split()[0],r["references"][0])
+            if r["task"] != "context":
+                continue
+            target, = re.findall(r"[A-Z]+-[0-9]{2}", r["prompt"])
+            lines = r["context"].splitlines()
+            ids = [re.search(r"[A-Z]+-[0-9]{2}", line)[0] for line in lines]
+            self.assertEqual(len(ids), len(set(ids)))
+            index = ids.index(target)
+            self.assertEqual(re.findall(r"[0-9]{5}", lines[index]), r["references"])
+            split = r["split"]
+            suffixes.setdefault(split, set()).add(target[-2:])
+            positions.setdefault((split, len(ids) == 62), []).append(index / (len(ids)-1))
+        for split in ("train", "validation", "test"):
+            self.assertGreaterEqual(len(suffixes[split]), 2)
+            for long in (True, False):
+                ratios = positions[split, long]
+                self.assertLess(min(ratios), 1/3)
+                self.assertGreater(max(ratios), 2/3)
+        for split in ("validation", "test"):
+            self.assertLessEqual(suffixes[split], suffixes["train"])
 
     def test_review_keys(self):
         # Literal expected outputs, independent of any execution of benchmark code.
         for task,expected in [
             ("math","72 224 -47 61 112 351 24 18 28 42 90 204 9 -3 21 39 197 586 52 110 7 11 75 56"),
-            ("code","nri ing -5 3 3 3 20 18 CAT aPPLE a-b-c ksed 2 1 14 20 3 4 9 3 18 9 2 2")]:
+            ("code","nri ing -5 3 3 4 20 18 CAT aPPLE a-b-c ksed 2 1 14 20 3 4 9 3 18 9 2 2")]:
             self.assertEqual([r["references"][0] for r in self.rows if r["task"]==task],expected.split())
         for row in self.rows:
             for answer in row["references"]:

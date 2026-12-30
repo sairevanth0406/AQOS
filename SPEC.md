@@ -107,6 +107,19 @@ The revised draft adds 58 alternatives, clarifies wording and reorders one mean 
 
 The [split audit](STUDY.md#c123c-review-evidence) found no repeated inputs or groups crossing splits. Shared templates and predictable lookup positions still limit independence. Keep the 28 visible reserved prompts excluded.
 
+#### C12.3c follow-up (2026-12-30)
+
+The [follow-up audit and review](candidate_followup.json) covers 19 revised groups. Lookup IDs now occur at varied positions in shuffled records. Validation uses reordered fields, expression evaluation, contextual translation requests and focused summaries. Code-03 now has distinct outputs. Group membership stays fixed at 112 training, 28 validation and 28 provisional test cases.
+
+| Instruction similarity screen | Previous | Current |
+|---|---:|---:|
+| Across all splits | 333 | 139 |
+| Training vs validation | 153 | 0 |
+
+Training vs validation produced zero matches. All 139 remaining matches involve provisional test items. Zero development matches at 0.85 similarity does not establish semantic independence. Retire all 14 exposed pairs, including the discount and entailment examples, before sealing a new holdout. Screen the replacement against both development and pilot data.
+
+A separate blind AI solver answered 38 cases. All 34 non-summary answers received full credit. Two summaries matched exactly and two faithful paraphrases scored 0.75 and 0.625. No scorer changes. The final lookup checks verify every key and preserve ten long development cases. All 70 tests passed with HTTP enabled. The Windows plan admitted ten configurations for 4,200 slots. No benchmark ran.
+
 #### Revised checkpoints
 
 - [x] C10 engineering — Collect workload signals and model-specific content counts. Real counts were recorded in v1.
@@ -119,8 +132,8 @@ The [split audit](STUDY.md#c123c-review-evidence) found no repeated inputs or gr
 - [x] C12.3a — Draft [168 candidate prompts](candidate_cases.json) in 84 related pairs across seven tasks, separate from the 30-case pilot. Each task has 16 training, four validation and four reserved prompts.
 - [x] C12.3b — Check duplicates, group isolation, history roles, math and code keys, tag lookups and context capacity. Verify the [candidate study path](STUDY.md) without launching a full benchmark.
 - [x] C12.3c — Independently review all references, wording, shared templates and split assignments. Resolve ambiguous answers, translation alternatives and summary scoring. Record reviewer decisions before freezing a new version.
-- [ ] C12.3c follow-up — Rebalance lookup targets, separate related template families and re-review changed groups. Replace all exposed reserved groups before freeze.
-- [ ] C12.3d — Freeze reviewed development groups and seal a genuinely independent holdout. Current reserved references are visible in the draft and excluded from study runs. Replace exposed items where required. Keep C11 final open.
+- [x] C12.3c follow-up — Rebalance lookup targets, separate related template families and re-review changed groups. Replacement of all exposed groups remains a C12.3d gate.
+- [ ] C12.3d — Freeze reviewed development groups and seal a genuinely independent holdout. Current reserved references are visible in the draft and excluded from study runs. Replace all 28 exposed prompts with independently authored pairs and repeat the overlap review. Keep C11 final open.
 - [ ] C12.4 — Calibrate larger model families and variants subject to hardware, permissions and storage.
 - [ ] C12.5 — Measure resident workers, cold starts and switching costs separately.
 - [ ] C12.6 — Run controlled CPU, RAM and GPU contention experiments, separating simulated caps from measured load.
