@@ -25,6 +25,11 @@ flowchart TD
     R --> G
     T --> H
     G --> H[Compare policies on validation]
+    G --> A1[Rank under three preference profiles]
+    A1 --> H
+    A1 --> A2[Hypothetical resident replay]
+    A3[Measured warm and release timings] --> A2
+    A2 --> A4[Separate sensitivity report]
     D --> H
     H --> I{All gates passed?}
     I -->|No| J[Keep incumbent and report failure]

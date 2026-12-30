@@ -41,6 +41,8 @@ class PredictorTests(unittest.TestCase):
         self.assertEqual(report["policies"]["optimizer"]["quality"],.5)
         for choice in report["choices"]:
             self.assertEqual(choice["selected"],"q4" if choice["cap"] else "q8")
+        self.assertIn("adaptive_balanced", report["policies"])
+        self.assertEqual(len(report["choices"][0]["adaptive"]),3)
         json.dumps(report,allow_nan=False)
 
     def test_failure_and_skip(self):

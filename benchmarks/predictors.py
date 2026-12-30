@@ -11,7 +11,7 @@ from pathlib import Path
 from statistics import mean
 
 from aqos import core
-from benchmarks import experiment
+from benchmarks import experiment, optimizer
 from aqos.workload_features import SIGNALS
 
 TARGETS = ("quality", "elapsed_s", "peak_mb", "failure")
@@ -133,13 +133,23 @@ def evaluate(groups, rows):
         raise ValueError("No successful validation attempts")
     _, report = experiment.evaluate(groups, rows)
     choices, results = [], []
+    comparisons = {name:[] for name in optimizer.PROFILES}
     for group in validation:
         order = rank(models, group, rows)
         key = order[0]["id"] if order else None
-        choices.append(dict(case=group["id"], repeat=group["repeat"], cap=group["cap"],
+        estimates = {r["id"]:r["estimates"] for r in order}
+        decisions = {}
+        for profile, values in comparisons.items():
+            decision = optimizer.decide(group, rows, estimates, profile)
+            decisions[profile] = decision
+            values.append(group["trials"].get(decision["selected"],
+                          dict(score=-1, quality=0, error="infeasible")))
+        choices.append(dict(adaptive=decisions, case=group["id"], repeat=group["repeat"], cap=group["cap"],
                             selected=key, candidates=order))
         results.append(group["trials"].get(key, dict(score=-1, quality=0, error="infeasible")))
     report["optimizer"] = experiment.metrics(results)
+    for name, values in comparisons.items():
+        report["adaptive_"+name] = experiment.metrics(values)
     return dict(mode="offline cold replay", bank=core.signature(rows),
                 feature_names=feature_names(rows[0]), training_groups=len(training),
                 validation_groups=len(validation), policies=report,
