@@ -1,8 +1,9 @@
+import os
 from threading import Lock, Thread
 from typing import Literal
 from fastapi import Request
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from aqos import onboarding
+from aqos import adaptive, onboarding
 from aqos import devices
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
@@ -88,7 +89,8 @@ def chat(query: Chat):
                 r["context"] >= core.analyze(**data)["required"] for r in rows):
             del data["history"][:2]
             dropped += 1
-        result = core.route(data, experiment.choose, run=devices.run, registry=lambda:rows)
+        options = {"policy":adaptive.plan} if os.getenv("AQOS_POLICY_ID") else {}
+        result = core.route(data, experiment.choose, run=devices.run, registry=lambda:rows, **options)
         result["omitted_pairs"] = dropped
         return JSONResponse(result,status_code=503 if "error" in result else 200)
     finally:

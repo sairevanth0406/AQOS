@@ -39,7 +39,7 @@
 <text x="560" y="538" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#294a83">EXTEND</text>
 <text x="556" y="578" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#102b47">rank + optimizer</text>
 <text x="556" y="608" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Order by utility with stable ties</text>
-<text x="556" y="634" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Use heuristic without valid model</text>
+<text x="556" y="634" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Fallback on invalid bundle</text>
 <rect x="999" y="506" width="366" height="148" rx="12" fill="white" stroke="#c9d6e3" stroke-width="2"/>
 <rect x="1014" y="520" width="116" height="25" rx="6" fill="#e3ecff" stroke="none" stroke-width="2"/>
 <text x="1022" y="538" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#294a83">EXTEND</text>
@@ -62,7 +62,7 @@
 <rect x="1014" y="787" width="116" height="25" rx="6" fill="#e3ecff" stroke="none" stroke-width="2"/>
 <text x="1022" y="805" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#294a83">EXTEND</text>
 <text x="1018" y="845" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#102b47">Policy registry</text>
-<text x="1018" y="875" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Version model and bank together</text>
+<text x="1018" y="875" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Bind JSON trees to inventory</text>
 <text x="1018" y="901" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#163655">Reject stale or incompatible fits</text>
 <path d="M441 313H534" fill="none" stroke="#475e76" stroke-width="2.5" marker-end="url(#arrow)" />
 <rect x="458.25" y="279" width="61.5" height="25" rx="5" fill="#f5f8fb" stroke="none" stroke-width="2"/>

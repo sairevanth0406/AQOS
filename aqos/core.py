@@ -254,7 +254,7 @@ def log(path, data):
     with path.open("a", encoding="utf-8") as f:
         f.write(json.dumps(data, ensure_ascii=True)+"\n")
 
-def route(request, choose=lambda *_: None, run=execute, probe=hardware, registry=bank, *, trace_path=None):
+def route(request, choose=lambda *_: None, run=execute, probe=hardware, registry=bank, *, trace_path=None, policy=None):
     start = time.perf_counter()
     request = dict(request)
     exact = request.pop('variant_id', None)
@@ -267,12 +267,17 @@ def route(request, choose=lambda *_: None, run=execute, probe=hardware, registry
     if exact is not None:
         rows = [r for r in rows if r['id'] == exact]
     candidates = rank(rows,a,hw,preferred=preferred,preferred_model=preferred_model)
+    decision = policy(candidates,a,hw) if policy and exact is None and preferred_model is None else None
+    if decision and decision["status"] == "applied":
+        candidates.sort(key=lambda r:r["id"] != decision["variant"])
     event = dict(timestamp=time.time(), request_id=uuid.uuid4().hex, hardware=hw,
                  initial_choice=candidates[0]["id"] if candidates else None,
                  initial_model=candidates[0]["model_id"] if candidates else None,
                  preferred_model=preferred_model, variant_id=exact,
                  analysis={k:v for k,v in a.items() if k not in ("text", "history")},
                  preferred=preferred, attempts=[], router_s=time.perf_counter()-start)
+    if decision:
+        event["adaptive"] = decision
     tried = set()
     for row in candidates:
         if row["id"] in tried:
@@ -288,7 +293,12 @@ def route(request, choose=lambda *_: None, run=execute, probe=hardware, registry
             continue
         attempt_start = time.perf_counter()
         try:
-            result = run(row,a)
+            if decision and decision.get("variant") == row["id"] and decision["target"] == "cpu":
+                result = run(row,a,force_cpu=True)
+                if result.get("device") != "cpu":
+                    raise WorkerFailure("CPU device mismatch")
+            else:
+                result = run(row,a)
             verify_generation(row, result)
         except (OSError, RuntimeError, ValueError, psutil.Error) as exc:
             reason = str(exc) if isinstance(exc, WorkerFailure) else "Worker failed"

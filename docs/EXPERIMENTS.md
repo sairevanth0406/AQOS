@@ -25,3 +25,25 @@ For a separate sensitivity check run `python -m benchmarks.optimizer RUN_DIR EVE
 Run `python -m benchmarks.predictors RUN_DIR --export` for a complete paired v2 study. Export rejects skips, errors, GPU warnings and altered split assignments. Review predictor_report.json. The bundle ID is the SHA-256 of the JSON under local/predictors. Files contain fitted numeric trees, feature schema, hardware profiles, inventory and provenance hashes. Keep them private. The exporter checks prediction parity on all observations before writing. The hash checks integrity, not provenance. Use only your own reviewed studies.
 
 A profile qualifies only with zero validation failures, quality at least that of the heuristic and a higher mean score than the heuristic and every fixed configuration. This gate is preliminary. It cannot establish generalization. An empty eligible_profiles list is a valid research outcome. Export never enables routing.
+
+## Adaptive chat
+
+Experimental and disabled by default. Review the validation report, model coverage, task budgets and independent test evidence before use. Do not activate fixture exports. Predictions outside measured request lengths and device loads are extrapolations. Only use the calibrated machine that collected the study.
+
+Stop the server. In PowerShell replace the example ID with the full bundle_id from the local report, select a listed eligible profile and restart.
+
+~~~powershell
+$env:AQOS_POLICY_ID = "REPLACE_WITH_64_HEX_DIGITS"
+$env:AQOS_POLICY_PROFILE = "balanced"
+.\local\pilot-env\Scripts\python.exe -m uvicorn aqos.app:app --host 127.0.0.1 --port 8000
+~~~
+
+Only /chat uses this option. The server reads local JSON on each decision. The request cannot supply a model path. Check adaptive.status, adaptive.variant and adaptive.target against selected and metrics.device. Missing or changed predictors, incompatible profiles and uncovered variants preserve the previous routing order. A CPU choice bypasses CUDA. CUDA eligibility is checked again at launch and may fall back to CPU. Later retries follow the original order. /generate remains the independent CPU path. The policy uses cold estimates. It does not keep workers resident.
+
+For rollback, stop the process, remove both variables and restart with the same command.
+
+~~~powershell
+Remove-Item Env:AQOS_POLICY_ID, Env:AQOS_POLICY_PROFILE -ErrorAction SilentlyContinue
+~~~
+
+Rollback restores the prior chat policy, including any separate local/active.json selection. To switch versions, set a previously reviewed ID and eligible profile before restarting.

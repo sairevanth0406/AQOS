@@ -25,6 +25,14 @@ sequenceDiagram
         R->>H: Snapshot resources and variants
         H-->>R: Ready artifacts and budgets
         R->>R: Filter by exact pin or rank feasible variants by model preference
+        opt Chat with local predictor ID
+            R->>R: Verify bundle, qualification and current inventory
+            alt Compatible model and device options
+                R->>R: Score admitted options and promote first choice
+            else Unavailable or incompatible
+                R->>R: Retain original order
+            end
+        end
         loop Once per distinct eligible ID until verified or cleanup fails
             R->>H: Resample RAM and check calibrated demand after host reserve
             alt Insufficient capacity

@@ -37,8 +37,8 @@ def candidate(row, hw, records):
             and gpu["free_mb"] >= record["vram_mb"] + 512)
 
 
-def run(row, analysis):
-    records = profiles()
+def run(row, analysis, *, force_cpu=False):
+    records = {} if force_cpu else profiles()
     hw = core.hardware()
     if not core.feasible(row, analysis, hw):
         raise core.WorkerFailure("Insufficient RAM before launch")

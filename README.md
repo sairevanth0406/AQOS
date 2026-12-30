@@ -53,4 +53,4 @@ See [setup and operation](docs/USAGE.md) for dependency installation, optional C
 
 AQOS uses frozen inference weights and trains its own routing predictors. Offline predictor reports do not activate a live policy. Fixture results alone cannot establish performance gains.
 
-[Switching and load experiments](docs/EXPERIMENTS.md)
+[Switching and load experiments](docs/EXPERIMENTS.md) · [Opt-in adaptive chat and rollback](docs/EXPERIMENTS.md#adaptive-chat)
