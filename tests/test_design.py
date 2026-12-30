@@ -7,7 +7,7 @@ class DesignTests(unittest.TestCase):
     def test_views(self):
         root = Path("diagrams")
         views = sorted(root.glob("[0-9][0-9]_*"))
-        self.assertEqual([v.name[:2] for v in views], [f"{i:02}" for i in range(1,10)])
+        self.assertEqual([v.name[:2] for v in views], [f"{i:02}" for i in range(1,11)])
         index = (root/"README.md").read_text(encoding="utf8")
         for view in views:
             self.assertIn(view.name, index)

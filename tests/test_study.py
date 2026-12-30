@@ -85,6 +85,33 @@ class StudyTests(unittest.TestCase):
                 bundle.load(root,key)
             with self.assertRaises(ValueError):
                 bundle.load(root,"../bad")
+        from benchmarks import compare, comparison_report
+        config["dataset"] = "pilot"
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder/"inputs.json").write_text(json.dumps(config))
+            (folder/"trials.jsonl").write_text(chr(10).join(map(json.dumps,groups)))
+            report = comparison_report.run(folder,draws=100)
+            self.assertTrue((folder/"comparison.md").exists())
+            self.assertEqual(json.loads((folder/"comparison.json").read_text())["audit"],{"success":900})
+            self.assertEqual(report["validation_slots"],21)
+            self.assertEqual(report["policies"]["tree/resource_only"]["n"],21)
+            self.assertEqual(report["policies"]["tree/prompt_only"]["n"],21)
+            self.assertEqual(report["policies"]["heuristic"]["paired"]["score"]["groups"],7)
+            self.assertEqual(report["policies"]["fixed/q4@cpu"]["elapsed_s"]["p95"],2)
+            self.assertEqual(report["policies"]["adaptive_balanced"]["score"],
+                             result["policies"]["adaptive_balanced"]["score"])
+            self.assertNotIn("Paris",(folder/"comparison.json").read_text())
+        with self.assertRaisesRegex(ValueError,"duplicated"):
+            compare.validate(config,groups[:-1]+[groups[0]])
+        with self.assertRaisesRegex(ValueError,"split"):
+            compare.validate(config,[dict(groups[0],split="test")]+groups[1:])
+        with self.assertRaisesRegex(ValueError,"admission"):
+            compare.validate(config,[dict(groups[0],heuristic=[])]+groups[1:])
+        with self.assertRaisesRegex(ValueError,"identity"):
+            bad = dict(groups[0]["trials"])
+            bad["q4@cpu"] = dict(bad["q4@cpu"],executed_digest="wrong")
+            compare.validate(config,[dict(groups[0],trials=bad)]+groups[1:])
         self.assertEqual(result["validation_groups"],21)
         self.assertEqual(result["training_groups"],69)
         self.assertNotIn("content_tokens",result["feature_names"])

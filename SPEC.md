@@ -195,8 +195,10 @@ The final Windows preflight admitted all 16 configurations with 4,384 MiB host b
 - [x] Offline regression after C14 framework - 84 passed, 2 HTTP skips on host Python. The optional HTTP run stalled and was stopped. Real hardware experiments and live verification remain open.
 - [x] C14 offline framework - Compare three adaptive profiles against the original replay. Use a separate fixed-resident sensitivity report. See [experiments](docs/EXPERIMENTS.md).
 - [x] C14 chat integration - Opt-in first choice and device, profile checks and fallback. [Activation and rollback](docs/EXPERIMENTS.md#adaptive-chat). 91 offline tests passed, two HTTP skips. No policy enabled.
-- [ ] C14 real validation - — Optimize across feasible model, size, precision and supported device combinations. Preserve baseline fallback and rollback.
-- [ ] C15 — Evaluate baselines and ablations. Report uncertainty and negative results.
+- [ ] C14 real validation - Verify live optimization, fallback and rollback on target hardware.
+- [x] C15 engineering - [Paired comparison tool](docs/COMPARISON.md), baseline and ablation replay, failure accounting, group bootstrap and optional switching sensitivity. A simulated expanded run exercised 6,720 slots, 29 policies and 14 validation families. No measured performance claim.
+- [ ] C15 evidence - Run on real expanded v2 trials. Review regressions, missing measurements and uncertainty. Measure retry behavior, overhead, refusals and switching separately.
+- [ ] C15 final - Freeze the chosen settings before independent holdout scoring. Keep private cases out of validation.
 - [ ] C16 — Add local SQLite observations and an interactive dashboard. Verify live HTTP.
 - [ ] C17 — Reproduce on the target machine and publish the final report and setup instructions.
 

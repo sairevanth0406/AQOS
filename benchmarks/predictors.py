@@ -64,12 +64,18 @@ def observations(groups, rows):
             yield key, vector(group, registry[key],trial.get("launch")), values
 
 
-def fit(training, rows):
+def mask(x, exclude):
+    return [0 if i in exclude else value for i,value in enumerate(x)]
+
+
+def fit(training, rows, *, exclude=()):
     from sklearn.ensemble import GradientBoostingRegressor
 
     if any(g["split"] != "train" for g in training):
         raise ValueError("Only training groups may enter fit")
     data = list(observations(training, rows))
+    if exclude:
+        data = [(k, mask(x,exclude), y) for k,x,y in data]
     coverage = Counter(k for k, _, y in data if not y["failure"])
     if len(rows) < 2 or any(not coverage[r["id"]] for r in rows):
         raise ValueError("Need successful training observations for every variant")

@@ -1,10 +1,14 @@
-# AQOS design contract · 1.10
+# AQOS design contract · 1.11
 
 [Architecture and diagrams](../diagrams/README.md) · [Task tracker](../SPEC.md)
 
+## Revision 1.11 - Offline first-choice comparison
+
+The [C15 comparison contract](COMPARISON.md) adds aqos-comparison-1 reports over complete public v2 studies. Training and validation families are disjoint. The prespecified balanced policy is compared with fixed configurations, the heuristic, trees and objective ablations. Clustered intervals are exploratory. Switching sensitivity is separate from measured cold outcomes. No change to the scoring function, admission rules or live policy.
+
 ## Revision 1.10 — Candidate workload
 
-Keep the C12.3 draft separate from the default pilot. The study schema stays at aqos-pilot-2 because scoring and limits are unchanged. The manifest records the source dataset and SHA-256 hash. The experimental unit for splitting and uncertainty is the topic or operation group. Each group has two related prompts. Include dialogue history in both preflight and execution. Exclude reserved groups before selecting a diagnostic subset. Independent review and sealing remain open.
+Keep the C12.3 draft separate from the default pilot. The study schema stays at aqos-pilot-2 because scoring and limits are unchanged. The manifest records the source dataset and SHA-256 hash. The experimental unit for splitting and uncertainty is the topic or operation group. Each group has two related prompts. Include dialogue history in both preflight and execution. Exclude reserved groups before selecting a diagnostic subset. The separate private holdout is sealed and excluded from development.
 
 ## Paired study contract
 

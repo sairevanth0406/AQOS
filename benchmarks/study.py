@@ -117,6 +117,15 @@ def analyze_case(case):
                         history=case.get("history", []))
 
 
+def admitted(rows, a, hw, profiles):
+    eligible = [r for r in rows if not reason(r,a,hw,profiles)]
+    # Match the existing heuristic's device preference within a variant.
+    order = core.rank(eligible,a,hw)
+    priority = {r["artifact_id"]:n for n,r in reversed(list(enumerate(order)))}
+    order.sort(key=lambda r:(priority[r["artifact_id"]],r["target"]!="cuda"))
+    return order
+
+
 def collect(rows,cases,repeats,folder,profiles,monitor,probe=core.hardware,
             execute=core.execute,seed=42):
     rng = random.Random(seed)
@@ -125,11 +134,7 @@ def collect(rows,cases,repeats,folder,profiles,monitor,probe=core.hardware,
     for index,(case,i) in enumerate(workload,1):
         a = analyze_case(case)
         hw = probe()
-        eligible = [r for r in rows if not reason(r,a,hw,profiles)]
-        # Match the existing heuristic's device preference within a variant.
-        order = core.rank(eligible,a,hw)
-        priority = {r["artifact_id"]:n for n,r in reversed(list(enumerate(order)))}
-        order.sort(key=lambda r:(priority[r["artifact_id"]],r["target"]!="cuda"))
+        order = admitted(rows,a,hw,profiles)
         group = dict(schema=SCHEMA,id=case["id"],group_id=case["group_id"],
                      repeat=i,split=case["split"],task=case["task"],
                      inferred_task=a["task"], metric=evaluation.METRICS[case["task"]],

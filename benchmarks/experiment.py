@@ -112,8 +112,9 @@ def metrics(results):
     return dict(summary, failure_rate=mean("error" in r for r in results))
 
 
-def evaluate(groups,rows):
-    training, validation = partition(groups)
+def fit_trees(training, rows, *, resource_only=False):
+    if any(g["split"] != "train" for g in training):
+        raise ValueError("Training groups only")
     train = []
     labels = {}
     for g in training:
@@ -125,11 +126,21 @@ def evaluate(groups,rows):
         winner = max(totals,key=totals.get)
         if totals[winner]>-1:
             train.extend((g["x"],winner) for g in samples if winner in g["trials"])
-    if not train or not any(any("error" not in t for t in g["trials"].values()) for g in validation):
+    if not train:
         raise ValueError("Insufficient successful trials. Inspect trials.jsonl and bank readiness.")
     n = len(train[0][0])
     trees = {"learned":fit(train), "no_hardware":fit(train,range(n-2)),
              "no_difficulty":fit(train,[i for i in range(n) if i!=n-3])}
+    if resource_only:
+        trees['resource_only'] = fit(train, range(n-2,n))
+    return trees
+
+
+def evaluate(groups,rows):
+    training, validation = partition(groups)
+    if not any(any("error" not in t for t in g["trials"].values()) for g in validation):
+        raise ValueError("Insufficient successful validation trials")
+    trees = fit_trees(training, rows)
     report = {}
     for policy in [r["id"] for r in rows]+["heuristic",*trees]:
         results = []

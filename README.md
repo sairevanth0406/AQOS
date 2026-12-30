@@ -47,6 +47,8 @@ See [setup and operation](docs/USAGE.md) for dependency installation, optional C
 
 ## Research workflows
 
+- **C15 validation** - Run `python -m benchmarks.comparison_report RUN_DIR` on a complete v2 paired study. The [comparison guide](docs/COMPARISON.md) explains the baselines, ablations, uncertainty intervals and evidence limits.
+
 - **Paired study** — Follow the [study guide](docs/STUDY.md) for the default pilot or [expanded inventory](docs/STUDY.md#c124b-expanded-inventory). Check device eligibility before starting trials.
 - **Development data** — The [candidate source](data/candidate_cases.json) contains 140 eligible development prompts and 28 retired examples. The [development lock](data/development_lock.json) pins the scorer, splits and budgets. See the [freeze procedure](docs/STUDY.md#c123d-development-freeze) before evaluating changes.
 - **CPU baseline** — The [18-case workload](data/workload.json) is separate from the paired study. See [benchmark and retrain](docs/USAGE.md#benchmark-and-retrain) for replay and promotion rules.
