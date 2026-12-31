@@ -222,6 +222,16 @@ Windows run `1798718728109257700` launched on 2026-12-31 at 17:35 local time fro
 
 The first 16-slot group matched the attempt log. No final performance estimate is available from the launch check. The local supervisor records progress in `local/c127-20261231/progress.log` and runs the [completion audit](docs/STUDY.md#c127-completion-audit) after the study exits. Review the result before training predictors or marking the checkpoint complete.
 
+##### Power and cooling changes during collection
+
+Run `1798718728109257700` spans multiple power conditions on 2026-12-31. Times below are IST (UTC+05:30). Slot numbers are one-based line positions in the original attempts.jsonl, including skips.
+
+- By 19:19:48, the operator's Control Center screenshot showed Performance mode and both fans at maximum. The first recorded launch after the screenshot was slot 1,795. The actual switch time is unknown. The observed NVIDIA power limit rose from 60 W to 75 W between checks.
+- At 19:21:48, after 1,827 recorded slots, Windows saved Best Performance for AC power. Always-on Energy Saver still held the effective mode at Best Power Efficiency.
+- At 19:25:31-19:25:35, Always use energy saver was switched off. The automatic 40% battery trigger remained configured. Treat slots 1,882 and 1,883 as transitional. Slot 1,884 was the first launch after that window. At 19:25:55 Windows confirmed Best Performance as both the configured and effective plugged-in mode. The base power plan stayed Balanced.
+
+The original study, supervisor and recovery watcher continued without restart. Keep all records and the frozen scoring rules. Report the mixed power conditions with C12.7 results. For timing sensitivity, distinguish the transition window from later launches and account for workload, model and device mix. The changes were not randomized and cannot establish a causal speedup.
+
 <!-- C12.7 1798718728109257700 -->
 
 #### C12.7b selective recovery
