@@ -96,6 +96,14 @@ $run = "local/studies/1798718728109257700"
 
 The [audit](../benchmarks/expanded_audit.py) requires a complete frozen manifest, all 420 case repetitions, consistent device identities, the matching 6,720 individual attempts and the original summary. It writes expanded_audit.json in that run directory. Review reasons for omissions, telemetry warnings, termination reasons and changes from strict to extracted quality. Device means describe successful slots only. Retain failed and skipped slots in later policy comparisons. The optional --update-spec flag replaces a single pending marker for the same run. It does not activate a policy or close the checkpoint.
 
+### C12.7b selective recovery
+
+The Windows supervisor for run 1798718728109257700 has a separate waiting job. Check local/c127-20261231/retry.log and retry-errors.log before starting anything manually. For another completed run, use the pilot Python environment from the project root. Substitute the numeric ID in `python -m benchmarks.retry_skipped RUN_ID`. The optional --update-spec flag requires a matching pending marker.
+
+Require a complete expanded_audit.json and revalidate all 6,720 source records, the frozen set, inventory and calibrations. A nonzero original study exit caused by explicitly recorded skips is expected. A partial, inconsistent or unaudited study blocks recovery. The retry process uses fresh hardware readings and the same worker and scorer. Each slot can launch once. Blocked slots wait in a shared queue with ten-second checks and a ten-minute deferral window starting at the first block. Record remaining blocks and execution failures separately.
+
+The process exclusively creates local/retries/RUN_ID. Inspect plan.json, attempts.jsonl (when slots exist) and coverage.json. An existing directory prevents duplicate passes. Preserve interrupted passes for manual review. Supplemented coverage counts original successes plus successful recovery executions. Do not merge retry timings, validation scores or hardware snapshots into the original paired run.
+
 ## C12.3 candidate review
 
 The 30-case pilot is still the default. Use the following commands from the project root for the opt-in [candidate workload](../data/candidate_cases.json). The first command checks eligibility only. The second runs four real development trials.

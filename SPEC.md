@@ -224,6 +224,14 @@ The first 16-slot group matched the attempt log. No final performance estimate i
 
 <!-- C12.7 1798718728109257700 -->
 
+#### C12.7b selective recovery
+
+After the C12.7 supervisor exits, a separate local job checks the final audit and regenerates only explicit skips from run `1798718728109257700`. It preserves case, repetition, variant, device and budget. The final skip count determines eligibility. Successful and failed attempts are excluded. No retries run alongside the original benchmark.
+
+Keep the original logs and availability penalties intact. [Supplementary measurements](docs/STUDY.md#c127b-selective-recovery) reflect different hardware conditions. Never replace original outcomes in predictor training or policy evaluation. Coverage counts successful executions regardless of answer quality.
+
+<!-- C12.7 1798718728109257700-retry -->
+
 #### Revised checkpoints
 
 - [x] C10 engineering — Collect workload signals and model-specific content counts. Real counts were recorded in v1.
@@ -246,6 +254,9 @@ The first 16-slot group matched the attempt log. No final performance estimate i
 - [x] C12.6 — Run controlled CPU, RAM and GPU contention experiments, separating simulated caps from measured load.
 - [x] C12.7 launch - Start the full 6,720-slot physical study and verify the first complete group.
 - [ ] C12.7 — Repeat the expanded paired study under a frozen metric and budget version. Audit omissions, stop reasons and disagreement between strict and extracted scores. Keep v1 separate.
+- [x] C12.7b tooling - Verify full source and retry only explicitly skipped slots in an isolated pass.
+- [ ] C12.7b results - Review the recovery audit and unresolved slots after C12.7 finishes.
+- [ ] C12.7c - Compare original and supplementary coverage and assess sensitivity to missing outcomes.
 - [x] C13 engineering — Offline model and device predictors and preliminary v1 replay.
 - [x] C13 persistence - Versioned local JSON trees, export parity on 900 fixture observations, validation eligibility and file integrity checks. No real policy approved.
 - [ ] C13 final — Retrain and validate on reviewed data. Assess failure prediction only if failure examples exist.
