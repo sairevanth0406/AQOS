@@ -168,10 +168,38 @@ Complete runs 1798629107922822700 (Q4) and 1798629900534802200 (Q8) each used on
 
 The final Windows preflight admitted all 16 configurations with 4,384 MiB host budget. Use --dataset candidate --devices both --expanded for C12.7 (140 development prompts x 8 variants x 2 devices x 3 repetitions = 6,720 slots). This is a plan only. Default inventory remains five variants. New predictor inputs encode two families and four parameter sizes separately. All 75 HTTP-enabled suite tests passed. No holdout cases were used.
 
+#### C10 tokenizer validation (2026-12-31)
+
+[Offline validation](docs/EXPERIMENTS.md#tokenizer-validation) used all 140 frozen development cases across eight GGUFs. Both llama-cpp-python builds formatted on the host without GPU offload or generation. Runs 1798717816545133000 (0.3.19) and 1798717843672757000 (0.3.4) produced identical counts per variant and case. All four variants within each family agreed. Content counts differed between families on 73 of 140 cases by up to 206 tokens. No private cases were read.
+
+| Family | Added tokens, single turn (110) | Added tokens, one prior pair (30) | Mean absolute estimate error | Underestimates per 140 | Minimum admission margin | Largest formatted input plus output budget |
+|---|---:|---:|---:|---:|---:|---:|
+| Qwen2.5 | 29 | 39 | 35.61 | 138 | 94 | 1,333 |
+| SmolLM2 | 30 | 41 | 44.94 | 140 | 93 | 1,417 |
+
+The approximate feature underestimated formatted input by up to 336 tokens for Qwen and 420 for SmolLM2. Retain the separate UTF-8 byte admission bound with 96 reserved tokens and 32 per prior message. It covered all 2,240 observations within the 4,096-token context. Longer histories and other templates need separate validation. Keep post-load counts out of pre-request features.
+
+#### C12.5 physical switching results
+
+On 2026-12-31 the Windows RTX 3050 laptop completed four [switching runs](docs/EXPERIMENTS.md#switching), 32 workers and 64 requests with zero skips or failures. Qwen2.5 0.5B Q4/Q8 runs were 1798717694772403700 (CPU) and 1798717724935693000 (CUDA). Larger Q4 cross-family runs were 1798717877493471300 (CPU) and 1798717932920813900 (CUDA). CPU used 0.3.19 and CUDA used 0.3.4. All times below are medians in seconds.
+
+| Device | Destination | Cold | Warm | Release | Switch from other variant in pair |
+|---|---|---:|---:|---:|---:|
+| CPU | Qwen 0.5B Q4 | 3.061 | 0.119 | 0.152 | 3.177 |
+| CPU | Qwen 0.5B Q8 | 3.208 | 0.137 | 0.186 | 3.357 |
+| CUDA | Qwen 0.5B Q4 | 3.859 | 0.063 | 0.420 | 4.227 |
+| CUDA | Qwen 0.5B Q8 | 4.533 | 0.065 | 0.487 | 5.161 |
+| CPU | Qwen 1.5B Q4 | 5.412 | 0.298 | 0.342 | 5.359 |
+| CPU | SmolLM2 1.7B Q4 | 6.534 | 0.479 | 0.337 | 7.081 |
+| CUDA | Qwen 1.5B Q4 | 4.941 | 0.067 | 0.558 | 5.019 |
+| CUDA | SmolLM2 1.7B Q4 | 4.438 | 0.056 | 0.556 | 5.379 |
+
+Each row includes four workers with balanced prompt order. Only two transitions enter each directional median. Each transition sums the preceding release and the destination cold time for that repetition. Cold includes process startup, verification and loading. Warm measures a second independent prompt in that worker. Reuse was faster in these short arithmetic probes. Qwen outputs had one token and SmolLM2 outputs had one or seven. File caching, shared prefixes and output lengths limit extrapolation. No quality comparison, live residency change or policy promotion followed. All 99 tests passed with HTTP enabled.
+
 #### Revised checkpoints
 
 - [x] C10 engineering — Collect workload signals and model-specific content counts. Real counts were recorded in v1.
-- [ ] C10 validation — Compare tokenizers and quantify template overhead before routing.
+- [x] C10 validation — Compare tokenizers and quantify template overhead before routing.
 - [x] C11 pilot — 30 cases across seven tasks with disjoint training and validation groups.
 - [x] C11 final — Review references and freeze an untouched test split alongside C12.3.
 - [x] C12 engineering — [Paired study](docs/STUDY.md) with fixed device identities, skips and sampled VRAM.
@@ -184,8 +212,8 @@ The final Windows preflight admitted all 16 configurations with 4,384 MiB host b
 - [x] C12.3d — Freeze 140 development cases and verify a separate 28-case private holdout. Reserve final scoring for C15.
 - [x] C12.4a - Verify Qwen2.5 1.5B Q4 on CPU and CUDA and preflight the six-variant study.
 - [x] C12.4b - Evaluate additional larger families or precisions against available RAM, storage and permissions. Record exclusions and finalize the study inventory.
-- [x] C12.5 tooling - Two requests per worker, directional transitions and separate release timing. Fixture checks only. See [experiment instructions](docs/EXPERIMENTS.md).
-- [ ] C12.5 — Measure resident workers, cold starts and switching costs separately.
+- [x] C12.5 tooling - Two requests per worker, directional transitions and separate release timing. Physical results above. See [experiment instructions](docs/EXPERIMENTS.md).
+- [x] C12.5 — Measure resident workers, cold starts and switching costs separately.
 - [x] C12.6 tooling - Bounded CPU and RAM probes and externally supplied GPU load with measured admission bands. Hardware runs pending.
 - [ ] C12.6 — Run controlled CPU, RAM and GPU contention experiments, separating simulated caps from measured load.
 - [ ] C12.7 — Repeat the expanded paired study under a frozen metric and budget version. Audit omissions, stop reasons and disagreement between strict and extracted scores. Keep v1 separate.

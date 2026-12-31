@@ -2,11 +2,24 @@
 
 Run from the repository root in the pilot environment with chat stopped. These commands do not activate a policy.
 
+## Tokenizer validation
+
+Run each command from the repository root with chat stopped. The checks use the two local llama-cpp-python versions with GPU layers disabled. They verify the development lock and file hashes and stop at the runtime's generation boundary. The recorded prompt length includes all formatting that reached the token generator. The post-load measurement stays outside the routing features.
+
+~~~powershell
+.\local\pilot-env\Scripts\python.exe -m benchmarks.tokenizer_check
+.\local\gpu-env\Scripts\python.exe -m benchmarks.tokenizer_check
+~~~
+
+Each local/tokenizers/RUN/counts.jsonl should contain eight variant records with 140 counts each. Compare the ordered counts across versions. Overhead equals formatted tokens minus separately tokenized content. Estimate error equals approx_tokens minus formatted tokens. Margin equals the admission bound minus the requested output limit and formatted tokens. Reject incomplete runs or negative margins. These rows record case IDs and counts without message text or token IDs. Revalidate after runtime, model, template or history changes.
+
 ## Switching
 
 Run `python -m benchmarks.switching --device cpu --variants q4 q8 --repeats 4` and separately repeat with `--device cuda` on an approved host. Use calibrated variants. Review local/switching/RUN/events.jsonl. Four repetitions alternate prompt order and balance both transition directions. Each process handles two independent short prompts with the same loaded model. The timeout covers the pair.
 
 Cold time starts before launching the worker and ends after scoring token counts. Warm time covers the second request inside that process. Release includes serialization, exit and parent polling. Transition time sums previous release and destination cold time. It excludes admission and logging. Never add it to cold latency again. Cold here means a new process, with OS file caching uncontrolled. A skip breaks the transition. Reject partial runs. These short probes do not measure task quality or establish general latency savings.
+
+For the larger cross-family pair repeat the same CPU and CUDA commands with `--variants qwen25-15b-q4 smollm2-1.7b-q4 --repeats 4`. Run one job at a time. For each run require eight complete worker records, two of each prompt order per candidate and two transitions per direction. Report the median of each timing separately by destination. Keep process startup, digest verification and runtime loading in cold latency. A warm request can also benefit from shared prompt prefixes. See [measured results](../SPEC.md#c125-physical-switching-results).
 
 ## Resource contention
 
