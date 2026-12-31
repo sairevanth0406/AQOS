@@ -33,6 +33,15 @@ def validate(config, groups):
     expected = {(k,i) for k in cases for i in range(config["repeats"])}
     if len(groups) != len(expected) or {(g["id"],g["repeat"]) for g in groups} != expected:
         raise ValueError("Missing or duplicated case/repeat")
+    validate_records(config, groups)
+    return experiment.partition(groups)
+
+
+def validate_records(config, groups):
+    """Validate measurements independently of the full-run coverage gate."""
+    cases = {c["id"]: c for c in config["cases"]}
+    rows = config["rows"]
+    keys = {r["id"] for r in rows}
     for g in groups:
         case = cases[g["id"]]
         a = study.analyze_case(case)
@@ -61,7 +70,6 @@ def validate(config, groups):
                     or not all(core.valid_peak(t[k]) for k in ("elapsed_s","first_s","peak_mb","tokens_s"))
                     or not math.isclose(t["score"],experiment.score(t["quality"],t["elapsed_s"],t["peak_mb"]))):
                 raise ValueError("Invalid execution identity, capacity or metrics")
-    return experiment.partition(groups)
 
 
 def train(training, rows):

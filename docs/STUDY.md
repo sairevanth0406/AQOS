@@ -83,11 +83,34 @@ if ($LASTEXITCODE) { throw "Diagnostic run failed" }
 
 Inspect attempts for skips and device mismatches even when the process exits successfully. For new study manifests the predictor uses feature_family to combine the two Qwen sizes under Qwen2.5 while preserving parameters_b. Older manifests retain their original family encoding. Refit predictors on the new inventory and keep historical runs separate.
 
+## C12.7e pause and resume
+
+Run `1798718728109257700` has a verified checkpoint after group 195. Keep `local/studies/1798718728109257700/`, `local/checkpoints/1798718728109257700/`, both Python environments, model files and calibration profiles on this laptop. Git does not store the checkpoint. Reconnect AC power and check the power and fan settings after reboot.
+
+Open PowerShell. The optional `verify` command checks the saved run without starting workers. The `resume` command repeats verification, checks live memory, GPU eligibility and NVML, then continues in the foreground. Keep its window open.
+
+~~~powershell
+Set-Location -LiteralPath "$HOME\Documents\major-project"
+.\local\pilot-env\Scripts\python.exe -B -m benchmarks.checkpoint verify 1798718728109257700
+.\local\pilot-env\Scripts\python.exe -B -u -m benchmarks.checkpoint resume 1798718728109257700
+~~~
+
+To pause primary collection again, use a second PowerShell window while groups are still being collected.
+
+~~~powershell
+Set-Location -LiteralPath "$HOME\Documents\major-project"
+.\local\pilot-env\Scripts\python.exe -B -m benchmarks.checkpoint pause 1798718728109257700
+~~~
+
+**Wait for the first window to print `Paused safely after group ...` and return to the prompt before shutting down.** The request allows the active 16-slot group to finish. The runner flushes both logs, checks the complete sequence and writes `paused.json` atomically. The command is for primary collection only. If the last group finishes, allow the audit and selective retry pass to finish.
+
+The runner checks saved file hashes, trial and attempt agreement, the seeded order including past shuffles, frozen cases, budgets, scorer, runtimes, profiles and model checksums. It appends only the remaining groups and logs session boundaries in `events.jsonl`. A temporary resource blocker leaves the checkpoint intact. Free resources and run the same resume command again. An unexpected shutdown, stale lock, incomplete group or changed file requires inspection. Keep all records intact and avoid force-stopping, deleting locks, trimming logs or launching a second study.
+
 ## C12.7 completion audit
 
-Run `python -m benchmarks.study --dataset candidate --devices both --expanded --repeats 3` once per independent study. Never start a duplicate while the original process is running. The study appends one record per slot in attempts.jsonl and one per complete case repetition in trials.jsonl. A skip consumes a slot without a generation. Preserve any partial runs separately. The study has no automatic resume.
+Run `python -m benchmarks.study --dataset candidate --devices both --expanded --repeats 3` once per independent study. Never start a duplicate while the original process is running. The study appends one record per slot in attempts.jsonl and one per complete case repetition in trials.jsonl. A skip consumes a slot without a generation. Preserve any partial runs separately. Resume is manual and requires a verified checkpoint. Starting a new study creates a different run.
 
-After the process exits, use the pilot environment from the repository root. Substitute the exact run folder printed at launch.
+For a manual audit after all groups finish, use the pilot environment from the repository root. Substitute the exact run folder printed at launch.
 
 ~~~powershell
 $run = "local/studies/1798718728109257700"
@@ -98,7 +121,7 @@ The [audit](../benchmarks/expanded_audit.py) requires a complete frozen manifest
 
 ### C12.7b selective recovery
 
-The Windows supervisor for run 1798718728109257700 has a separate waiting job. Check local/c127-20261231/retry.log and retry-errors.log before starting anything manually. For another completed run, use the pilot Python environment from the project root. Substitute the numeric ID in `python -m benchmarks.retry_skipped RUN_ID`. The optional --update-spec flag requires a matching pending marker.
+The C12.7e runner starts recovery for run 1798718728109257700 after a successful full audit. The earlier supervisor and watcher have stopped. Leave both stopped. For another completed run, use the pilot Python environment from the project root. Substitute the numeric ID in `python -m benchmarks.retry_skipped RUN_ID`. The optional --update-spec flag requires a matching pending marker.
 
 Require a complete expanded_audit.json and revalidate all 6,720 source records, the frozen set, inventory and calibrations. A nonzero original study exit caused by explicitly recorded skips is expected. A partial, inconsistent or unaudited study blocks recovery. The retry process uses fresh hardware readings and the same worker and scorer. Each slot can launch once. Blocked slots wait in a shared queue with ten-second checks and a ten-minute deferral window starting at the first block. Record remaining blocks and execution failures separately.
 

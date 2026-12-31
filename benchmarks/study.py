@@ -126,12 +126,25 @@ def admitted(rows, a, hw, profiles):
     return order
 
 
-def collect(rows,cases,repeats,folder,profiles,monitor,probe=core.hardware,
-            execute=core.execute,seed=42):
+def schedule(rows, cases, repeats, seed):
+    """Recreate every shuffle, including those for already recorded groups."""
     rng = random.Random(seed)
     workload = [(c,i) for c in cases if c["split"]!="test" for i in range(repeats)]
     rng.shuffle(workload)
-    for index,(case,i) in enumerate(workload,1):
+    result = []
+    for case, repeat in workload:
+        shuffled = list(rows)
+        rng.shuffle(shuffled)
+        result.append((case, repeat, shuffled))
+    return result
+
+
+def collect(rows,cases,repeats,folder,profiles,monitor,probe=core.hardware,
+            execute=core.execute,seed=42, *, completed=0, pause_requested=None):
+    workload = schedule(rows, cases, repeats, seed)
+    for index,(case,i,shuffled) in enumerate(workload[completed:],completed+1):
+        if pause_requested and pause_requested():
+            return index - 1
         a = analyze_case(case)
         hw = probe()
         order = admitted(rows,a,hw,profiles)
@@ -140,8 +153,6 @@ def collect(rows,cases,repeats,folder,profiles,monitor,probe=core.hardware,
                      inferred_task=a["task"], metric=evaluation.METRICS[case["task"]],
                      cap=None, hardware=hw,x=core.features(a,hw),signals=a["signals"],
                      heuristic=[r["id"] for r in order],trials={})
-        shuffled = list(rows)
-        rng.shuffle(shuffled)
         for candidate in shuffled:
             key = candidate["id"]
             if key not in group["heuristic"]:
@@ -153,6 +164,7 @@ def collect(rows,cases,repeats,folder,profiles,monitor,probe=core.hardware,
             core.log(folder/"attempts.jsonl",dict(schema=SCHEMA,case=case["id"],repeat=i,candidate=key, budget=case["limit"],**trial))
         core.log(folder/"trials.jsonl",group)
         print(f"{index}/{len(workload)} {case['id']}",flush=True)
+    return len(workload)
 
 
 def report(groups,rows):

@@ -220,7 +220,7 @@ CPU 0.3.19 consistently produced two tokens and matched the reference. CUDA 0.3.
 
 Windows run `1798718728109257700` launched on 2026-12-31 at 17:35 local time from commit `5c4992e`. Preflight admitted all 16 configurations with 5,924 MiB of host budget. The manifest pins `c123d-dev-1`, `aqos-pilot-2`, seed 42 and the frozen per-task limits. The study uses 112 training and 28 validation prompts, eight variants, CPU and CUDA, and three repetitions. That gives 420 case repetitions and 6,720 requested slots. Keep the private holdout, v1, synthetic fixtures, switching and contention runs separate.
 
-The first 16-slot group matched the attempt log. No final performance estimate is available from the launch check. The local supervisor records progress in `local/c127-20261231/progress.log` and runs the [completion audit](docs/STUDY.md#c127-completion-audit) after the study exits. Review the result before training predictors or marking the checkpoint complete.
+The first 16-slot group matched the attempt log. No final performance estimate is available from the launch check. The original supervisor recorded groups 1 through 195 in `local/c127-20261231/progress.log`. The [C12.7e runner](docs/STUDY.md#c127e-pause-and-resume) handles further collection and the [completion audit](docs/STUDY.md#c127-completion-audit). Review the result before training predictors or marking the checkpoint complete.
 
 ##### Power and cooling changes during collection
 
@@ -256,7 +256,7 @@ Mean output length was 12.58 tokens in both windows. The components exclude othe
 
 #### C12.7b selective recovery
 
-After the C12.7 supervisor exits, a separate local job checks the final audit and regenerates only explicit skips from run `1798718728109257700`. It preserves case, repetition, variant, device and budget. The final skip count determines eligibility. Successful and failed attempts are excluded. No retries run alongside the original benchmark.
+After all 420 groups pass the completion audit, the C12.7e runner starts a separate pass that regenerates only explicit skips from run `1798718728109257700`. It preserves case, repetition, variant, device and budget. The final skip count determines eligibility. Successful and failed attempts are excluded. No retries run alongside the original benchmark.
 
 Keep the original logs and availability penalties intact. [Supplementary measurements](docs/STUDY.md#c127b-selective-recovery) reflect different hardware conditions. Never replace original outcomes in predictor training or policy evaluation. Coverage counts successful executions regardless of answer quality.
 
@@ -270,6 +270,16 @@ Keep the original logs and availability penalties intact. [Supplementary measure
 2. Keep the base plan, AC supply, Control Center profile, fan speeds and GPU power limit fixed. Disable always-on Energy Saver for all conditions. Record configured and effective modes before each block. Flag overrides and exclude mismatched blocks from paired estimates.
 3. Run all six orders of the three modes, one order per block, with consistent warm-up and cooldown rules. Log initial temperatures, clocks, host and GPU load, free memory, power draw and throttling where available. Record missing telemetry. Restore the starting settings afterward.
 4. Report paired elapsed-time changes by device with 95% intervals resampled by prompt family. Include first-content latency, loading, verification, generation, output length, quality, skips and failures. Report incomplete pairs and adverse results. Use these results to decide whether power mode warrants a separate predictor experiment.
+
+#### C12.7e verified pause and resume
+
+**Paused on 2026-12-31 at 20:26 IST.** Group 195 of 420 ended with `c123-knowledge-04-a`. Both logs agreed on all 3,120 recorded slots (46.43%). Of these, 3,050 succeeded, 70 skipped CUDA admission and zero failed. The successful executions included 3,002 normal stops, 48 length stops and 66 strict versus extracted score differences. GPU telemetry recorded zero warnings and zero read errors. These are interim counts.
+
+The initial pause occurred between groups with no inference worker active. The runner, supervisor and retry watcher stopped. A byte-verified copy of the manifest and both logs is in `local/checkpoints/1798718728109257700/original/`. The checkpoint records file hashes, the complete seeded schedule digest and the next group. Keep the local study and checkpoint directories together on this laptop.
+
+Resume manually from the repository root with `.\local\pilot-env\Scripts\python.exe -B -u -m benchmarks.checkpoint resume 1798718728109257700`. Group 196 starts with `c123-context-01-a`, repeat index 1, `q8@cpu`. The remaining 225 groups contain 3,600 slots. Preserve the original skips for C12.7b. [Operating instructions](docs/STUDY.md#c127e-pause-and-resume) include later pause requests and verification.
+
+Record reboot boundaries from `events.jsonl` when analyzing performance. Exclude downtime from throughput and report possible differences in cache state, power, cooling and background load across sessions. A temporary offline continuation with inference disabled passed the 420-group audit and preserved every original byte. All 115 HTTP-enabled suite tests passed. Physical continuation, completion audit, selective retries and controlled power measurements remain pending.
 
 #### Revised checkpoints
 
@@ -297,6 +307,7 @@ Keep the original logs and availability penalties intact. [Supplementary measure
 - [ ] C12.7b results - Review the recovery audit and unresolved slots after C12.7 finishes.
 - [ ] C12.7c - Compare original and supplementary coverage and assess sensitivity to missing outcomes.
 - [ ] C12.7d - [Compare effective Windows power modes](#c127d-controlled-windows-power-mode-experiment) under fixed cooling and hardware conditions after recovery.
+- [x] C12.7e - [Verify shutdown-safe pause and resume](#c127e-verified-pause-and-resume) at complete 16-slot boundaries and preserve the recovery plan.
 - [x] C13 engineering — Offline model and device predictors and preliminary v1 replay.
 - [x] C13 persistence - Versioned local JSON trees, export parity on 900 fixture observations, validation eligibility and file integrity checks. No real policy approved.
 - [ ] C13 final — Retrain and validate on reviewed data. Assess failure prediction only if failure examples exist.
