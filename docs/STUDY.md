@@ -83,6 +83,19 @@ if ($LASTEXITCODE) { throw "Diagnostic run failed" }
 
 Inspect attempts for skips and device mismatches even when the process exits successfully. For new study manifests the predictor uses feature_family to combine the two Qwen sizes under Qwen2.5 while preserving parameters_b. Older manifests retain their original family encoding. Refit predictors on the new inventory and keep historical runs separate.
 
+## C12.7 completion audit
+
+Run `python -m benchmarks.study --dataset candidate --devices both --expanded --repeats 3` once per independent study. Never start a duplicate while the original process is running. The study appends one record per slot in attempts.jsonl and one per complete case repetition in trials.jsonl. A skip consumes a slot without a generation. Preserve any partial runs separately. The study has no automatic resume.
+
+After the process exits, use the pilot environment from the repository root. Substitute the exact run folder printed at launch.
+
+~~~powershell
+$run = "local/studies/1798718728109257700"
+& .\local\pilot-env\Scripts\python.exe -B -m benchmarks.expanded_audit $run
+~~~
+
+The [audit](../benchmarks/expanded_audit.py) requires a complete frozen manifest, all 420 case repetitions, consistent device identities, the matching 6,720 individual attempts and the original summary. It writes expanded_audit.json in that run directory. Review reasons for omissions, telemetry warnings, termination reasons and changes from strict to extracted quality. Device means describe successful slots only. Retain failed and skipped slots in later policy comparisons. The optional --update-spec flag replaces a single pending marker for the same run. It does not activate a policy or close the checkpoint.
+
 ## C12.3 candidate review
 
 The 30-case pilot is still the default. Use the following commands from the project root for the opt-in [candidate workload](../data/candidate_cases.json). The first command checks eligibility only. The second runs four real development trials.

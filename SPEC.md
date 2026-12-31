@@ -216,6 +216,14 @@ Retain the separate preliminary series 1798718276635531300 through 1798718334385
 
 CPU 0.3.19 consistently produced two tokens and matched the reference. CUDA 0.3.4 consistently produced ten tokens and missed strict scoring even at baseline. Answers were not retained. Avoid attributing this difference to load or using these trials to rank devices. Keep them separate from C12.7. All 101 tests passed with HTTP enabled.
 
+#### C12.7 expanded physical benchmark
+
+Windows run `1798718728109257700` launched on 2026-12-31 at 17:35 local time from commit `5c4992e`. Preflight admitted all 16 configurations with 5,924 MiB of host budget. The manifest pins `c123d-dev-1`, `aqos-pilot-2`, seed 42 and the frozen per-task limits. The study uses 112 training and 28 validation prompts, eight variants, CPU and CUDA, and three repetitions. That gives 420 case repetitions and 6,720 requested slots. Keep the private holdout, v1, synthetic fixtures, switching and contention runs separate.
+
+The first 16-slot group matched the attempt log. No final performance estimate is available from the launch check. The local supervisor records progress in `local/c127-20261231/progress.log` and runs the [completion audit](docs/STUDY.md#c127-completion-audit) after the study exits. Review the result before training predictors or marking the checkpoint complete.
+
+<!-- C12.7 1798718728109257700 -->
+
 #### Revised checkpoints
 
 - [x] C10 engineering — Collect workload signals and model-specific content counts. Real counts were recorded in v1.
@@ -236,6 +244,7 @@ CPU 0.3.19 consistently produced two tokens and matched the reference. CUDA 0.3.
 - [x] C12.5 — Measure resident workers, cold starts and switching costs separately.
 - [x] C12.6 tooling - Bounded CPU and RAM probes and externally supplied GPU load with measured admission bands. Physical runs recorded above.
 - [x] C12.6 — Run controlled CPU, RAM and GPU contention experiments, separating simulated caps from measured load.
+- [x] C12.7 launch - Start the full 6,720-slot physical study and verify the first complete group.
 - [ ] C12.7 — Repeat the expanded paired study under a frozen metric and budget version. Audit omissions, stop reasons and disagreement between strict and extracted scores. Keep v1 separate.
 - [x] C13 engineering — Offline model and device predictors and preliminary v1 replay.
 - [x] C13 persistence - Versioned local JSON trees, export parity on 900 fixture observations, validation eligibility and file integrity checks. No real policy approved.
