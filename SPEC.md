@@ -232,6 +232,26 @@ Run `1798718728109257700` spans multiple power conditions on 2026-12-31. Times b
 
 The original study, supervisor and recovery watcher continued without restart. Keep all records and the frozen scoring rules. Report the mixed power conditions with C12.7 results. For timing sensitivity, distinguish the transition window from later launches and account for workload, model and device mix. The changes were not randomized and cannot establish a causal speedup.
 
+##### Interim matched timings after the power changes
+
+At 19:43 IST on 2026-12-31, the first 2,249 slots of run `1798718728109257700` contained 2,219 successful executions, 30 CUDA eligibility skips and zero execution failures. **Mean elapsed time fell by 20.8% across 234 matched combinations**, with 222 faster in the later window. This snapshot covers 16 distinct prompts.
+
+Compare slots 1–1,881 with 1,884–2,249 in the original attempt log. Exclude the two transitional slots and unsuccessful attempts from timing estimates. Within each window, average successful repetitions for each prompt ID, exact model variant and device. Give each combination present in both windows equal weight. Reductions use the earlier mean as the denominator and unrounded values.
+
+| Elapsed time by device | Matched combinations | Earlier mean (s) | Later mean (s) | Reduction | Faster later |
+|---|---:|---:|---:|---:|---:|
+| CPU | 122 | 4.201 | 3.433 | 18.3% | 116 |
+| CUDA | 112 | 2.906 | 2.185 | 24.8% | 106 |
+| Combined | 234 | 3.581 | 2.836 | 20.8% | 222 |
+
+| Matched component | Earlier mean (s) | Later mean (s) | Reduction |
+|---|---:|---:|---:|
+| Checksum verification | 0.824 | 0.615 | 25.4% |
+| Model loading | 0.739 | 0.554 | 25.0% |
+| Generation | 1.208 | 1.038 | 14.1% |
+
+Mean output length was 12.58 tokens in both windows. The components exclude other worker overhead. All 234 matches had earlier observations before slot 1,795. None had an earlier observation in slots 1,795–1,881, when Control Center Performance and maximum fans were already confirmed but Windows still reported efficiency mode. The Windows contribution therefore remains unknown. Cooling, GPU power limits, file caching and background load could all affect these timings. Recompute after collection and keep retry measurements separate.
+
 <!-- C12.7 1798718728109257700 -->
 
 #### C12.7b selective recovery
@@ -241,6 +261,15 @@ After the C12.7 supervisor exits, a separate local job checks the final audit an
 Keep the original logs and availability penalties intact. [Supplementary measurements](docs/STUDY.md#c127b-selective-recovery) reflect different hardware conditions. Never replace original outcomes in predictor training or policy evaluation. Coverage counts successful executions regardless of answer quality.
 
 <!-- C12.7 1798718728109257700-retry -->
+
+#### C12.7d controlled Windows power-mode experiment
+
+**Planned after the main study and selective retries finish.** Test whether Windows Best Performance reduces elapsed time relative to Best Power Efficiency on AC power. Include Balanced as a third condition. Keep all runs separate from the frozen C12.7 evidence and leave private holdout cases untouched.
+
+1. Preselect a fixed set of short and long training prompts spanning task types. Pin variant IDs, CPU and CUDA runtimes, output limits, seed, worker lifecycle and checksum checks. Use identical workloads in every mode.
+2. Keep the base plan, AC supply, Control Center profile, fan speeds and GPU power limit fixed. Disable always-on Energy Saver for all conditions. Record configured and effective modes before each block. Flag overrides and exclude mismatched blocks from paired estimates.
+3. Run all six orders of the three modes, one order per block, with consistent warm-up and cooldown rules. Log initial temperatures, clocks, host and GPU load, free memory, power draw and throttling where available. Record missing telemetry. Restore the starting settings afterward.
+4. Report paired elapsed-time changes by device with 95% intervals resampled by prompt family. Include first-content latency, loading, verification, generation, output length, quality, skips and failures. Report incomplete pairs and adverse results. Use these results to decide whether power mode warrants a separate predictor experiment.
 
 #### Revised checkpoints
 
@@ -267,6 +296,7 @@ Keep the original logs and availability penalties intact. [Supplementary measure
 - [x] C12.7b tooling - Verify full source and retry only explicitly skipped slots in an isolated pass.
 - [ ] C12.7b results - Review the recovery audit and unresolved slots after C12.7 finishes.
 - [ ] C12.7c - Compare original and supplementary coverage and assess sensitivity to missing outcomes.
+- [ ] C12.7d - [Compare effective Windows power modes](#c127d-controlled-windows-power-mode-experiment) under fixed cooling and hardware conditions after recovery.
 - [x] C13 engineering — Offline model and device predictors and preliminary v1 replay.
 - [x] C13 persistence - Versioned local JSON trees, export parity on 900 fixture observations, validation eligibility and file integrity checks. No real policy approved.
 - [ ] C13 final — Retrain and validate on reviewed data. Assess failure prediction only if failure examples exist.
