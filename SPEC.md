@@ -196,6 +196,26 @@ On 2026-12-31 the Windows RTX 3050 laptop completed four [switching runs](docs/E
 
 Each row includes four workers with balanced prompt order. Only two transitions enter each directional median. Each transition sums the preceding release and the destination cold time for that repetition. Cold includes process startup, verification and loading. Warm measures a second independent prompt in that worker. Reuse was faster in these short arithmetic probes. Qwen outputs had one token and SmolLM2 outputs had one or seven. File caching, shared prefixes and output lengths limit extrapolation. No quality comparison, live residency change or policy promotion followed. All 99 tests passed with HTTP enabled.
 
+#### C12.6 physical contention results
+
+On 2026-12-31 the Windows RTX 3050 laptop ran [controlled probes](docs/EXPERIMENTS.md#c126-windows-reproduction) on Qwen2.5 0.5B Q4 and the single pilot training case knowledge-1. Three observations per condition used fresh workers with real competing workloads and unchanged admission checks. No simulated caps or private cases were used. Values are medians. Host CPU represents the whole machine during inference.
+
+| Device and condition | Seconds | First content (s) | Host CPU | Reference matches |
+|---|---:|---:|---:|---:|
+| CPU baseline | 3.042 | 1.592 | 41.2% | 3/3 |
+| CPU with half-core helper | 2.678 | 1.651 | 42.8% | 3/3 |
+| CPU with 128 MiB allocation | 2.800 | 1.798 | 45.3% | 3/3 |
+| CUDA baseline | 2.892 | 1.610 | 29.5% | 0/3 |
+| CUDA with cuBLAS helper | 3.644 | 2.250 | 39.9% | 0/3 |
+
+CPU runs 1798718215109350100 through 1798718255274872800 rotated the three conditions. Free RAM fell by a median 127 MiB before launch under the allocation versus 14 MiB at baseline. CPU first content arrived later under both loads, while elapsed medians were lower. The ranges overlapped. These light probes do not establish a speedup or test memory exhaustion.
+
+The final CUDA series (1798718354784138900 through 1798718404867597800) alternated pair order. Baselines read 0% GPU use before launch. Loaded readings ranged from 38% to 63%. The median elapsed difference was +0.752 s (+26%). Median device peak rose from 984 to 1,107 MiB. NVML recorded 786 samples with zero memory read errors. The helper also increased host CPU use. The small sample cannot isolate a GPU-only effect.
+
+Retain the separate preliminary series 1798718276635531300 through 1798718334385903800. With 10 ms work and 12 ms rest, three of four loaded attempts fell below 20% and were skipped. Three baselines and one loaded run completed. The final series used 25 ms work and 10 ms rest with the same admission bands. Across all 22 attempts, 19 stopped normally, three skipped and none failed execution.
+
+CPU 0.3.19 consistently produced two tokens and matched the reference. CUDA 0.3.4 consistently produced ten tokens and missed strict scoring even at baseline. Answers were not retained. Avoid attributing this difference to load or using these trials to rank devices. Keep them separate from C12.7. All 101 tests passed with HTTP enabled.
+
 #### Revised checkpoints
 
 - [x] C10 engineering — Collect workload signals and model-specific content counts. Real counts were recorded in v1.
@@ -214,8 +234,8 @@ Each row includes four workers with balanced prompt order. Only two transitions 
 - [x] C12.4b - Evaluate additional larger families or precisions against available RAM, storage and permissions. Record exclusions and finalize the study inventory.
 - [x] C12.5 tooling - Two requests per worker, directional transitions and separate release timing. Physical results above. See [experiment instructions](docs/EXPERIMENTS.md).
 - [x] C12.5 — Measure resident workers, cold starts and switching costs separately.
-- [x] C12.6 tooling - Bounded CPU and RAM probes and externally supplied GPU load with measured admission bands. Hardware runs pending.
-- [ ] C12.6 — Run controlled CPU, RAM and GPU contention experiments, separating simulated caps from measured load.
+- [x] C12.6 tooling - Bounded CPU and RAM probes and externally supplied GPU load with measured admission bands. Physical runs recorded above.
+- [x] C12.6 — Run controlled CPU, RAM and GPU contention experiments, separating simulated caps from measured load.
 - [ ] C12.7 — Repeat the expanded paired study under a frozen metric and budget version. Audit omissions, stop reasons and disagreement between strict and extracted scores. Keep v1 separate.
 - [x] C13 engineering — Offline model and device predictors and preliminary v1 replay.
 - [x] C13 persistence - Versioned local JSON trees, export parity on 900 fixture observations, validation eligibility and file integrity checks. No real policy approved.

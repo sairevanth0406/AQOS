@@ -27,6 +27,31 @@ Use `python -m benchmarks.pressure --variant q4 --device cpu --mode baseline` th
 
 For CUDA use `--device cuda` and NVML. Baseline requires less than 20% GPU utilization. For `--mode gpu`, run a repeatable external GPU workload and document it separately. Two pre-launch readings must fall in [20%, 80%). This observes contention, without generating GPU load. Inference itself affects in-flight utilization. Review sampled utilization and free memory before attributing changes to pressure. Keep skipped runs and failures separate from valid comparisons.
 
+### C12.6 Windows reproduction
+
+Stop chat and other benchmarks. Use the calibrated Qwen2.5 0.5B Q4 and pilot knowledge-1 prompt. Run from the repository root with the CUDA 12 toolkit in CUDA_PATH and one NVML-visible GPU. Each invocation writes a separate local/pressure/RUN/trial.jsonl. Record all attempts, including skips.
+
+~~~powershell
+$py = ".\local\pilot-env\Scripts\python.exe"
+foreach ($mode in 'baseline','cpu','ram','cpu','ram','baseline','ram','baseline','cpu') {
+    & $py -m benchmarks.pressure --variant q4 --device cpu --mode $mode
+    if ($LASTEXITCODE) { throw "Review incomplete CPU trial" }
+}
+foreach ($mode in 'baseline','gpu','gpu','baseline','baseline','gpu') {
+    if ($mode -eq 'gpu') {
+        & $py -m benchmarks.gpu_pressure
+    } else {
+        & $py -m benchmarks.pressure --variant q4 --device cuda --mode baseline
+    }
+    if ($LASTEXITCODE) { throw "Review incomplete CUDA trial" }
+    Start-Sleep -Seconds 3
+}
+~~~
+
+The [GPU companion](../benchmarks/gpu_pressure.py) checks baseline eligibility before starting a separate CUDA process. It repeatedly multiplies 1536-square single-precision matrices using cuBLAS for roughly 25 ms then waits 10 ms. After 1.5 seconds of warmup the standard probe enforces both measured load checks. The helper exits on request or after 60 seconds of workload. Reject early exits, incomplete telemetry and out-of-band trials. The helper occupies host resources and device memory too.
+
+Group complete trials by device and condition. Report medians of elapsed_s, first_s, mean_cpu_pct and GPU peak usage where available. Compare free host memory before and at launch within each RAM trial. Keep duty-cycle tuning runs separate. See [the measurements](../SPEC.md#c126-physical-contention-results).
+
 ## Offline optimization
 
 Run `python -m benchmarks.predictors RUN_DIR` on a complete study. The predictor report retains the original optimizer and compares balanced, quality and latency profiles on the same validation groups. Ranking uses the original admission list, host limits and CUDA reserves. It subtracts normalized time, pressure-weighted memory use and failure risk from weighted quality. The weights are experimental. Each choice records its terms. Invalid estimates passed into the ranker return the first feasible heuristic choice. No eligible configuration means abstention.
