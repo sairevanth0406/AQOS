@@ -52,24 +52,28 @@ def validate_records(config, groups):
                 or g["heuristic"] != [r["id"] for r in order] or set(g["trials"]) != keys):
             raise ValueError("Case, split, features, admission or inventory mismatch")
         for row in rows:
-            t = g["trials"][row["id"]]
-            if t["requested_device"] != row["target"]:
-                raise ValueError("Requested device mismatch")
-            if "error" in t:
-                if t["score"] != -1 or t["quality"] != 0:
-                    raise ValueError("Invalid failure penalty")
-                continue
-            version = (config["profiles"][row["artifact_id"]]["runtime"]
-                       if row["target"] == "cuda" else row["identity"]["runtime"])
-            if (t.get("skipped") or row["id"] not in g["heuristic"]
-                    or study.reason(row,a,t["launch"],config["profiles"])
-                    or t["device"] != row["target"] or t["runtime_version"] != version
-                    or t["executed_id"] != row["artifact_id"] or t["executed_digest"] != row["sha256"]
-                    or t["executed_format"] != row["format"] or t["executed_model_id"] != row["model_id"]
-                    or not 0 <= t["strict_quality"] <= t["quality"] <= 1
-                    or not all(core.valid_peak(t[k]) for k in ("elapsed_s","first_s","peak_mb","tokens_s"))
-                    or not math.isclose(t["score"],experiment.score(t["quality"],t["elapsed_s"],t["peak_mb"]))):
-                raise ValueError("Invalid execution identity, capacity or metrics")
+            validate_trial(config, row, a, g["trials"][row["id"]], row["id"] in g["heuristic"])
+
+
+def validate_trial(config, row, a, t, admitted):
+    """Shared execution checks for paired groups and individual measurements."""
+    if t["requested_device"] != row["target"]:
+        raise ValueError("Requested device mismatch")
+    if "error" in t:
+        if t["score"] != -1 or t["quality"] != 0:
+            raise ValueError("Invalid failure penalty")
+        return
+    version = (config["profiles"][row["artifact_id"]]["runtime"]
+               if row["target"] == "cuda" else row["identity"]["runtime"])
+    if (t.get("skipped") or not admitted
+            or study.reason(row,a,t["launch"],config["profiles"])
+            or t["device"] != row["target"] or t["runtime_version"] != version
+            or t["executed_id"] != row["artifact_id"] or t["executed_digest"] != row["sha256"]
+            or t["executed_format"] != row["format"] or t["executed_model_id"] != row["model_id"]
+            or not 0 <= t["strict_quality"] <= t["quality"] <= 1
+            or not all(core.valid_peak(t[k]) for k in ("elapsed_s","first_s","peak_mb","tokens_s"))
+            or not math.isclose(t["score"],experiment.score(t["quality"],t["elapsed_s"],t["peak_mb"]))):
+        raise ValueError("Invalid execution identity, capacity or metrics")
 
 
 def train(training, rows):

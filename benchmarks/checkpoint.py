@@ -51,7 +51,7 @@ def snapshot(folder, config):
     return state, groups
 
 
-def check_inventory(config):
+def check_manifest(config):
     path = Path("data/candidate_cases.json")
     cases = evaluation.cases(path)
     freeze = study.verify_development(cases,
@@ -61,6 +61,15 @@ def check_inventory(config):
                     seed=42, case_hash=digest(path), cases=cases, **freeze)
     if any(config[k] != v for k, v in expected.items()):
         raise ValueError("C12.7 manifest or development data changed")
+
+    expected_ids = [key+"@"+device for key in study.EXPANDED for device in ("cpu", "cuda")]
+    if [r["id"] for r in config["rows"]] != expected_ids or any(
+            r["id"] != r["artifact_id"]+"@"+r["target"] for r in config["rows"]):
+        raise ValueError("Unexpected expanded inventory")
+
+
+def check_inventory(config):
+    check_manifest(config)
     profiles = devices.profiles()
     rows = study.candidates(core.bank(), study.EXPANDED, ["cpu", "cuda"], profiles)
     if rows != config["rows"] or profiles != config["profiles"]:
@@ -172,6 +181,8 @@ def run(action, run_id):
         with lock.open("x") as stream:
             stream.write(str(os.getpid()))
         try:
+            if (core.LOCAL/"reduced"/run_id/"running.lock").exists():
+                raise ValueError("C12.7f is locked")
             done = resume(folder, checkpoint, request)
         finally:
             request.unlink(missing_ok=True)

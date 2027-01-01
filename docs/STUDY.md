@@ -85,7 +85,7 @@ Inspect attempts for skips and device mismatches even when the process exits suc
 
 ## C12.7e pause and resume
 
-Run `1798718728109257700` has a verified checkpoint after group 195. Keep `local/studies/1798718728109257700/`, `local/checkpoints/1798718728109257700/`, both Python environments, model files and calibration profiles on this laptop. Git does not store the checkpoint. Reconnect AC power and check the power and fan settings after reboot.
+Run `1798718728109257700` has a verified checkpoint after group 220. The following resume command continues the full 6,720-slot study. For the separate 298-target plan, see [C12.7f](#c127f-reduced-coverage-study). Keep `local/studies/1798718728109257700/`, `local/checkpoints/1798718728109257700/`, both Python environments, model files and calibration profiles on this laptop. Git does not store the checkpoint. Reconnect AC power and check the power and fan settings after reboot.
 
 Open PowerShell. The optional `verify` command checks the saved run without starting workers. The `resume` command repeats verification, checks live memory, GPU eligibility and NVML, then continues in the foreground. Keep its window open.
 
@@ -105,6 +105,36 @@ Set-Location -LiteralPath "$HOME\Documents\major-project"
 **Wait for the first window to print `Paused safely after group ...` and return to the prompt before shutting down.** The request allows the active 16-slot group to finish. The runner flushes both logs, checks the complete sequence and writes `paused.json` atomically. The command is for primary collection only. If the last group finishes, allow the audit and selective retry pass to finish.
 
 The runner checks saved file hashes, trial and attempt agreement, the seeded order including past shuffles, frozen cases, budgets, scorer, runtimes, profiles and model checksums. It appends only the remaining groups and logs session boundaries in `events.jsonl`. A temporary resource blocker leaves the checkpoint intact. Free resources and run the same resume command again. An unexpected shutdown, stale lock, incomplete group or changed file requires inspection. Keep all records intact and avoid force-stopping, deleting locks, trimming logs or launching a second study.
+
+## C12.7f reduced coverage study
+
+The original run is paused at group 220. Its [reduced plan](../benchmarks/reduced.py) is already prepared locally. The following command audits the saved evidence and refreshes the report without starting workers, probing hardware or loading models.
+
+~~~powershell
+Set-Location -LiteralPath "$HOME\Documents\major-project"
+$python = ".\local\pilot-env\Scripts\python.exe"
+$run = "1798718728109257700"
+& $python -B -m benchmarks.reduced report $run
+~~~
+
+For a new paused source only, `python -m benchmarks.reduced plan RUN_ID` checks the seeded schedule, manifest, budgets, scorer, checkpoint hashes, trials and attempts. It creates a separate snapshot in `local/reduced/RUN_ID/source/RUN_ID/` and refuses to replace an existing plan. The source remains resumable independently. The plan follows the first appearance of each uncovered pair in the original seeded schedule. No repetition ID is assigned to a supplementary result.
+
+### Optional physical batches
+
+Leave collection stopped until the cooling issue has been addressed and a new run is explicitly requested. The `collect` action starts real inference and requires an explicit `--limit` of 1 to 16 targets. For example, `& $python -B -u -m benchmarks.reduced collect $run --limit 4` requests at most four targets, then exits. Repeat only when ready for another batch. The limit bounds the batch size and provides no temperature monitoring. There is no automatic restart, retry or handoff to the full study.
+
+To request a stop from another PowerShell window at the repository root, use `.\local\pilot-env\Scripts\python.exe -B -m benchmarks.reduced pause 1798718728109257700`. Wait for the active worker to finish and the batch process to exit. The primary and reduced runners check each other's locks.
+
+Each batch rechecks the plan and saved outcomes, inventory, profiles and model checksums. Every target uses its frozen case, history, budget, exact model and requested device, live admission checks, the original scorer and CUDA telemetry where applicable. A resource blocker before launch leaves the target pending. An execution failure, recorded skip or telemetry issue ends the batch after saving the outcome. Review any failures or warnings before continuing. A stale lock, interrupted target, damaged result or missing digest requires manual inspection. Preserve the files for review.
+
+### Evidence and interpretation
+
+Under `local/reduced/RUN_ID/`, inspect `plan.json`, `results/`, `digests.json` (after the first result) and `coverage.json`. The report recomputes the plan and checks result order, identity, budgets, device and execution metrics. A completed batch automatically refreshes it. The original files, checkpoint, skip recovery and private holdout are outside this output.
+
+- `pending` counts targets without a saved outcome. `unresolved` lists recorded failures and skips. Zero pending alone cannot establish successful coverage.
+- `coverage_complete` requires a successful observation for every combination. Check telemetry warnings and read errors separately. `original` and `supplementary` describe their own attempt populations.
+- `splits` reports means for quality, strict quality, elapsed seconds and utility on the same fully covered prompts per split. Each prompt has equal weight. Use its first success per candidate, even if later repetitions were faster. A prompt may span different hardware snapshots.
+- `repeatability` uses the first two fully successful original groups per prompt. Winner ties follow the stored trial order. These observations describe run-to-run variation and cannot recover the missing repetitions.
 
 ## C12.7 completion audit
 

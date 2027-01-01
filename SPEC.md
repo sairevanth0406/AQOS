@@ -273,13 +273,33 @@ Keep the original logs and availability penalties intact. [Supplementary measure
 
 #### C12.7e verified pause and resume
 
-**Paused on 2026-12-31 at 20:26 IST.** Group 195 of 420 ended with `c123-knowledge-04-a`. Both logs agreed on all 3,120 recorded slots (46.43%). Of these, 3,050 succeeded, 70 skipped CUDA admission and zero failed. The successful executions included 3,002 normal stops, 48 length stops and 66 strict versus extracted score differences. GPU telemetry recorded zero warnings and zero read errors. These are interim counts.
+**First pause on 2026-12-31 at 20:26 IST.** Group 195 of 420 ended with `c123-knowledge-04-a`. Both logs agreed on all 3,120 recorded slots (46.43%). Of these, 3,050 succeeded, 70 skipped CUDA admission and zero failed. The successful executions included 3,002 normal stops, 48 length stops and 66 strict versus extracted score differences. GPU telemetry recorded zero warnings and zero read errors. These are interim counts.
 
 The initial pause occurred between groups with no inference worker active. The runner, supervisor and retry watcher stopped. A byte-verified copy of the manifest and both logs is in `local/checkpoints/1798718728109257700/original/`. The checkpoint records file hashes, the complete seeded schedule digest and the next group. Keep the local study and checkpoint directories together on this laptop.
 
-Resume manually from the repository root with `.\local\pilot-env\Scripts\python.exe -B -u -m benchmarks.checkpoint resume 1798718728109257700`. Group 196 starts with `c123-context-01-a`, repeat index 1, `q8@cpu`. The remaining 225 groups contain 3,600 slots. Preserve the original skips for C12.7b. [Operating instructions](docs/STUDY.md#c127e-pause-and-resume) include later pause requests and verification.
+The first restart continued at group 196 with `c123-context-01-a`, repeat index 1, `q8@cpu`. The second pause saved group 220. A future full continuation would start at group 221 with `c123-summary-05-a`, repeat index 2. Preserve the original skips for C12.7b. [Operating instructions](docs/STUDY.md#c127e-pause-and-resume) include later pause requests and verification.
 
-Record reboot boundaries from `events.jsonl` when analyzing performance. Exclude downtime from throughput and report possible differences in cache state, power, cooling and background load across sessions. A temporary offline continuation with inference disabled passed the 420-group audit and preserved every original byte. All 115 HTTP-enabled suite tests passed. Physical continuation, completion audit, selective retries and controlled power measurements remain pending.
+Record reboot boundaries from `events.jsonl` when analyzing performance. Exclude downtime from throughput and report possible differences in cache state, power, cooling and background load across sessions. A temporary offline continuation with inference disabled passed the 420-group audit and preserved every original byte. All 115 HTTP-enabled suite tests passed. Full completion, the completion audit, selective retries and controlled power measurements remain pending.
+
+#### C12.7f reduced coverage study
+
+**Planned offline on 2027-01-01. No C12.7f executions have started.** The original Windows study resumed at 21:32 IST and paused at 21:58 IST after group 220 of 420 because of reported overheating. Run `1798718728109257700` remains a partial three-repeat experiment. Both logs agree on 3,520 slots (52.38%), with 3,442 successes, 78 CUDA admission skips and zero failures. There were 55 length stops, 73 strict versus extracted score differences and no GPU telemetry warnings or read errors.
+
+The [reduced study](docs/STUDY.md#c127f-reduced-coverage-study) asks how each configuration performs on the same development prompts with at least one successful measurement per combination. The target is 140 prompts × eight variants × two requested devices. A success in any repetition covers that exact combination. A skip, failure or missing measurement leaves a gap unless another repetition succeeded. Keep the original penalties and all timing records.
+
+| Development split | Prompts observed | Combinations covered | Unseen prompt targets | Other gaps | Pending |
+|---|---:|---:|---:|---:|---:|
+| Training | 102/112 | 1,608/1,792 | 160 | 24 | 184 |
+| Validation | 21/28 | 334/448 | 112 | 2 | 114 |
+| Total | 123/140 | 1,942/2,240 | 272 | 26 | 298 |
+
+The 17 unseen prompts require all 16 configurations each. The other 26 gaps are CUDA combinations. This plan has 136 CPU and 162 CUDA targets, 90.7% fewer than the 3,200 remaining primary slots. That reduction describes the target count. Time saved depends on workload and hardware availability.
+
+**Repeatability in the paused source.** Compare the first two fully successful groups in collection order for each eligible prompt. Across 65 prompts and 1,040 matched configurations, both quality measures agreed in every pair. The highest utility candidate agreed on 61/65 prompts (93.85%) and the fastest candidate on 35/65 (53.85%). Median absolute change in elapsed time relative to the first observation was 13.73%. This subset excludes incomplete groups. The results support evaluating coverage while leaving speed rankings and timing uncertainty open.
+
+**Analysis and limits.** Freeze the source at group 220. Choose the earliest successful source observation for each combination, adding new measurements only for uncovered combinations. Compute equal-prompt candidate means separately for training and validation on prompts with all 16 configurations covered. Report source and supplementary statistics separately, including unresolved outcomes and device telemetry. Different sessions, changing power conditions and eligibility can bias estimates. Never impute unobserved repetitions or construct synthetic shared hardware snapshots. Keep the private holdout sealed.
+
+The original C12.7 completion audit, C12.7b recovery and C12.7c sensitivity review retain their original requirements. C12.7f does not certify three-repeat completion or authorize policy promotion. Review coverage, omissions and timing sensitivity before deciding whether the reduced data support a separate C13 analysis. All 126 tests passed with HTTP tests enabled, including 11 reduced-study tests using fixtures.
 
 #### Revised checkpoints
 
@@ -308,6 +328,9 @@ Record reboot boundaries from `events.jsonl` when analyzing performance. Exclude
 - [ ] C12.7c - Compare original and supplementary coverage and assess sensitivity to missing outcomes.
 - [ ] C12.7d - [Compare effective Windows power modes](#c127d-controlled-windows-power-mode-experiment) under fixed cooling and hardware conditions after recovery.
 - [x] C12.7e - [Verify shutdown-safe pause and resume](#c127e-verified-pause-and-resume) at complete 16-slot boundaries and preserve the recovery plan.
+- [x] C12.7f tooling - [Freeze the reduced plan](#c127f-reduced-coverage-study), audit existing coverage and support bounded collection and separate evaluation.
+- [ ] C12.7f collection - Measure up to 298 missing combinations in explicitly requested batches after addressing overheating.
+- [ ] C12.7f review - Audit coverage, telemetry, failed or blocked combinations and repeatability before any downstream use.
 - [x] C13 engineering — Offline model and device predictors and preliminary v1 replay.
 - [x] C13 persistence - Versioned local JSON trees, export parity on 900 fixture observations, validation eligibility and file integrity checks. No real policy approved.
 - [ ] C13 final — Retrain and validate on reviewed data. Assess failure prediction only if failure examples exist.
