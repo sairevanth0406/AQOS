@@ -108,14 +108,18 @@ The runner checks saved file hashes, trial and attempt agreement, the seeded ord
 
 ## C12.7f reduced coverage study
 
-The original run is paused at group 220. Its [reduced plan](../benchmarks/reduced.py) is already prepared locally. The following command audits the saved evidence and refreshes the report without starting workers, probing hardware or loading models.
+The [completed C12.7f audit](../SPEC.md#c127f-reduced-coverage-study) covers all 298 targets for run `1798718728109257700`. Its original C12.7 source remains paused at group 220. **Do not continue the initial reduced queue for this run.** The generic `benchmarks.reduced report` command reads the first pass only. Its 76 pending targets and one interruption were subsequently addressed through the separate CPU-limited collection.
+
+On the collection laptop, use the following offline audit from the repository root. It verifies the frozen source, both retry histories and the single-core worker records. It refreshes `final_analysis.json` without launching inference. The run-specific script and data are in the Git-ignored local directory.
 
 ~~~powershell
 Set-Location -LiteralPath "$HOME\Documents\major-project"
 $python = ".\local\pilot-env\Scripts\python.exe"
 $run = "1798718728109257700"
-& $python -B -m benchmarks.reduced report $run
+& $python -B ".\local\reduced\$run\final_analysis.py"
 ~~~
+
+Keep `coverage.json` as the initial pass history, `retry-0221/` as the interrupted thermal retry, and `cpu-limited/coverage.json` as the final coverage record. The latter includes the recovery in `cpu-limited/power-retry-0005/`. The local audit preserves these files and separates per-phase latency and utility. The general instructions below apply to new studies.
 
 For a new paused source only, `python -m benchmarks.reduced plan RUN_ID` checks the seeded schedule, manifest, budgets, scorer, checkpoint hashes, trials and attempts. It creates a separate snapshot in `local/reduced/RUN_ID/source/RUN_ID/` and refuses to replace an existing plan. The source remains resumable independently. The plan follows the first appearance of each uncovered pair in the original seeded schedule. No repetition ID is assigned to a supplementary result.
 

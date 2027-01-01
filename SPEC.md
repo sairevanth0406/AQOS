@@ -283,23 +283,61 @@ Record reboot boundaries from `events.jsonl` when analyzing performance. Exclude
 
 #### C12.7f reduced coverage study
 
-**Planned offline on 2027-01-01. No C12.7f executions have started.** The original Windows study resumed at 21:32 IST and paused at 21:58 IST after group 220 of 420 because of reported overheating. Run `1798718728109257700` remains a partial three-repeat experiment. Both logs agree on 3,520 slots (52.38%), with 3,442 successes, 78 CUDA admission skips and zero failures. There were 55 length stops, 73 strict versus extracted score differences and no GPU telemetry warnings or read errors.
+**Completed 2027-01-01 at 23:49:48 IST.** Windows run `1798718728109257700` now has one verified success for each of 140 development prompts × eight variants × two requested devices. All 298 additional targets succeeded. The original C12.7 study remains paused at group 220 of 420. Its three-repeat evidence and C12.7b recovery requirements remain separate.
 
-The [reduced study](docs/STUDY.md#c127f-reduced-coverage-study) asks how each configuration performs on the same development prompts with at least one successful measurement per combination. The target is 140 prompts × eight variants × two requested devices. A success in any repetition covers that exact combination. A skip, failure or missing measurement leaves a gap unless another repetition succeeded. Keep the original penalties and all timing records.
+##### Coverage and recovery
 
-| Development split | Prompts observed | Combinations covered | Unseen prompt targets | Other gaps | Pending |
+The original study resumed at 21:32 IST and paused at 21:58 IST after reported overheating. Its logs agree on 3,520 slots (52.38%), including 3,442 successes, 78 CUDA admission skips and zero failures. There were 55 length stops, 73 strict versus extracted score differences and no GPU telemetry warnings or read errors.
+
+The [reduced audit](docs/STUDY.md#c127f-reduced-coverage-study) selected the earliest success per exact combination in the frozen source. Successful repeats covered some original skips. The 17 unseen prompts required 272 measurements, and previously seen prompts needed 26 additional CUDA measurements. The plan had 90.7% fewer targets than the 3,200 remaining primary slots.
+
+| Development split | Prompts | Source successes selected | Added without CPU cap | Added with CPU cap | Final coverage |
 |---|---:|---:|---:|---:|---:|
-| Training | 102/112 | 1,608/1,792 | 160 | 24 | 184 |
-| Validation | 21/28 | 334/448 | 112 | 2 | 114 |
-| Total | 123/140 | 1,942/2,240 | 272 | 26 | 298 |
+| Training | 112 | 1,608 | 120 | 64 | 1,792/1,792 |
+| Validation | 28 | 334 | 101 | 13 | 448/448 |
+| Total | 140 | 1,942 | 221 | 77 | 2,240/2,240 |
 
-The 17 unseen prompts require all 16 configurations each. The other 26 gaps are CUDA combinations. This plan has 136 CPU and 162 CUDA targets, 90.7% fewer than the 3,200 remaining primary slots. That reduction describes the target count. Time saved depends on workload and hardware availability.
+The 298 new successes comprised 136 CPU and 162 CUDA measurements. **301 attempts included three interruptions** on `c123-context-04-b`. SmolLM2 1.7B Q8 on CPU hit the thermal stop twice at CPU proxy readings of 92.1°C and 94.1°C. The Q4 CPU attempt stopped when AC power became unavailable. Both targets later succeeded. The audit retained the interrupted attempts and counted each recovered target once. All new successes had known stop reasons (293 normal and five length), five scores changed under extraction, and GPU telemetry had zero warnings or read errors.
 
-**Repeatability in the paused source.** Compare the first two fully successful groups in collection order for each eligible prompt. Across 65 prompts and 1,040 matched configurations, both quality measures agreed in every pair. The highest utility candidate agreed on 61/65 prompts (93.85%) and the fastest candidate on 35/65 (53.85%). Median absolute change in elapsed time relative to the first observation was 13.73%. This subset excludes incomplete groups. The results support evaluating coverage while leaving speed rankings and timing uncertainty open.
+After the thermal stops, the controller restricted each worker to one efficiency core (logical CPU 10) and one inference thread, including host work for CUDA. It used batches of eight, CPU/GPU cooldown thresholds of 80/76°C and emergency stops at 90/80°C. The highest readings during restricted collection were 78.1/65°C. The CPU reading came from Windows TZ0, checked against Control Center. The workloads differed across phases, so the temperature change cannot be attributed solely to the restriction.
 
-**Analysis and limits.** Freeze the source at group 220. Choose the earliest successful source observation for each combination, adding new measurements only for uncovered combinations. Compute equal-prompt candidate means separately for training and validation on prompts with all 16 configurations covered. Report source and supplementary statistics separately, including unresolved outcomes and device telemetry. Different sessions, changing power conditions and eligibility can bias estimates. Never impute unobserved repetitions or construct synthetic shared hardware snapshots. Keep the private holdout sealed.
+##### Quality across all 16 configurations
 
-The original C12.7 completion audit, C12.7b recovery and C12.7c sensitivity review retain their original requirements. C12.7f does not certify three-repeat completion or authorize policy promotion. Review coverage, omissions and timing sensitivity before deciding whether the reduced data support a separate C13 analysis. All 126 tests passed with HTTP tests enabled, including 11 reduced-study tests using fixtures.
+Each prompt receives equal weight within its split. Scores range from 0 to 1 and combine task-specific metrics, including partial credit for summaries and translations. They measure answer quality separately from execution success. The private holdout remained sealed.
+
+| Variant | Training CPU | Training CUDA | Validation CPU | Validation CUDA |
+|---|---:|---:|---:|---:|
+| Qwen2.5 0.5B F16 | 0.3602 | 0.3513 | 0.2400 | 0.2362 |
+| Qwen2.5 0.5B Q8 | 0.3493 | 0.3509 | 0.1290 | 0.1290 |
+| Qwen2.5 0.5B Q4 | 0.3326 | 0.2996 | 0.1473 | 0.1177 |
+| SmolLM2 360M Q4 | 0.1648 | 0.1616 | 0.1180 | 0.0905 |
+| SmolLM2 360M Q8 | 0.1384 | 0.1374 | 0.1164 | 0.0821 |
+| **Qwen2.5 1.5B Q4** | **0.6000** | **0.5869** | **0.4504** | **0.4462** |
+| SmolLM2 1.7B Q4 | 0.3786 | 0.3524 | 0.2616 | 0.2149 |
+| SmolLM2 1.7B Q8 | 0.3106 | 0.3385 | 0.2377 | 0.2404 |
+
+Qwen2.5 1.5B Q4 led both devices. Its CPU and CUDA quality tied on 26 of 28 validation prompts, with one win each. The CPU minus CUDA mean difference was +0.0042. A paired 95% bootstrap interval was −0.0476 to +0.0601 (14 two-prompt families, 10,000 resamples, seed 42). There is no clear quality advantage for either device.
+
+Mean validation quality across configurations was 0.2036 (strict 0.1924), compared with 0.3258 (strict 0.3052) on training. Across all 2,240 observations, 42 reached the length limit. Extraction improved 42 scores, all in math. The scorer awards no extraction credit to truncated answers.
+
+**Routing limits.** Choosing the highest observed quality after seeing each validation answer would yield 0.5978. This is a hindsight upper bound. Nine of 28 prompts scored zero across all configurations, including all four code prompts and three of four context prompts. Only 8/64 code responses hit the length limit. Audit code output formatting and context retrieval on development cases before attributing failures to routing or increasing budgets. Preserve the frozen scores.
+
+##### Timing and routing implications
+
+Compare all candidates only on prompts with all 16 observations from the same collection phase. The original study spanned multiple power modes. The timing comparisons below are descriptive and do not establish a causal device effect. Three validation prompts mixed phases and were excluded from these comparisons.
+
+| Qwen2.5 1.5B Q4, validation | Prompts | CPU mean | CUDA mean | CUDA faster | Mean utility CPU / CUDA |
+|---|---:|---:|---:|---:|---:|
+| Original study | 19 | 5.036 s | 3.520 s | 18/19 | 0.3239 / 0.3431 |
+| Supplement without CPU cap | 6 | 3.552 s | 2.535 s | 6/6 | 0.5892 / 0.6113 |
+
+Mean elapsed time on CUDA was lower by 30.1% and 28.6% respectively. This variant on CUDA had the highest mean utility among the 16 candidates in both subsets. On the 19 original prompts, SmolLM2 360M Q4 on CUDA was fastest at 1.626 s but scored 0.1195 in quality. Keep both as baselines for the latency versus quality trade-off.
+
+Report restricted timings separately. The 39 restricted CPU successes had median latency 8.063 s and mean 21.185 s. The 38 restricted CUDA successes had median 3.241 s and mean 3.156 s. The two recovered CPU targets took 173.68 s and 117.64 s. No validation prompt had all 16 configurations measured under the cap. Exclude these timings and utilities from unrestricted performance fitting.
+
+**Repeatability.** The first two fully successful original groups for each of 65 eligible prompts agreed on both quality measures across all 1,040 matched configurations. The utility winner agreed on 61/65 prompts and the fastest candidate on 35/65. Median absolute relative change in elapsed time was 13.73%. This subset excludes incomplete groups.
+
+**Decision.** Use the reduced evidence for exploratory quality analysis and baseline selection. Keep original admission penalties, measurement conditions and family splits. Do not impute missing repeats, construct shared hardware snapshots across sessions, promote a policy or close C13 final or C15 based on this audit. A separate C13 study must evaluate predictor errors and timing sensitivity under comparable conditions.
 
 #### Revised checkpoints
 
@@ -329,8 +367,9 @@ The original C12.7 completion audit, C12.7b recovery and C12.7c sensitivity revi
 - [ ] C12.7d - [Compare effective Windows power modes](#c127d-controlled-windows-power-mode-experiment) under fixed cooling and hardware conditions after recovery.
 - [x] C12.7e - [Verify shutdown-safe pause and resume](#c127e-verified-pause-and-resume) at complete 16-slot boundaries and preserve the recovery plan.
 - [x] C12.7f tooling - [Freeze the reduced plan](#c127f-reduced-coverage-study), audit existing coverage and support bounded collection and separate evaluation.
-- [ ] C12.7f collection - Measure up to 298 missing combinations in explicitly requested batches after addressing overheating.
-- [ ] C12.7f review - Audit coverage, telemetry, failed or blocked combinations and repeatability before any downstream use.
+- [x] C12.7f collection - Verified 298/298 supplementary successes and 2,240/2,240 development combinations, including both recovered targets.
+- [x] C12.7f review - Reconciled three interruptions, audited telemetry and separated single-core timings from the other phases.
+- [ ] C12.7f follow-up - Diagnose the code and context validation failures before changing the scorer, budgets or inventory.
 - [x] C13 engineering — Offline model and device predictors and preliminary v1 replay.
 - [x] C13 persistence - Versioned local JSON trees, export parity on 900 fixture observations, validation eligibility and file integrity checks. No real policy approved.
 - [ ] C13 final — Retrain and validate on reviewed data. Assess failure prediction only if failure examples exist.
