@@ -171,7 +171,15 @@ The controls exclude whole diagnostic families. For each other eligible integer 
 
 ### Independent final-value validation
 
-The [review protocol](SEMANTIC_REVIEW.md) and [training cases](../data/semantic_validation.json) are frozen separately from the development replay. Run `python -B -m benchmarks.semantic_validation` to check the [lock](../data/semantic_validation_lock.json) and planned pair order without starting a worker. The 48 slots are prospective. Exclude these inputs and future replies from historical benchmark reports and policy training.
+The [review protocol](SEMANTIC_REVIEW.md) and [training cases](../data/semantic_validation.json) are frozen separately from the development replay. Run `python -B -m benchmarks.semantic_validation` to check the [lock](../data/semantic_validation_lock.json) and planned pair order without starting a worker.
+
+The [collection verifier](../benchmarks/semantic_collection.py) checks the 48 records against the case order, input text, response checksums, model identities, worker settings and GPU telemetry. It checks temperature samples for all six batches. Run it with the original ignored collection and reduced study directories from the project root.
+
+```powershell
+python -B -m benchmarks.semantic_collection local/c127f-independent-20270102 local/reduced/1798718728109257700
+```
+
+The command prints aggregate collection metadata without displaying replies or grading them. Keep the coordinator's raw directory private. For review, follow the two-stage blind packet instructions in the frozen protocol. Exclude these inputs and replies from historical benchmark reports and policy training.
 
 ## C12.7 completion audit
 

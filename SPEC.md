@@ -429,7 +429,7 @@ The metric retained all ten frozen matches and recognized 12 additional correct 
 
 #### C12.7f independent semantic validation
 
-**Steps 1–3 prepared offline on 2027-01-02.** No model ran. The 48 planned replies have not been collected or independently reviewed. The earlier 40 replies remain development evidence only.
+**Steps 1–3 prepared offline on 2027-01-02.** The earlier 40 replies remain development evidence only. Step 4 uses a separate collection. Blind review and the adoption decision are pending.
 
 **1. Freeze the metric.** The [validation lock](data/semantic_validation_lock.json) pins `aqos-final-value-1` from commit `bd8ce41`, the original `aqos-pilot-2` scorer, the development bank digest, the new cases and keys, the review protocol, the plan checker and the ordered schedule. Run `python -B -m benchmarks.semantic_validation` before collection and before analysis. The [read-only check](benchmarks/semantic_validation.py) fails on drift. Preserve both scores and abstentions separately. Do not tune this version on the new replies.
 
@@ -443,11 +443,29 @@ The metric retained all ten frozen matches and recognized 12 additional correct 
 | Tag lookup | Active row, revision, alias, range, matrix cell, capacity threshold | 6 | 48 | 12 |
 | **Total** | | **24** | | **48** |
 
-Each input is scheduled once on Qwen2.5 1.5B Q4 CUDA and once on SmolLM2 1.7B Q4 CUDA. Six future batches of eight each contain one pair per task. Both models go first equally often. Use the same single-core, single-thread worker and 80/76°C cooldown and 90/80°C emergency thresholds. Preserve raw replies locally. The cases remain outside the original benchmark, predictor data and sealed holdout.
+The locked schedule pairs Qwen2.5 1.5B Q4 CUDA with SmolLM2 1.7B Q4 CUDA on each input. Each model goes first in 12 pairs. The cases remain outside the original benchmark, predictor data and sealed holdout.
 
 **3. Establish independent review.** The [blind review protocol](docs/SEMANTIC_REVIEW.md) requires two reviewers independent of the authors and each other. They solve each problem before seeing its reply, then record the asserted final value or an unresolved conclusion. Hide the reference keys, model identity, finish reason and grades. Judge format and explanation quality separately. Preserve disagreements for blind adjudication and seal labels before comparison. Report false acceptances, missed correct answers, abstentions, precision, recall and coverage with denominators.
 
-**Offline checks and limits.** The [tests](tests/test_semantic_validation.py) cross-checked all keys without executing prompt text, checked pair and batch balance and exercised drift detection. The normalized inputs had no exact duplicates in the pilot or public development bank. The metric author prepared the cases. These checks establish neither independent key review nor generalization. No adoption decision is due until separate collection, review and analysis are complete.
+**Offline checks and limits.** The [tests](tests/test_semantic_validation.py) cross-checked all keys without executing prompt text, checked pair and batch balance and exercised drift detection. The normalized inputs had no exact duplicates in the pilot or public development bank. The metric author prepared the cases. These checks establish neither independent key review nor generalization. Independent review and analysis must precede any decision on adoption.
+
+##### Step 4 guarded collection
+
+**Completed 2027-01-02.** All 48 scheduled CUDA executions produced verified raw replies in the frozen order, 24 per model and 12 per task. Each of the six batches contained four complete pairs. There were no skips, deferrals, failed attempts, interruptions or retries. The collection took 11 minutes 7 seconds including preflight and five scheduled cooldowns.
+
+| Requested style | Replies | Normal stops | Length stops |
+|---|---:|---:|---:|
+| Bare value | 32 | 27 | 5 |
+| Brief explanation and final value | 16 | 10 | 6 |
+| **Total** | **48** | **37** | **11** |
+
+The 11 length stops comprised five math, four time reasoning and two code replies. All context replies stopped normally. Retain every length stop for blind review. The finish reason alone cannot establish whether the reply gave a complete answer.
+
+**Worker and temperature checks.** All 48 workers ran on logical efficiency core 10 with one generation thread and one batch thread. Windows TZ0, the CPU temperature proxy, peaked at **69.1°C** and the NVIDIA GPU peaked at **68°C**. The guard recorded 1,858 samples with a maximum gap of 0.688 seconds. Each launch had matching batch telemetry. The five breaks between the previous save and the next launch lasted 64–65 seconds. Neither the 80/76°C cooldown thresholds nor the 90/80°C emergency thresholds were reached. NVML recorded at least 116 samples per worker with no warnings or read errors.
+
+**Evidence.** The [offline verifier](benchmarks/semantic_collection.py) checked all 48 files against the schedule, exact inputs, model digests, runtime, CPU restrictions and telemetry. The ignored folder `local/c127f-independent-20270102/` contains `responses/00.json` through `responses/47.json`, the plan, controller, logs, temperature trace, collection report and checksums. SHA-256 of `digests.json` is `662e99dd4bd72cf43b8b82c61463b3f01d457f4aa34438b3aa299a3bcca320e6`.
+
+**Next.** No reply was graded. Keep the coordinator files separate from reviewer packets. Step 5 starts with independent solutions before revealing replies. Seal adjudicated labels before comparing the frozen and experimental scores.
 
 #### Revised checkpoints
 
@@ -485,7 +503,7 @@ Each input is scheduled once on Qwen2.5 1.5B Q4 CUDA and once on SmolLM2 1.7B Q4
 - [x] C12.7f independent validation 1 - [Freeze the metric and offline plan](#c127f-independent-semantic-validation) before collection.
 - [x] C12.7f independent validation 2 - Prepare 24 supplemental training prompts and check their reference keys.
 - [x] C12.7f independent validation 3 - Define blind review, adjudication and reporting criteria.
-- [ ] C12.7f independent validation 4 - Collect 48 fresh replies in six guarded batches of eight, separate from the benchmark.
+- [x] C12.7f independent validation 4 - [Verify 48 fresh replies](#step-4-guarded-collection) from six guarded batches of eight, separate from the benchmark.
 - [ ] C12.7f independent validation 5 - Obtain independent blind judgments and compare the locked metric with adjudicated labels.
 - [ ] C12.7f independent validation 6 - Review errors, coverage and limitations before deciding whether to retain, revise or adopt the metric.
 - [x] C13 engineering — Offline model and device predictors and preliminary v1 replay.
