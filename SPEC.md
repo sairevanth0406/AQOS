@@ -339,6 +339,40 @@ Report restricted timings separately. The 39 restricted CPU successes had median
 
 **Decision.** Use the reduced evidence for exploratory quality analysis and baseline selection. Keep original admission penalties, measurement conditions and family splits. Do not impute missing repeats, construct shared hardware snapshots across sessions, promote a policy or close C13 final or C15 based on this audit. A separate C13 study must evaluate predictor errors and timing sensitivity under comparable conditions.
 
+#### C12.7f follow-up — offline failure analysis
+
+**Offline review completed on 2027-01-02.** Nine of 28 validation prompts from six families scored zero under both scoring rules on every configuration. All 144 selected executions succeeded. Of these, 130 (90.3%) ended normally and 14 reached the output limit. An additional 91 successful source repetitions on four of the nine prompts also scored zero. They are a consistency check and do not enter the reduced means. No inference ran, no holdout data was opened and no frozen scores changed.
+
+##### Prompt and answer checks
+
+Each row covers eight variants on two devices. The output range uses the worker's retokenized answer counts. The length column counts runtime length stops out of 16. The reference checks used arithmetic, literal field counts and unique ID lookups, without running any prompt text as code.
+
+| Validation prompt | Independent check | Key | Output tokens | Budget | Length stops |
+|---|---|---:|---:|---:|---:|
+| `c123-code-04-a` | 2 + 4 + 6 + 8 | 20 | 18–128 | 128 | 5 |
+| `c123-code-04-b` | 9 + 6 + 3 | 18 | 21–128 | 128 | 2 |
+| `c123-code-09-a` | Words in “red green blue” | 3 | 8–128 | 128 | 1 |
+| `c123-code-09-b` | Comma-separated fields in `a,,b,`, including both empty fields | 4 | 11–22 | 128 | 0 |
+| `c123-context-04-b` | BATCH-41, row 48 of 62 | 85048 | 2–48 | 48 | 1 |
+| `c123-context-09-a` | ASSET-17, row 3 of 3 | 69546 | 2–19 | 48 | 0 |
+| `c123-context-09-b` | ASSET-17, row 16 of 62 | 69546 | 2–48 | 48 | 3 |
+| `c123-math-09-a` | 3 × 60 + 17 minutes | 197 | 2–96 | 96 | 2 |
+| `c123-reasoning-04-b` | Sixth term, 5 + 5 × 4 | 25 | 2–22 | 64 | 0 |
+
+**Code.** All 64 validation responses used at least eight tokens for one- or two-digit keys. The ten credited training responses out of 256 used one or two tokens. Training asks for printed output and validation asks for an expression value. The mismatch warrants a format check. Counts alone cannot distinguish an explanation containing a correct value from an incorrect calculation. Increasing the budget would leave the 56 normal stops unexplained.
+
+**Context.** Training rows put the ID first and explicitly label the tag. Validation rows put the five digits first, use slashes and give the field order in the question. Training earned credit on 60/128 short and 37/128 long lookups. Validation earned 1/32 short and 0/32 long. The three-row ASSET-17 prompt failed even with 16 normal stops. The largest input among the nine prompts was 1,037 message-content tokens before chat formatting, with a configured 4,096-token window. Test layout, target position and length separately. Current splits confound them.
+
+**History and task features.** All 48 measurements on the three history-dependent prompts recorded 20–22 history tokens. The worker received history. Whether the models used it correctly is unknown. The [task heuristic](aqos/core.py) examines the current prompt and labels the two follow-up code questions, the time conversion and the sequence question as `general`. The [study](benchmarks/study.py) uses the frozen task for grading and runs every eligible configuration. This feature mismatch matters for C13, but did not select the wrong grader.
+
+##### Scorer checks and next decision
+
+All nine keys earned full strict credit. Synthetic checks against the [frozen scorer](benchmarks/evaluation.py) accepted `Output: 20` on a normal code stop but rejected `Answer: 20` and `20.`. Math accepted `Answer: 197` but rejected `197 minutes`. Context rejected `Tag: 69546` and reasoning rejected `Answer: 25`. Wrong values and ambiguous alternatives received zero. These examples establish sensitivity to formatting. The study removes the answer text after grading, so the historical false-negative rate cannot be measured.
+
+**Decision.** Retain the scorer, keys, budgets, inventory and original measurements. A later diagnostic run should start with separate training-only cases, vary one factor at a time and retain raw replies locally alongside both grades and finish reasons. Compare direct and history-based requests, expression and print formats, and paired tag layouts. Review correct-but-misformatted replies separately from wrong values. Keep diagnostic results outside the frozen study and reserve the private holdout. No diagnostic generation has started.
+
+The local audit in `local/reduced/1798718728109257700/offline_followup.py` verifies the existing analysis and writes `offline_followup.json` with per-prompt counts and synthetic scorer checks. It blocks worker execution and preserves the original report.
+
 #### Revised checkpoints
 
 - [x] C10 engineering — Collect workload signals and model-specific content counts. Real counts were recorded in v1.
@@ -369,7 +403,8 @@ Report restricted timings separately. The 39 restricted CPU successes had median
 - [x] C12.7f tooling - [Freeze the reduced plan](#c127f-reduced-coverage-study), audit existing coverage and support bounded collection and separate evaluation.
 - [x] C12.7f collection - Verified 298/298 supplementary successes and 2,240/2,240 development combinations, including both recovered targets.
 - [x] C12.7f review - Reconciled three interruptions, audited telemetry and separated single-core timings from the other phases.
-- [ ] C12.7f follow-up - Diagnose the code and context validation failures before changing the scorer, budgets or inventory.
+- [x] C12.7f follow-up (offline) - Check all nine zero-score validation prompts, keys, token counts, history and scorer behavior. Preserve the frozen evidence.
+- [ ] C12.7f follow-up (diagnostic inference) - Capture separate training-only outputs and distinguish calculation, retrieval, formatting and budget errors. Await an explicit start.
 - [x] C13 engineering — Offline model and device predictors and preliminary v1 replay.
 - [x] C13 persistence - Versioned local JSON trees, export parity on 900 fixture observations, validation eligibility and file integrity checks. No real policy approved.
 - [ ] C13 final — Retrain and validate on reviewed data. Assess failure prediction only if failure examples exist.
