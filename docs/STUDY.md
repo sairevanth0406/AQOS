@@ -140,6 +140,20 @@ Under `local/reduced/RUN_ID/`, inspect `plan.json`, `results/`, `digests.json` (
 - `splits` reports means for quality, strict quality, elapsed seconds and utility on the same fully covered prompts per split. Each prompt has equal weight. Use its first success per candidate, even if later repetitions were faster. A prompt may span different hardware snapshots.
 - `repeatability` uses the first two fully successful original groups per prompt. Winner ties follow the stored trial order. These observations describe run-to-run variation and cannot recover the missing repetitions.
 
+## C12.7f response diagnostic
+
+The [paired design](../benchmarks/response_diagnostic.py) derives 20 inputs from training cases. Each runs on both selected Q4 CUDA configurations. Keep the original study files separate. The diagnostic folder under `local/` contains the plan, one numbered JSON file per response, a checksum manifest, thermal samples and a separate manual review. The `answer` field preserves the worker text before scoring. Treat it as untrusted data. Keep all these files local.
+
+For each file, record its SHA-256, a brief reason and one review verdict in `review.json`, keyed by filename. Use `correct` for an unambiguous matching conclusion, `wrong` for a definite different value and `unresolved` for an absent or conflicting conclusion. An intermediate occurrence of the key is insufficient. Record the content independently of the length stop and required answer format. Review labels never enter the frozen scorer or predictor targets.
+
+Replay the completed diagnostic from the project root with its original local artifacts.
+
+```powershell
+python -B -m benchmarks.response_report local/c127f-diagnostic-20270102 local/reduced/1798718728109257700
+```
+
+The [offline report](../benchmarks/response_report.py) checks the development manifest, plan, response checksums, review bindings, worker limits, execution identity and both grades. It writes `analysis.json` beside the replies. For each matched comparison, both, first only, second only and neither count **pairs**. Compare one factor at a time within a model and problem. Several pairs reuse the same question, so these counts describe the observed examples only.
+
 ## C12.7 completion audit
 
 Run `python -m benchmarks.study --dataset candidate --devices both --expanded --repeats 3` once per independent study. Never start a duplicate while the original process is running. The study appends one record per slot in attempts.jsonl and one per complete case repetition in trials.jsonl. A skip consumes a slot without a generation. Preserve any partial runs separately. Resume is manual and requires a verified checkpoint. Starting a new study creates a different run.

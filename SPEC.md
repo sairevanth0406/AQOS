@@ -369,9 +369,35 @@ Each row covers eight variants on two devices. The output range uses the worker'
 
 All nine keys earned full strict credit. Synthetic checks against the [frozen scorer](benchmarks/evaluation.py) accepted `Output: 20` on a normal code stop but rejected `Answer: 20` and `20.`. Math accepted `Answer: 197` but rejected `197 minutes`. Context rejected `Tag: 69546` and reasoning rejected `Answer: 25`. Wrong values and ambiguous alternatives received zero. These examples establish sensitivity to formatting. The study removes the answer text after grading, so the historical false-negative rate cannot be measured.
 
-**Decision.** Retain the scorer, keys, budgets, inventory and original measurements. A later diagnostic run should start with separate training-only cases, vary one factor at a time and retain raw replies locally alongside both grades and finish reasons. Compare direct and history-based requests, expression and print formats, and paired tag layouts. Review correct-but-misformatted replies separately from wrong values. Keep diagnostic results outside the frozen study and reserve the private holdout. No diagnostic generation has started.
+**Offline decision.** Retain the scorer, keys, budgets, inventory and original measurements. Use a separate training-only diagnostic to compare output format, history and tag layout while preserving the raw replies for review.
 
 The local audit in `local/reduced/1798718728109257700/offline_followup.py` verifies the existing analysis and writes `offline_followup.json` with per-prompt counts and synthetic scorer checks. It blocks worker execution and preserves the original report.
+
+#### C12.7f diagnostic inference
+
+**Completed on 2027-01-02.** The [diagnostic design](benchmarks/response_diagnostic.py) produced 20 training-only inputs from five underlying problems. Each ran once on Qwen2.5 1.5B Q4 and SmolLM2 1.7B Q4 on CUDA. Seed 42 shuffled the inputs and model order within each pair. No validation prompts or private holdout cases ran. These 40 replies are separate from the 2,240 reduced observations.
+
+**Worker and thermal checks.** Each worker used logical efficiency core 10 with one generation thread and one batch thread. The controller ran five batches of eight with at least 60 seconds between batches and ten stable seconds at or below 75°C CPU and 66°C GPU before restarting. It monitored the Windows TZ0 CPU proxy and NVIDIA GPU with cooldown thresholds of 80/76°C and emergency stops of 90/80°C. Across 1,508 samples in 9 minutes 2 seconds, the peaks were **75.1°C CPU proxy and 72°C GPU**. The longest gap was 0.707 seconds. There were no threshold events, skips, interruptions, NVML warnings or read errors. Keep all timings separate from unrestricted runs.
+
+**How to read the results.** Strict and credited counts use the frozen rules. The separate content review checks whether the reply clearly gives the expected final value, even with extra text. A conflicting or unfinished conclusion stays unresolved. A length stop can occur after a clear conclusion, so length overlaps the other columns. No generated code ran. One AI reviewer examined these training examples with the keys visible.
+
+| Task | Replies | Strict | Credited | Correct value | Wrong value | Unresolved | Length stops |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Code | 16 | 0 | 0 | 8 | 6 | 2 | 3 |
+| Context | 16 | 6 | 6 | 14 | 2 | 0 | 0 |
+| Math | 4 | 2 | 2 | 2 | 2 | 0 | 0 |
+| Reasoning | 4 | 2 | 2 | 2 | 2 | 0 | 0 |
+| **Total** | **40** | **10** | **10** | **26** | **12** | **2** | **3** |
+
+**Format and stopping.** Both scoring rules credited 10/40 (25%). Of the 30 zeroes, 16 gave a clear correct value with unrequested text, eight each in code and context. Fifteen of those 16 ended normally. Across all replies, 26/40 (65%) gave the correct value by review. This measures the final value alone. Extra prose violates the requested format and explanations can contain errors. Qwen earned credit on 10/20 and gave the right value on 15/20. SmolLM2 earned credit on 0/20 but gave the right value on 11/20.
+
+**Code.** The arithmetic expression `2+3*4` yielded the right value in 7/8 replies. The unique-letter count for `cocoa` yielded it in 1/8, with an incorrect explanation even in that reply. Six gave the wrong count. Neither removing `print` nor moving the snippet into history changed the total correct values (4/8 on each side of each comparison). Each comparison had one pair favoring either side. All three length stops were direct Qwen code replies at the 128-token budget. One already concluded 14. One showed an equation ending in 14 before the conclusion cut off, and one listed the unique letters without giving the count. The latter two remain unresolved. Counting the completed equation would raise the reviewed total to 27/40 without changing either frozen grade.
+
+**Context.** The same PARCEL-17 lookup ran with three or 62 rows, the target in row one or three, and labeled fields in ID-first or tag-first order. Both lengths gave the correct tag in 7/8 replies, with exactly the same successes across lengths. Both errors occurred on SmolLM2 with tag first and the target in row three. It returned a different parcel's tag once and the ID suffix once. This single lookup cannot isolate an independent layout or position effect, or explain the different slash-delimited validation tables.
+
+**History.** Qwen answered both the percentage and end-time questions correctly in both turn arrangements. SmolLM2 missed both in each arrangement. Moving the premise into a prior turn showed no consistent advantage here. The small set of repeated problems cannot establish a general history effect or a model ranking.
+
+**Evidence and decision.** The [offline replay](docs/STUDY.md#c127f-response-diagnostic) verified all 40 raw records and reproduced both grades. The local folder `local/c127f-diagnostic-20270102/` retains the plan, per-trial JSON under `responses/`, checksums, temperature trace, `review.json`, `responses.md` and `analysis.json`. Keep the frozen scorer, budgets, policy and historical results unchanged. The original 144 validation replies were discarded, so their error mix remains unknown. Before revising scoring, test a separate content metric against more training problems, including wrong values and ambiguous conclusions. Preserve exact-format compliance as a separate measure. C12.7 and C13 final remain open.
 
 #### Revised checkpoints
 
@@ -404,7 +430,7 @@ The local audit in `local/reduced/1798718728109257700/offline_followup.py` verif
 - [x] C12.7f collection - Verified 298/298 supplementary successes and 2,240/2,240 development combinations, including both recovered targets.
 - [x] C12.7f review - Reconciled three interruptions, audited telemetry and separated single-core timings from the other phases.
 - [x] C12.7f follow-up (offline) - Check all nine zero-score validation prompts, keys, token counts, history and scorer behavior. Preserve the frozen evidence.
-- [ ] C12.7f follow-up (diagnostic inference) - Capture separate training-only outputs and distinguish calculation, retrieval, formatting and budget errors. Await an explicit start.
+- [x] C12.7f follow-up (diagnostic inference) - [Review all 40 training-only replies](#c127f-diagnostic-inference), separate format errors from incorrect or unresolved values and verify thermal and worker limits.
 - [x] C13 engineering — Offline model and device predictors and preliminary v1 replay.
 - [x] C13 persistence - Versioned local JSON trees, export parity on 900 fixture observations, validation eligibility and file integrity checks. No real policy approved.
 - [ ] C13 final — Retrain and validate on reviewed data. Assess failure prediction only if failure examples exist.
