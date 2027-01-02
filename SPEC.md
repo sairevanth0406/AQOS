@@ -399,6 +399,34 @@ The local audit in `local/reduced/1798718728109257700/offline_followup.py` verif
 
 **Evidence and decision.** The [offline replay](docs/STUDY.md#c127f-response-diagnostic) verified all 40 raw records and reproduced both grades. The local folder `local/c127f-diagnostic-20270102/` retains the plan, per-trial JSON under `responses/`, checksums, temperature trace, `review.json`, `responses.md` and `analysis.json`. Keep the frozen scorer, budgets, policy and historical results unchanged. The original 144 validation replies were discarded, so their error mix remains unknown. Before revising scoring, test a separate content metric against more training problems, including wrong values and ambiguous conclusions. Preserve exact-format compliance as a separate measure. C12.7 and C13 final remain open.
 
+#### C12.7f semantic correctness metric
+
+**Offline development replay on 2027-01-02.** The [first version](benchmarks/semantic.py), `aqos-final-value-1`, checks whether a reply states the expected final value. It handles decimal math, integer program outputs, five-digit tags and 24-hour HH:MM answers. It does not judge the explanation, execute code or score open-ended text. The replay used the 40 retained replies from five training problems. No inference ran and the private holdout stayed closed.
+
+**Scoring rule.** On a normal stop, extract one bare value or one recognized assertion from the entire reply. Check any stated lookup ID or quoted expression against the question. Compare math by decimal value and other outputs literally, preserving leading zeroes. A different value earns a wrong verdict. Unsupported replies, conflicting answers and all length stops go to review. The parser sees no review labels or model identity. A separate format flag checks whether the reply contains only the requested value type, regardless of correctness.
+
+| Task | Replies | Frozen credit | Bare format | Accepted | Wrong | Sent to review |
+|---|---:|---:|---:|---:|---:|---:|
+| Code | 16 | 0 | 0 | 5 | 3 | 8 |
+| Context | 16 | 6 | 6 | 13 | 2 | 1 |
+| Math | 4 | 2 | 4 | 2 | 2 | 0 |
+| Reasoning | 4 | 2 | 3 | 2 | 2 | 0 |
+| **Total** | **40** | **10** | **13** | **22** | **9** | **9** |
+
+The metric retained all ten frozen matches and recognized 12 additional correct values, five in code and seven in context. Three bare answers were wrong. The change from 10 to 22 describes the scoring rule on identical replies. Model performance did not change.
+
+| Prior AI review | Accepted | Wrong | Sent to review |
+|---|---:|---:|---:|
+| Correct value | 22 | 0 | 4 |
+| Wrong value | 0 | 9 | 3 |
+| Unresolved | 0 | 0 | 2 |
+
+**Agreement and limits.** The metric decided 31/40 replies (77.5% coverage). All 22 accepted answers matched the prior review (100% observed precision), covering 22/26 reviewed correct values (84.6% recall). It abstained on all three length stops and six other replies. Four missed correct values came from one length stop, two multi-sentence answers and one full table row. Eight of nine abstentions were code replies. The same replies informed rule design and a single AI reviewer supplied the labels. These figures measure development agreement only.
+
+**Additional offline checks.** The [validation replay](docs/STUDY.md#offline-final-value-validation) passed 288 constructed checks on 36 prompts in 18 other training families and 142 checks derived from the retained replies. These test parser behavior under wrong values, negation, alternatives, truncation and changed keys. They add no model observations.
+
+**Decision.** Keep this metric diagnostic. Preserve `aqos-pilot-2`, all historical grades, budgets, predictor targets and routing. Leave abstentions explicit. Before adoption, freeze the rules and compare against independently reviewed replies from new training families, especially multi-sentence code answers and conflicting conclusions. Report false acceptances, missed correct answers and coverage separately. The original validation texts remain unavailable.
+
 #### Revised checkpoints
 
 - [x] C10 engineering — Collect workload signals and model-specific content counts. Real counts were recorded in v1.
@@ -431,6 +459,8 @@ The local audit in `local/reduced/1798718728109257700/offline_followup.py` verif
 - [x] C12.7f review - Reconciled three interruptions, audited telemetry and separated single-core timings from the other phases.
 - [x] C12.7f follow-up (offline) - Check all nine zero-score validation prompts, keys, token counts, history and scorer behavior. Preserve the frozen evidence.
 - [x] C12.7f follow-up (diagnostic inference) - [Review all 40 training-only replies](#c127f-diagnostic-inference), separate format errors from incorrect or unresolved values and verify thermal and worker limits.
+- [x] C12.7f semantic correctness (offline) - [Replay the first final-value metric](#c127f-semantic-correctness-metric) on 40 retained replies and verify format, abstentions and synthetic controls.
+- [ ] C12.7f semantic correctness (independent validation) - Freeze the rules before collecting fresh training-family answers. Review independently and measure false acceptances, recall and coverage before deciding whether to adopt the metric.
 - [x] C13 engineering — Offline model and device predictors and preliminary v1 replay.
 - [x] C13 persistence - Versioned local JSON trees, export parity on 900 fixture observations, validation eligibility and file integrity checks. No real policy approved.
 - [ ] C13 final — Retrain and validate on reviewed data. Assess failure prediction only if failure examples exist.

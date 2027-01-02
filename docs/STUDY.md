@@ -154,6 +154,21 @@ python -B -m benchmarks.response_report local/c127f-diagnostic-20270102 local/re
 
 The [offline report](../benchmarks/response_report.py) checks the development manifest, plan, response checksums, review bindings, worker limits, execution identity and both grades. It writes `analysis.json` beside the replies. For each matched comparison, both, first only, second only and neither count **pairs**. Compare one factor at a time within a model and problem. Several pairs reuse the same question, so these counts describe the observed examples only.
 
+### Offline final-value validation
+
+Run from the project root with the retained C12.7f files. The [validator](../benchmarks/semantic_replay.py) reads local data only. It verifies the original evidence hashes for the review, response checksum manifest and plan, then replays the frozen trial checks and both grades. No worker or model is needed.
+
+```powershell
+python -B -m benchmarks.semantic_replay local/c127f-diagnostic-20270102 local/reduced/1798718728109257700
+python -B -m unittest tests.test_semantic
+```
+
+The diagnostic directory receives a separate `aqos-final-value-1.json` with per-file verdicts, extracted values, reasons, format flags, a review matrix and breakdowns by task, model and finish reason. The [metric](../benchmarks/semantic.py) uses `correct`, `wrong` or `abstain`. For an abstention, inspect the original numbered JSON. Never convert abstentions to a model failure by default. Bare format checks shape after trimming whitespace, even if the answer is wrong. Unsupported reference types have no format flag.
+
+Precision divides accepted answers confirmed by review by all acceptances. Recall divides the same numerator by all reviewed correct answers, including abstentions. Coverage divides decisions by all responses. The prior review is a development reference. It was visible during rule design.
+
+The controls exclude whole diagnostic families. For each other eligible integer math, integer output or tag training case, they exercise a bare answer, labeled answer, wrong answer, negation, alternative, conflict, intermediate key and length stop. A second set checks negation, appended alternatives and length stops on every retained reply in memory. For each acceptance, changing the last key digit must preserve the extracted value and reverse the verdict. Keep these checks separate from counts of actual model responses.
+
 ## C12.7 completion audit
 
 Run `python -m benchmarks.study --dataset candidate --devices both --expanded --repeats 3` once per independent study. Never start a duplicate while the original process is running. The study appends one record per slot in attempts.jsonl and one per complete case repetition in trials.jsonl. A skip consumes a slot without a generation. Preserve any partial runs separately. Resume is manual and requires a verified checkpoint. Starting a new study creates a different run.
