@@ -1,0 +1,20 @@
+{
+  "version": "c127f-independent-1",
+  "frozen_on": "2027-01-02",
+  "metric": "aqos-final-value-1",
+  "metric_source_commit": "bd8ce41a3c18f9c1753603d9a34f2a203c820bc1",
+  "development_sha256": "458343368446e2eff93b92de39bf41bb160843440a4c7bc1a0727adc29a558fb",
+  "sha256_lf": {
+    "benchmarks/semantic.py": "431c04c68f2e554bffeb424143135f10d09a055f4b6627ac37f2e73f20d735b3",
+    "benchmarks/evaluation.py": "65841950be4a997e4a77f30ce01c7693da1a99ae50659fd3496d4f8c9fa0119e",
+    "benchmarks/semantic_validation.py": "7098d532422d421de190a6a0a160994787009fe0a29a057e17dd6bf08de5bd28",
+    "data/semantic_validation.json": "8a7afcba0a95a950513bb2413704b3bd11076b141e98f270c3b7d2f20f0f26c4",
+    "docs/SEMANTIC_REVIEW.md": "cfd2c310520b2e6a89d02e3d35610ed09f83c29f2cf7533a473ac880b27f3357"
+  },
+  "candidates": [
+    "qwen25-15b-q4@cuda",
+    "smollm2-1.7b-q4@cuda"
+  ],
+  "slots": 48,
+  "schedule_sha256": "3f0e9e8ab0750f38c1f31b204c56850721d7bbcff937c3e554b463da9043c219"
+}

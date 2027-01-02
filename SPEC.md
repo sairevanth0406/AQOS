@@ -427,6 +427,28 @@ The metric retained all ten frozen matches and recognized 12 additional correct 
 
 **Decision.** Keep this metric diagnostic. Preserve `aqos-pilot-2`, all historical grades, budgets, predictor targets and routing. Leave abstentions explicit. Before adoption, freeze the rules and compare against independently reviewed replies from new training families, especially multi-sentence code answers and conflicting conclusions. Report false acceptances, missed correct answers and coverage separately. The original validation texts remain unavailable.
 
+#### C12.7f independent semantic validation
+
+**Steps 1–3 prepared offline on 2027-01-02.** No model ran. The 48 planned replies have not been collected or independently reviewed. The earlier 40 replies remain development evidence only.
+
+**1. Freeze the metric.** The [validation lock](data/semantic_validation_lock.json) pins `aqos-final-value-1` from commit `bd8ce41`, the original `aqos-pilot-2` scorer, the development bank digest, the new cases and keys, the review protocol, the plan checker and the ordered schedule. Run `python -B -m benchmarks.semantic_validation` before collection and before analysis. The [read-only check](benchmarks/semantic_validation.py) fails on drift. Preserve both scores and abstentions separately. Do not tune this version on the new replies.
+
+**2. Prepare fresh inputs.** The [supplemental training bank](data/semantic_validation.json) contains 24 distinct problems. Each task has three direct questions and three with conversation history. In each arrangement, two request a bare answer and one requests a brief explanation plus a final value. Report these styles separately because the bare-format flag cannot measure compliance with an explanation request.
+
+| Task | Example operations | Prompts | Token limit | Planned replies |
+|---|---|---:|---:|---:|
+| Integer code output | Base conversion, sorting, tie rounding, substring position | 6 | 128 | 12 |
+| Math | Median, area, fractions, determinant, probability, common divisor | 6 | 96 | 12 |
+| Time reasoning | UTC offset, departure selection, clock correction, shared availability | 6 | 64 | 12 |
+| Tag lookup | Active row, revision, alias, range, matrix cell, capacity threshold | 6 | 48 | 12 |
+| **Total** | | **24** | | **48** |
+
+Each input is scheduled once on Qwen2.5 1.5B Q4 CUDA and once on SmolLM2 1.7B Q4 CUDA. Six future batches of eight each contain one pair per task. Both models go first equally often. Use the same single-core, single-thread worker and 80/76°C cooldown and 90/80°C emergency thresholds. Preserve raw replies locally. The cases remain outside the original benchmark, predictor data and sealed holdout.
+
+**3. Establish independent review.** The [blind review protocol](docs/SEMANTIC_REVIEW.md) requires two reviewers independent of the authors and each other. They solve each problem before seeing its reply, then record the asserted final value or an unresolved conclusion. Hide the reference keys, model identity, finish reason and grades. Judge format and explanation quality separately. Preserve disagreements for blind adjudication and seal labels before comparison. Report false acceptances, missed correct answers, abstentions, precision, recall and coverage with denominators.
+
+**Offline checks and limits.** The [tests](tests/test_semantic_validation.py) cross-checked all keys without executing prompt text, checked pair and batch balance and exercised drift detection. The normalized inputs had no exact duplicates in the pilot or public development bank. The metric author prepared the cases. These checks establish neither independent key review nor generalization. No adoption decision is due until separate collection, review and analysis are complete.
+
 #### Revised checkpoints
 
 - [x] C10 engineering — Collect workload signals and model-specific content counts. Real counts were recorded in v1.
@@ -460,7 +482,12 @@ The metric retained all ten frozen matches and recognized 12 additional correct 
 - [x] C12.7f follow-up (offline) - Check all nine zero-score validation prompts, keys, token counts, history and scorer behavior. Preserve the frozen evidence.
 - [x] C12.7f follow-up (diagnostic inference) - [Review all 40 training-only replies](#c127f-diagnostic-inference), separate format errors from incorrect or unresolved values and verify thermal and worker limits.
 - [x] C12.7f semantic correctness (offline) - [Replay the first final-value metric](#c127f-semantic-correctness-metric) on 40 retained replies and verify format, abstentions and synthetic controls.
-- [ ] C12.7f semantic correctness (independent validation) - Freeze the rules before collecting fresh training-family answers. Review independently and measure false acceptances, recall and coverage before deciding whether to adopt the metric.
+- [x] C12.7f independent validation 1 - [Freeze the metric and offline plan](#c127f-independent-semantic-validation) before collection.
+- [x] C12.7f independent validation 2 - Prepare 24 supplemental training prompts and check their reference keys.
+- [x] C12.7f independent validation 3 - Define blind review, adjudication and reporting criteria.
+- [ ] C12.7f independent validation 4 - Collect 48 fresh replies in six guarded batches of eight, separate from the benchmark.
+- [ ] C12.7f independent validation 5 - Obtain independent blind judgments and compare the locked metric with adjudicated labels.
+- [ ] C12.7f independent validation 6 - Review errors, coverage and limitations before deciding whether to retain, revise or adopt the metric.
 - [x] C13 engineering — Offline model and device predictors and preliminary v1 replay.
 - [x] C13 persistence - Versioned local JSON trees, export parity on 900 fixture observations, validation eligibility and file integrity checks. No real policy approved.
 - [ ] C13 final — Retrain and validate on reviewed data. Assess failure prediction only if failure examples exist.

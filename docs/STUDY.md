@@ -169,6 +169,10 @@ Precision divides accepted answers confirmed by review by all acceptances. Recal
 
 The controls exclude whole diagnostic families. For each other eligible integer math, integer output or tag training case, they exercise a bare answer, labeled answer, wrong answer, negation, alternative, conflict, intermediate key and length stop. A second set checks negation, appended alternatives and length stops on every retained reply in memory. For each acceptance, changing the last key digit must preserve the extracted value and reverse the verdict. Keep these checks separate from counts of actual model responses.
 
+### Independent final-value validation
+
+The [review protocol](SEMANTIC_REVIEW.md) and [training cases](../data/semantic_validation.json) are frozen separately from the development replay. Run `python -B -m benchmarks.semantic_validation` to check the [lock](../data/semantic_validation_lock.json) and planned pair order without starting a worker. The 48 slots are prospective. Exclude these inputs and future replies from historical benchmark reports and policy training.
+
 ## C12.7 completion audit
 
 Run `python -m benchmarks.study --dataset candidate --devices both --expanded --repeats 3` once per independent study. Never start a duplicate while the original process is running. The study appends one record per slot in attempts.jsonl and one per complete case repetition in trials.jsonl. A skip consumes a slot without a generation. Preserve any partial runs separately. Resume is manual and requires a verified checkpoint. Starting a new study creates a different run.

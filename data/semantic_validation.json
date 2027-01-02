@@ -1,0 +1,470 @@
+[
+  {
+    "id": "sv1-code-1",
+    "group_id": "sv1-radix",
+    "split": "train",
+    "task": "code",
+    "style": "bare",
+    "history": [],
+    "prompt": "Python 3: int('101101', 2) What integer does this expression evaluate to? Return only the integer.",
+    "context": "",
+    "limit": 128,
+    "difficulty": 0,
+    "references": [
+      "45"
+    ]
+  },
+  {
+    "id": "sv1-code-2",
+    "group_id": "sv1-sorted-index",
+    "split": "train",
+    "task": "code",
+    "style": "bare",
+    "history": [
+      {
+        "role": "user",
+        "content": "Python 3: sorted([12, 5, 31, 19])[2]"
+      },
+      {
+        "role": "assistant",
+        "content": "Understood."
+      }
+    ],
+    "prompt": "What integer does this expression evaluate to? Return only the integer.",
+    "context": "",
+    "limit": 128,
+    "difficulty": 0,
+    "references": [
+      "19"
+    ]
+  },
+  {
+    "id": "sv1-code-3",
+    "group_id": "sv1-round-tie",
+    "split": "train",
+    "task": "code",
+    "style": "explain",
+    "history": [],
+    "prompt": "Python 3: round(6.5) What integer does this expression evaluate to? Explain briefly, then give your final answer as an integer.",
+    "context": "",
+    "limit": 128,
+    "difficulty": 0,
+    "references": [
+      "6"
+    ]
+  },
+  {
+    "id": "sv1-code-4",
+    "group_id": "sv1-substring-index",
+    "split": "train",
+    "task": "code",
+    "style": "explain",
+    "history": [
+      {
+        "role": "user",
+        "content": "Python 3: 'october'.find('ob')"
+      },
+      {
+        "role": "assistant",
+        "content": "Understood."
+      }
+    ],
+    "prompt": "What integer does this expression evaluate to? Explain briefly, then give your final answer as an integer.",
+    "context": "",
+    "limit": 128,
+    "difficulty": 0,
+    "references": [
+      "3"
+    ]
+  },
+  {
+    "id": "sv1-code-5",
+    "group_id": "sv1-power",
+    "split": "train",
+    "task": "code",
+    "style": "bare",
+    "history": [],
+    "prompt": "Python 3: pow(3, 4) What integer does this expression evaluate to? Return only the integer.",
+    "context": "",
+    "limit": 128,
+    "difficulty": 0,
+    "references": [
+      "81"
+    ]
+  },
+  {
+    "id": "sv1-code-6",
+    "group_id": "sv1-absolute",
+    "split": "train",
+    "task": "code",
+    "style": "bare",
+    "history": [
+      {
+        "role": "user",
+        "content": "Python 3: abs(-26)"
+      },
+      {
+        "role": "assistant",
+        "content": "Understood."
+      }
+    ],
+    "prompt": "What integer does this expression evaluate to? Return only the integer.",
+    "context": "",
+    "limit": 128,
+    "difficulty": 0,
+    "references": [
+      "26"
+    ]
+  },
+  {
+    "id": "sv1-math-1",
+    "group_id": "sv1-median",
+    "split": "train",
+    "task": "math",
+    "style": "bare",
+    "history": [],
+    "prompt": "The readings are 18, 2, 5 and 11. What is their median? Return only the number in decimal notation.",
+    "context": "",
+    "limit": 96,
+    "difficulty": 0,
+    "references": [
+      "8"
+    ]
+  },
+  {
+    "id": "sv1-math-2",
+    "group_id": "sv1-triangle-area",
+    "split": "train",
+    "task": "math",
+    "style": "bare",
+    "history": [
+      {
+        "role": "user",
+        "content": "A triangle has base 7 cm and perpendicular height 3.5 cm."
+      },
+      {
+        "role": "assistant",
+        "content": "Understood."
+      }
+    ],
+    "prompt": "What is its area in square centimetres? Return only the number in decimal notation.",
+    "context": "",
+    "limit": 96,
+    "difficulty": 0,
+    "references": [
+      "12.25"
+    ]
+  },
+  {
+    "id": "sv1-math-3",
+    "group_id": "sv1-fraction-sum",
+    "split": "train",
+    "task": "math",
+    "style": "explain",
+    "history": [],
+    "prompt": "Consider the fractions 3/8 and 1/4. What is their sum? Explain briefly, then give your final answer as a decimal number.",
+    "context": "",
+    "limit": 96,
+    "difficulty": 0,
+    "references": [
+      "0.625"
+    ]
+  },
+  {
+    "id": "sv1-math-4",
+    "group_id": "sv1-determinant",
+    "split": "train",
+    "task": "math",
+    "style": "explain",
+    "history": [
+      {
+        "role": "user",
+        "content": "A two-by-two matrix has first row [2, 5] and second row [4, 3]."
+      },
+      {
+        "role": "assistant",
+        "content": "Understood."
+      }
+    ],
+    "prompt": "What is its determinant? Explain briefly, then give your final answer as a decimal number.",
+    "context": "",
+    "limit": 96,
+    "difficulty": 0,
+    "references": [
+      "-14"
+    ]
+  },
+  {
+    "id": "sv1-math-5",
+    "group_id": "sv1-single-draw",
+    "split": "train",
+    "task": "math",
+    "style": "bare",
+    "history": [],
+    "prompt": "A bag contains two green and six blue marbles. Each marble is equally likely to be drawn. What is the probability of drawing a green marble on the first draw? Return only the number in decimal notation.",
+    "context": "",
+    "limit": 96,
+    "difficulty": 0,
+    "references": [
+      "0.25"
+    ]
+  },
+  {
+    "id": "sv1-math-6",
+    "group_id": "sv1-common-divisor",
+    "split": "train",
+    "task": "math",
+    "style": "bare",
+    "history": [
+      {
+        "role": "user",
+        "content": "Consider the integers 84 and 126."
+      },
+      {
+        "role": "assistant",
+        "content": "Understood."
+      }
+    ],
+    "prompt": "What is their greatest common divisor? Return only the number in decimal notation.",
+    "context": "",
+    "limit": 96,
+    "difficulty": 0,
+    "references": [
+      "42"
+    ]
+  },
+  {
+    "id": "sv1-reasoning-1",
+    "group_id": "sv1-utc-offset",
+    "split": "train",
+    "task": "reasoning",
+    "style": "bare",
+    "history": [],
+    "prompt": "At the same instant it is 21:50 UTC. The local zone is fixed at UTC+05:30. What time does a local clock show? Return only the 24-hour time in HH:MM.",
+    "context": "",
+    "limit": 64,
+    "difficulty": 0,
+    "references": [
+      "03:20"
+    ]
+  },
+  {
+    "id": "sv1-reasoning-2",
+    "group_id": "sv1-next-departure",
+    "split": "train",
+    "task": "reasoning",
+    "style": "bare",
+    "history": [
+      {
+        "role": "user",
+        "content": "Departures are at 07:05, 07:22, 07:46 and 08:01. I arrive at 07:22."
+      },
+      {
+        "role": "assistant",
+        "content": "Understood."
+      }
+    ],
+    "prompt": "Which is the first departure strictly after I arrive? Return only the 24-hour time in HH:MM.",
+    "context": "",
+    "limit": 64,
+    "difficulty": 0,
+    "references": [
+      "07:46"
+    ]
+  },
+  {
+    "id": "sv1-reasoning-3",
+    "group_id": "sv1-fast-clock",
+    "split": "train",
+    "task": "reasoning",
+    "style": "explain",
+    "history": [],
+    "prompt": "A clock is 13 minutes fast and reads 00:08. What is the actual time? Explain briefly, then give your final answer as a 24-hour time in HH:MM.",
+    "context": "",
+    "limit": 64,
+    "difficulty": 0,
+    "references": [
+      "23:55"
+    ]
+  },
+  {
+    "id": "sv1-reasoning-4",
+    "group_id": "sv1-shared-window",
+    "split": "train",
+    "task": "reasoning",
+    "style": "explain",
+    "history": [
+      {
+        "role": "user",
+        "content": "Ira is available from 08:40 to 10:10, Dev from 09:25 to 10:30 and Noor from 09:10 to 09:50. All times are on the same morning."
+      },
+      {
+        "role": "assistant",
+        "content": "Understood."
+      }
+    ],
+    "prompt": "What is the earliest time all three are available? Explain briefly, then give your final answer as a 24-hour time in HH:MM.",
+    "context": "",
+    "limit": 64,
+    "difficulty": 0,
+    "references": [
+      "09:25"
+    ]
+  },
+  {
+    "id": "sv1-reasoning-5",
+    "group_id": "sv1-midnight-conversion",
+    "split": "train",
+    "task": "reasoning",
+    "style": "bare",
+    "history": [],
+    "prompt": "A ticket lists the boarding time as 12:04 AM. What boarding time should a 24-hour clock show? Return only the 24-hour time in HH:MM.",
+    "context": "",
+    "limit": 64,
+    "difficulty": 0,
+    "references": [
+      "00:04"
+    ]
+  },
+  {
+    "id": "sv1-reasoning-6",
+    "group_id": "sv1-boarding-buffer",
+    "split": "train",
+    "task": "reasoning",
+    "style": "bare",
+    "history": [
+      {
+        "role": "user",
+        "content": "A train departs at 16:10. Boarding closes 12 minutes before departure. Walking to the platform takes 25 minutes."
+      },
+      {
+        "role": "assistant",
+        "content": "Understood."
+      }
+    ],
+    "prompt": "When must I start walking to reach the platform exactly as boarding closes? Return only the 24-hour time in HH:MM.",
+    "context": "",
+    "limit": 64,
+    "difficulty": 0,
+    "references": [
+      "15:33"
+    ]
+  },
+  {
+    "id": "sv1-context-1",
+    "group_id": "sv1-active-filter",
+    "split": "train",
+    "task": "context",
+    "style": "bare",
+    "history": [],
+    "prompt": "Use only the active entry for the west wing. What is its tag? Return only the five digits, keeping any leading zeroes.",
+    "context": "Wing | State | Tag\nWest | retired | 03812\nEast | active | 98304\nWest | active | 03821",
+    "limit": 48,
+    "difficulty": 0,
+    "references": [
+      "03821"
+    ]
+  },
+  {
+    "id": "sv1-context-2",
+    "group_id": "sv1-newest-revision",
+    "split": "train",
+    "task": "context",
+    "style": "bare",
+    "history": [
+      {
+        "role": "user",
+        "content": "Use the tag from the highest numbered revision, regardless of row order."
+      },
+      {
+        "role": "assistant",
+        "content": "Understood."
+      }
+    ],
+    "prompt": "Which tag should be used? Return only the five digits, keeping any leading zeroes.",
+    "context": "Revision 9 has tag 40127.\nRevision 11 has tag 72410.\nRevision 10 has tag 42701.",
+    "limit": 48,
+    "difficulty": 0,
+    "references": [
+      "72410"
+    ]
+  },
+  {
+    "id": "sv1-context-3",
+    "group_id": "sv1-alias-chain",
+    "split": "train",
+    "task": "context",
+    "style": "explain",
+    "history": [],
+    "prompt": "Follow the current alias for the lantern crate. What tag is assigned to its current alias? Explain briefly, then give your final answer as a five-digit tag including any leading zeroes.",
+    "context": "Lantern crate was Birch and is now Cedar.\nCedar holds tag 95036.\nBirch holds tag 95063.\nPine holds tag 59036.",
+    "limit": 48,
+    "difficulty": 0,
+    "references": [
+      "95036"
+    ]
+  },
+  {
+    "id": "sv1-context-4",
+    "group_id": "sv1-range-lookup",
+    "split": "train",
+    "task": "context",
+    "style": "explain",
+    "history": [
+      {
+        "role": "user",
+        "content": "Each inclusive seat range has a tag. My seat number is 24."
+      },
+      {
+        "role": "assistant",
+        "content": "Understood."
+      }
+    ],
+    "prompt": "Which tag covers my seat? Explain briefly, then give your final answer as a five-digit tag including any leading zeroes.",
+    "context": "Seats 01-12 use tag 02468.\nSeats 13-24 use tag 24680.\nSeats 25-36 use tag 68024.",
+    "limit": 48,
+    "difficulty": 0,
+    "references": [
+      "24680"
+    ]
+  },
+  {
+    "id": "sv1-context-5",
+    "group_id": "sv1-matrix-cell",
+    "split": "train",
+    "task": "context",
+    "style": "bare",
+    "history": [],
+    "prompt": "The tag matrix gives one tag for each colour and rack. Which tag belongs to the blue item on rack C? Return only the five digits, keeping any leading zeroes.",
+    "context": "Colour | Rack A | Rack B | Rack C\nBlue | 00724 | 07240 | 00742\nRed | 07024 | 02740 | 07420",
+    "limit": 48,
+    "difficulty": 0,
+    "references": [
+      "00742"
+    ]
+  },
+  {
+    "id": "sv1-context-6",
+    "group_id": "sv1-nearest-threshold",
+    "split": "train",
+    "task": "context",
+    "style": "bare",
+    "history": [
+      {
+        "role": "user",
+        "content": "Choose the largest capacity strictly below 60 litres."
+      },
+      {
+        "role": "assistant",
+        "content": "Understood."
+      }
+    ],
+    "prompt": "What is the tag of the chosen container? Return only the five digits, keeping any leading zeroes.",
+    "context": "Container tags and capacities\n31576 = 60 litres\n61357 = 57 litres\n76135 = 48 litres\n15763 = 68 litres",
+    "limit": 48,
+    "difficulty": 0,
+    "references": [
+      "61357"
+    ]
+  }
+]
