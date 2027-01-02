@@ -429,7 +429,7 @@ The metric retained all ten frozen matches and recognized 12 additional correct 
 
 #### C12.7f independent semantic validation
 
-**Steps 1–3 prepared offline on 2027-01-02.** The earlier 40 replies remain development evidence only. Step 4 uses a separate collection. Blind review and the adoption decision are pending.
+**Steps 1–3 prepared offline on 2027-01-02.** The earlier 40 replies remain development evidence only. Step 4 uses a separate collection. Step 5 records the blind review. The adoption decision remains open.
 
 **1. Freeze the metric.** The [validation lock](data/semantic_validation_lock.json) pins `aqos-final-value-1` from commit `bd8ce41`, the original `aqos-pilot-2` scorer, the development bank digest, the new cases and keys, the review protocol, the plan checker and the ordered schedule. Run `python -B -m benchmarks.semantic_validation` before collection and before analysis. The [read-only check](benchmarks/semantic_validation.py) fails on drift. Preserve both scores and abstentions separately. Do not tune this version on the new replies.
 
@@ -447,7 +447,7 @@ The locked schedule pairs Qwen2.5 1.5B Q4 CUDA with SmolLM2 1.7B Q4 CUDA on each
 
 **3. Establish independent review.** The [blind review protocol](docs/SEMANTIC_REVIEW.md) requires two reviewers independent of the authors and each other. They solve each problem before seeing its reply, then record the asserted final value or an unresolved conclusion. Hide the reference keys, model identity, finish reason and grades. Judge format and explanation quality separately. Preserve disagreements for blind adjudication and seal labels before comparison. Report false acceptances, missed correct answers, abstentions, precision, recall and coverage with denominators.
 
-**Offline checks and limits.** The [tests](tests/test_semantic_validation.py) cross-checked all keys without executing prompt text, checked pair and batch balance and exercised drift detection. The normalized inputs had no exact duplicates in the pilot or public development bank. The metric author prepared the cases. These checks establish neither independent key review nor generalization. Independent review and analysis must precede any decision on adoption.
+**Offline checks and limits.** The [tests](tests/test_semantic_validation.py) cross-checked all keys without executing prompt text, checked pair and batch balance and exercised drift detection. The normalized inputs had no exact duplicates in the pilot or public development bank. The metric author prepared the cases. The preparation checks alone cannot establish generalization. Step 5 independently checks the keys and compares judgments with the frozen rules.
 
 ##### Step 4 guarded collection
 
@@ -465,7 +465,24 @@ The 11 length stops comprised five math, four time reasoning and two code replie
 
 **Evidence.** The [offline verifier](benchmarks/semantic_collection.py) checked all 48 files against the schedule, exact inputs, model digests, runtime, CPU restrictions and telemetry. The ignored folder `local/c127f-independent-20270102/` contains `responses/00.json` through `responses/47.json`, the plan, controller, logs, temperature trace, collection report and checksums. SHA-256 of `digests.json` is `662e99dd4bd72cf43b8b82c61463b3f01d457f4aa34438b3aa299a3bcca320e6`.
 
-**Next.** No reply was graded. Keep the coordinator files separate from reviewer packets. Step 5 starts with independent solutions before revealing replies. Seal adjudicated labels before comparing the frozen and experimental scores.
+**Review boundary.** Collection ended with 48 ungraded replies. The coordinator kept the raw files separate from the blind packets.
+
+##### Step 5 independent blind comparison
+
+**Completed offline on 2027-01-02.** Two independent AI reviewers solved the 24 problems before seeing the 48 anonymized replies in separately shuffled packets. Both matched every reference key. The coordinator sealed the solutions before releasing replies and sealed judgments before scoring. No new model responses were generated.
+
+Both reviewers agreed on the asserted value, resolution status and requested format for 48/48 replies. No scoring dispute required adjudication. They agreed on explanation issues for 41/48. For seven unfinished explanations, both agreed the conclusion was unresolved but differed on whether to flag the explanation. The [full results](docs/SEMANTIC_RESULTS.md) preserve the disagreements and give task, model, style, history, finish and paired comparisons.
+
+| Blind review | Metric accepted | Metric rejected | Metric abstained | Total |
+|---|---:|---:|---:|---:|
+| Correct | 5 | 0 | 12 | 17 |
+| Wrong | 0 | 9 | 14 | 23 |
+| Unresolved | 0 | 0 | 8 | 8 |
+| Total | 5 | 9 | 34 | 48 |
+
+**Coverage is the main limitation.** Both original scoring rules credited 2/48. The final-value metric retained both and accepted three more correct code replies. It decided 14/48 (29.2%), with 5/5 observed precision and 5/17 recall (29.4%). It made no false acceptances or false rejections, but abstained on 12 correct replies. Ten of those ended normally. It abstained on all 16 explanation requests and all 11 length stops. These sets overlap. Only five acceptances support the precision estimate.
+
+**Step 6 remains open.** Use the [decision inputs](docs/SEMANTIC_RESULTS.md#step-6-decision-inputs) to assess whether to retain, revise or adopt this metric. The frozen rules, original benchmark grades, predictor targets, routing and private holdout remain unchanged. The aggregate results support the decision from a clean checkout. Replaying the [offline comparison](benchmarks/semantic_comparison.py) requires the private local evidence.
 
 #### Revised checkpoints
 
@@ -504,7 +521,7 @@ The 11 length stops comprised five math, four time reasoning and two code replie
 - [x] C12.7f independent validation 2 - Prepare 24 supplemental training prompts and check their reference keys.
 - [x] C12.7f independent validation 3 - Define blind review, adjudication and reporting criteria.
 - [x] C12.7f independent validation 4 - [Verify 48 fresh replies](#step-4-guarded-collection) from six guarded batches of eight, separate from the benchmark.
-- [ ] C12.7f independent validation 5 - Obtain independent blind judgments and compare the locked metric with adjudicated labels.
+- [x] C12.7f independent validation 5 - [Compare the locked metric with sealed blind judgments](#step-5-independent-blind-comparison) on all 48 replies.
 - [ ] C12.7f independent validation 6 - Review errors, coverage and limitations before deciding whether to retain, revise or adopt the metric.
 - [x] C13 engineering — Offline model and device predictors and preliminary v1 replay.
 - [x] C13 persistence - Versioned local JSON trees, export parity on 900 fixture observations, validation eligibility and file integrity checks. No real policy approved.
